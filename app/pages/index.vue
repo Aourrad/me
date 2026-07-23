@@ -100,6 +100,30 @@ onMounted(() => {
     )
   }
 
+  // Éléments magnétiques (B3) : le CTA et les liens de nav sont attirés vers le
+  // curseur à l'approche (les cartes gardent leur tilt Atropos). Un seul
+  // pointermove global itère la petite liste. Off en reduced-motion / pointeur
+  // grossier — la transition CSS ramène l'élément à sa place au relâchement.
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    const magnets = [...document.querySelectorAll<HTMLElement>('.cta, .nav a')]
+    const onMagnet = (e: PointerEvent) => {
+      for (const el of magnets) {
+        const r = el.getBoundingClientRect()
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2)
+        const reach = Math.max(r.width, r.height) / 2 + 80
+        const dist = Math.hypot(dx, dy)
+        if (dist < reach) {
+          const f = (1 - dist / reach) * 0.4
+          el.style.transform = `translate(${(dx * f).toFixed(1)}px, ${(dy * f).toFixed(1)}px)`
+        } else if (el.style.transform) {
+          el.style.transform = ''
+        }
+      }
+    }
+    window.addEventListener('pointermove', onMagnet, { passive: true })
+    onBeforeUnmount(() => window.removeEventListener('pointermove', onMagnet))
+  }
+
   // Scroll-spy : la section qui croise le centre du viewport devient active.
   // rootMargin -50%/-50% réduit la zone d'observation à une ligne au milieu ;
   // une seule section pleine hauteur la traverse à la fois.
@@ -315,7 +339,7 @@ provide('smoothScroll', scrollToSection)
   position: fixed; top: var(--f4); left: 50%; transform: translateX(-50%); z-index: 41;
   display: flex; gap: var(--f5); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
 }
-.nav a { text-decoration: none; position: relative; padding: 4px 0; transition: color .3s; }
+.nav a { text-decoration: none; position: relative; padding: 4px 0; transition: color .3s, transform .25s cubic-bezier(.16,1,.3,1); }
 .nav a::after {
   content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--prime);
   transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
@@ -454,7 +478,8 @@ provide('smoothScroll', scrollToSection)
 .cta {
   margin: var(--f6) auto 0; display: inline-flex; align-items: center; gap: 12px;
   background: var(--prime); color: #060810; font-weight: 500; font-size: 15px; padding: 16px 32px;
-  text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); transition: background .2s;
+  text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: background .2s, transform .25s cubic-bezier(.16,1,.3,1);
 }
 .cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
