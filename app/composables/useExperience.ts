@@ -398,10 +398,15 @@ export function createExperience(
     camera.position.lerp(tP, 0.08); camera.lookAt(tL)
   }
 
-  /* ---- Boucle + pause hors viewport ---- */
-  let paused = false
-  const io = new IntersectionObserver((es) => { paused = !(es[0]?.isIntersecting ?? true) }, { threshold: 0 })
+  /* ---- Boucle + pause hors viewport / onglet caché ---- */
+  // La boucle est en pause si le canvas quitte le viewport OU si l'onglet est
+  // masqué (visibilitychange) — économise CPU/GPU et batterie.
+  let inView = true, docHidden = document.hidden, paused = docHidden
+  const updatePause = () => { paused = !inView || docHidden }
+  const io = new IntersectionObserver((es) => { inView = es[0]?.isIntersecting ?? true; updatePause() }, { threshold: 0 })
   io.observe(canvas)
+  const onVisibility = () => { docHidden = document.hidden; updatePause() }
+  document.addEventListener('visibilitychange', onVisibility)
 
   let gp = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
   let raf = 0
@@ -421,7 +426,9 @@ export function createExperience(
   }
   function loop(now: number) {
     raf = requestAnimationFrame(loop)
-    const dt = (now - last) / 1000; last = now
+    // dt borné : après une pause (onglet caché), (now - last) peut être énorme
+    // → on plafonne pour éviter un saut de simulation à la reprise.
+    const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (paused) return
     gp += (getProgress() - gp) * 0.09
     uniforms.uProg.value = gp
@@ -477,6 +484,7 @@ export function createExperience(
   function dispose() {
     cancelAnimationFrame(raf)
     removeEventListener('resize', onResize)
+    document.removeEventListener('visibilitychange', onVisibility)
     io.disconnect()
     geo.dispose(); base.dispose(); mat.dispose()
     starGeo.dispose(); starMat.dispose()
