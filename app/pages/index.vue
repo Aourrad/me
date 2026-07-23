@@ -110,6 +110,20 @@ onMounted(() => {
   navLinks.forEach(l => { const el = document.getElementById(l.id); if (el) spy.observe(el) })
   onBeforeUnmount(() => spy.disconnect())
 
+  // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
+  // Ignorée si un champ a le focus ou si une touche de modification est enfoncée.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const tag = (e.target as HTMLElement | null)?.tagName ?? ''
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
+    const here = Math.max(0, navLinks.findIndex(l => l.id === active.value))
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
+    else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
+  }
+  window.addEventListener('keydown', onKey)
+  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
   // Révélation du plan « Méthode »
   const plan = document.querySelector('.plan-sec')
   if (plan) {
@@ -150,14 +164,25 @@ onBeforeUnmount(() => lenis?.destroy())
  * de parallax naît de cette progression continue plutôt que d'un saut natif.
  * En `prefers-reduced-motion` (pas d'instance Lenis), on laisse l'ancre native.
  */
+// easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
 function scrollToSection(e: MouseEvent, target: string) {
   if (!lenis) return
   e.preventDefault()
-  lenis.scrollTo(target, {
-    duration: 1.5,
-    // easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
-    easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-  })
+  lenis.scrollTo(target, { duration: 1.5, easing: easeInOutCubic })
+}
+
+/**
+ * Saut vers une section par son index dans `navLinks`.
+ * Utilise Lenis (scroll animé) si disponible, sinon `scrollIntoView` natif
+ * (chemin prefers-reduced-motion). Sert à la navigation clavier.
+ */
+function goToIndex(i: number) {
+  const idx = Math.max(0, Math.min(navLinks.length - 1, i))
+  const id = navLinks[idx].id
+  if (lenis) lenis.scrollTo(`#${id}`, { duration: 1.2, easing: easeInOutCubic })
+  else document.getElementById(id)?.scrollIntoView()
 }
 
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.
@@ -167,6 +192,7 @@ provide('smoothScroll', scrollToSection)
 
 <template>
   <div>
+    <a class="skip mono" href="#s0" @click="scrollToSection($event, '#s0')">Aller au contenu</a>
     <div class="content">
     <ClientOnly>
       <ExperienceCanvas :progress="progress" />
@@ -295,6 +321,17 @@ provide('smoothScroll', scrollToSection)
 }
 .nav a:hover, .nav a.active { color: var(--ink); }
 .nav a:hover::after, .nav a.active::after { transform: scaleX(1); }
+/* Focus clavier visible (contour net, respecte le zéro border-radius) */
+.nav a:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; color: var(--ink); }
+/* Lien d'évitement : hors écran, révélé au focus clavier */
+.skip {
+  position: fixed; top: 8px; left: 8px; z-index: 60;
+  padding: 8px 14px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--prime); color: #060810; text-decoration: none;
+  transform: translateY(-160%); transition: transform .25s cubic-bezier(.16,1,.3,1);
+}
+.skip:focus-visible { transform: translateY(0); outline: none; }
+@media (prefers-reduced-motion: reduce) { .skip { transition: none; } }
 .hud-scroll {
   position: fixed; top: var(--f4); right: var(--f4); z-index: 41;
   font-size: 12px; letter-spacing: .1em; color: var(--ink-dim);
