@@ -290,6 +290,16 @@ provide('smoothScroll', scrollToSection)
       >{{ l.label }}</a>
     </nav>
 
+    <!-- Rail latéral : miroir décoratif de la nav (aria-hidden), points carrés
+         synchronisés au scroll-spy, clic = scroll fluide. Masqué en mobile. -->
+    <aside class="rail" aria-hidden="true">
+      <a
+        v-for="l in navLinks" :key="`rail-${l.id}`"
+        :href="`#${l.id}`" :class="{ active: active === l.id }" :data-label="l.label"
+        tabindex="-1" data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
+      ><span class="rail-dot" /></a>
+    </aside>
+
     <!-- HUD debug : progression de scroll (visible seulement avec ?debug) -->
     <div v-if="debug" class="hud-scroll mono" aria-hidden="true">{{ Math.round(progress * 100) }}%</div>
 
@@ -412,6 +422,26 @@ provide('smoothScroll', scrollToSection)
 }
 .skip:focus-visible { transform: translateY(0); outline: none; }
 @media (prefers-reduced-motion: reduce) { .skip { transition: none; } }
+/* Rail de sections (A3) : colonne de points carrés à droite, label au survol.
+   Zéro border-radius (points carrés). Masqué sous 760px. */
+.rail {
+  position: fixed; right: var(--f4); top: 50%; transform: translateY(-50%); z-index: 41;
+  display: flex; flex-direction: column; gap: 18px; align-items: center;
+}
+.rail a { position: relative; display: block; padding: 5px; }
+.rail-dot {
+  display: block; width: 7px; height: 7px; background: var(--ink-dim);
+  transition: background .3s, transform .3s, box-shadow .3s;
+}
+.rail a:hover .rail-dot { background: var(--prime); }
+.rail a.active .rail-dot { background: var(--prime); box-shadow: 0 0 8px var(--prime); transform: scale(1.3); }
+.rail a::before {
+  content: attr(data-label); position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+  font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-dim); opacity: 0; white-space: nowrap; pointer-events: none; transition: opacity .3s, color .3s;
+}
+.rail a:hover::before { opacity: 1; color: var(--ink); }
+@media (max-width: 760px) { .rail { display: none; } }
 .hud-scroll {
   position: fixed; top: var(--f4); right: var(--f4); z-index: 41;
   font-size: 12px; letter-spacing: .1em; color: var(--ink-dim);
