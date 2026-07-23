@@ -20,8 +20,11 @@ onMounted(() => {
 
   let mx = innerWidth / 2, my = innerHeight / 2
   let dx = mx, dy = my, rx = mx, ry = my
+  // Position précédente de l'anneau → vélocité → squash directionnel.
+  let prx = mx, pry = my
   let magnet: HTMLElement | null = null, spin = 0, frame = 0
   let hoverEl: Element | null = null
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const onMove = (e: PointerEvent) => { mx = e.clientX; my = e.clientY }
   window.addEventListener('pointermove', onMove)
@@ -54,7 +57,17 @@ onMounted(() => {
     dx += (tx - dx) * 0.35; dy += (ty - dy) * 0.35
     rx += (tx - rx) * 0.16; ry += (ty - ry) * 0.16
     d.style.transform = `translate(${dx}px,${dy}px)`
-    r.style.transform = `translate(${rx}px,${ry}px)`
+    // Squash : l'anneau s'étire dans le sens du déplacement et se comprime en
+    // travers, proportionnellement à sa vitesse. Se résorbe à l'arrêt (v→0).
+    let ringT = `translate(${rx}px,${ry}px)`
+    if (!reduce) {
+      const vx = rx - prx, vy = ry - pry, sp = Math.hypot(vx, vy)
+      const stretch = 1 + Math.min(sp / 60, 0.5)
+      const ang = sp > 0.5 ? Math.atan2(vy, vx) : 0
+      ringT += ` rotate(${ang}rad) scale(${stretch.toFixed(3)}, ${(1 / stretch).toFixed(3)})`
+    }
+    prx = rx; pry = ry
+    r.style.transform = ringT
     co.style.transform = `translate(${rx}px,${ry}px)`
     spin = (spin + 1.6) % 360
     circle.style.transform = `rotate(${spin}deg)`
