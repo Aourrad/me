@@ -349,7 +349,7 @@ provide('smoothScroll', scrollToSection)
         </div>
       </section>
 
-      <SectionBlock id="s2" align="c" kicker="PREUVE" title="Mesurable, du concept au pixel.">
+      <SectionBlock id="s2" align="c" invert kicker="PREUVE" title="Mesurable, du concept au pixel.">
         <div class="trust mono">
           <span>DOCKER</span><span>KUBERNETES</span><span>KEYCLOAK</span>
           <span>NUXT</span><span>LARAVEL</span><span>GITOPS</span>
@@ -506,6 +506,10 @@ provide('smoothScroll', scrollToSection)
   transition: width .4s cubic-bezier(.16,1,.3,1);
 }
 .trust span:hover::after { width: 100%; } .trust span:hover { color: var(--prime); }
+/* Section inversée (B4) : couleurs adaptées au panneau clair */
+.sec.inv .trust { color: #3A4560; }
+.sec.inv .trust span::after { background: var(--iris); }
+.sec.inv .trust span:hover { color: var(--iris); }
 @media (max-width: 760px) {
   .trust { gap: 14px var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
 }

@@ -12,6 +12,8 @@ const props = withDefaults(defineProps<{
   title: string
   lead?: string
   align?: 'l' | 'r' | 'c'
+  /** Rend le contenu dans un panneau clair (rythme de contraste, B4) */
+  invert?: boolean
 }>(), { align: 'l' })
 
 const titleEl = ref<HTMLElement | null>(null)
@@ -55,11 +57,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <section :id="id" class="sec" :class="`al-${align}`">
-    <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
-    <h2 ref="titleEl" class="title">{{ title }}</h2>
-    <p v-if="lead" class="lead">{{ lead }}</p>
-    <slot />
+  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert }]">
+    <div class="sec-inner">
+      <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
+      <h2 ref="titleEl" class="title">{{ title }}</h2>
+      <p v-if="lead" class="lead">{{ lead }}</p>
+      <slot />
+    </div>
   </section>
 </template>
 
@@ -70,6 +74,22 @@ onMounted(() => {
 }
 .al-r { align-items: flex-end; text-align: right; }
 .al-c { align-items: center; text-align: center; }
+/* Par défaut le wrapper est transparent (display:contents → aucun impact layout).
+   En mode inversé (B4), il devient un panneau clair opaque : temps fort de
+   contraste, texte sombre, zéro border-radius. Le canvas reste visible autour. */
+.sec-inner { display: contents; }
+.sec.inv .sec-inner {
+  display: block; color: #0A0E1A;
+  background: linear-gradient(180deg, #EAF0F5, #D3DBE6);
+  padding: var(--f6); max-width: min(940px, 92vw);
+  border: 1px solid rgba(6, 8, 16, .18);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+}
+.sec.inv .kicker { color: var(--iris); }
+.sec.inv .kicker::before { background: var(--iris); }
+.sec.inv .lead { color: #2C3550; }
+/* Halo cyan du titre retiré sur fond clair (rendu additif peu lisible) */
+.sec.inv .title::before { display: none; }
 .kicker {
   display: inline-flex; align-items: center; gap: 14px; font-size: 12px;
   letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4);
