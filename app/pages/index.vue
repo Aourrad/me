@@ -24,8 +24,8 @@ useSeoMeta({
 // Affichage des HUD de diagnostic réservé à `?debug` dans l'URL
 const debug = useDebugFlag()
 
-// Progression de scroll partagée avec le canvas WebGL
-const progress = ref(0)
+// Progression de scroll partagée avec le canvas WebGL du layout (état persistant)
+const progress = useScrollProgress()
 // Hauteur du footer (révélation) : sert de marge basse au bloc .content ET on la
 // retranche du scroll utile pour que progress atteigne 1 à la fin de la dernière
 // section (pas pendant la révélation du footer).
@@ -276,11 +276,8 @@ provide('smoothScroll', scrollToSection)
   <div>
     <a class="skip mono" href="#s0" @click="scrollToSection($event, '#s0')">Aller au contenu</a>
     <div class="content">
-    <ClientOnly>
-      <ExperienceCanvas :progress="progress" />
-      <CustomCursor />
-    </ClientOnly>
-    <GrainOverlay />
+    <!-- Le canvas WebGL, le curseur et le grain vivent dans le layout (A1) :
+         ils persistent entre les routes. La page ne fait qu'alimenter progress. -->
 
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
