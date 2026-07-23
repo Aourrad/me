@@ -44,6 +44,8 @@ const navLinks = [
 const active = ref('s0')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
+// Étape active du scrollytelling MÉTHODE (0..2), pilotée par le scroll (C4)
+const methodStep = ref(0)
 function navClick(e: MouseEvent, id: string) { scrollToSection(e, `#${id}`); menuOpen.value = false }
 
 const services = [
@@ -60,6 +62,15 @@ const steps = [
 let lenis: Lenis | null = null
 onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Sous-progression du scrollytelling MÉTHODE : 0..1 sur la portée épinglée de
+  // la section → étape 0/1/2. Recalculée à chaque scroll (C4).
+  const updateMethod = () => {
+    const el = document.querySelector<HTMLElement>('.plan-sec')
+    if (!el) return
+    const total = el.offsetHeight - innerHeight
+    const p = total > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / total)) : 0
+    methodStep.value = Math.min(2, Math.floor(p * 3))
+  }
   if (!reduce) {
     lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
     const raf = (t: number) => { lenis!.raf(t); requestAnimationFrame(raf) }
@@ -69,6 +80,7 @@ onMounted(() => {
       progress.value = max > 0 ? Math.min(1, lenis!.scroll / max) : 0
       const fullMax = document.body.scrollHeight - innerHeight
       if (footerH.value > 0 && lenis!.scroll > fullMax - footerH.value * 0.8) footerRevealed.value = true
+      updateMethod()
     })
   } else {
     const onScroll = () => {
@@ -76,6 +88,7 @@ onMounted(() => {
       progress.value = max > 0 ? Math.min(1, scrollY / max) : 0
       const fullMax = document.body.scrollHeight - innerHeight
       if (footerH.value > 0 && scrollY > fullMax - footerH.value * 0.8) footerRevealed.value = true
+      updateMethod()
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
@@ -156,7 +169,7 @@ onMounted(() => {
   if (plan) {
     const io = new IntersectionObserver((es, ob) => {
       es.forEach(e => { if (e.isIntersecting) { plan.classList.add('in'); ob.disconnect() } })
-    }, { threshold: 0.35 })
+    }, { threshold: 0.1 }) // section haute (280vh) → seuil bas pour déclencher tôt
     io.observe(plan)
     onBeforeUnmount(() => io.disconnect())
   }
@@ -331,21 +344,25 @@ provide('smoothScroll', scrollToSection)
         lead="Plateformes, portails d'authentification centralisée, infrastructures GitOps. Chaque composant est modulaire et conçu pour le contrôle — l'ordre naît de la maîtrise, pas de l'effet."
       />
 
-      <!-- Section MÉTHODE : plan + processus 3 étapes -->
+      <!-- Section MÉTHODE : épinglée (scrollytelling), 3 beats = 3 étapes (C4) -->
       <section id="plan" class="plan-sec">
-        <div class="plan-visual" aria-hidden="true">
-          <div class="pv-layer pv-a" /><div class="pv-layer pv-b" /><div class="pv-layer pv-c" />
-          <div class="pv-grid" />
-        </div>
-        <div class="plan-copy">
-          <div class="kicker mono">MÉTHODE</div>
-          <h2 class="plan-title">Du signal à la structure.</h2>
-          <ol class="steps">
-            <li v-for="s in steps" :key="s.n">
-              <span class="sn mono">{{ s.n }}</span>
-              <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
-            </li>
-          </ol>
+        <div class="plan-sticky">
+          <div class="plan-grid">
+            <div class="plan-visual" :style="{ '--step': methodStep }" aria-hidden="true">
+              <div class="pv-layer pv-a" /><div class="pv-layer pv-b" /><div class="pv-layer pv-c" />
+              <div class="pv-grid" />
+            </div>
+            <div class="plan-copy">
+              <div class="kicker mono">MÉTHODE · {{ String(methodStep + 1).padStart(2, '0') }} / 03</div>
+              <h2 class="plan-title">Du signal à la structure.</h2>
+              <ol class="steps">
+                <li v-for="(s, i) in steps" :key="s.n" :class="{ on: i === methodStep }">
+                  <span class="sn mono">{{ s.n }}</span>
+                  <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
+                </li>
+              </ol>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -514,10 +531,14 @@ provide('smoothScroll', scrollToSection)
   .trust { gap: 14px var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
 }
 
-.plan-sec {
-  min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
-  gap: var(--f6); padding: var(--f6) var(--pad-x); position: relative; z-index: 10;
+/* Scrollytelling (C4) : la section est haute (3 beats) et son contenu reste
+   épinglé (sticky) le temps qu'on la traverse ; methodStep suit la position. */
+.plan-sec { position: relative; z-index: 10; height: 280vh; }
+.plan-sticky {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: flex; align-items: center; padding: var(--f6) var(--pad-x);
 }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--f6); width: 100%; }
 .plan-visual {
   position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden; background: #04060C;
   --px: .5; --py: .5; /* position curseur normalisée (0..1), pilotée en JS */
@@ -580,12 +601,26 @@ provide('smoothScroll', scrollToSection)
 .plan-sec.in .steps li:nth-child(1) { transition-delay: .35s; }
 .plan-sec.in .steps li:nth-child(2) { transition-delay: .5s; }
 .plan-sec.in .steps li:nth-child(3) { transition-delay: .65s; }
+/* Mise en avant de l'étape active (C4) : les autres s'estompent */
+.steps li { transition: opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+.plan-sec.in .steps li.on { opacity: 1; }
+.plan-sec.in .steps li:not(.on) { opacity: .38; }
+.steps li.on .sn { color: var(--prime); text-shadow: 0 0 10px rgba(0,229,199,.6); }
+.steps li.on b { color: var(--ink); }
+/* Le visuel avance légèrement au fil des étapes */
+.plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
 .steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
 .steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
 .steps p { font-size: 14px; color: #AEB6C6; line-height: 1.55; max-width: 34ch; }
 .steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
 .steps li:last-child::before { display: none; }
-@media (max-width: 860px) { .plan-sec { grid-template-columns: 1fr; gap: var(--f5); } .plan-visual { height: 34vh; } }
+@media (max-width: 860px) {
+  /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
+  .plan-sec { height: auto; }
+  .plan-sticky { position: static; height: auto; padding: var(--f6) var(--pad-x); }
+  .plan-grid { grid-template-columns: 1fr; gap: var(--f5); }
+  .plan-visual { height: 34vh; }
+}
 
 .cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; }
 .atropos { width: min(300px, 100%); }
