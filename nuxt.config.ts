@@ -6,6 +6,12 @@ export default defineNuxtConfig({
 
   modules: ['@nuxtjs/tailwindcss'],
 
+  // Transitions inter-pages natives (morph d'éléments partagés entre routes).
+  // Fallback automatique sur la transition Vue `page` (CSS) si l'API n'est pas
+  // supportée ; les animations ::view-transition sont neutralisées en
+  // prefers-reduced-motion (voir main.css).
+  experimental: { viewTransition: true },
+
   // Les composants sont rangés par domaine (experience/) mais référencés par
   // leur nom de fichier : on désactive le préfixe de chemin de Nuxt, sinon
   // <SectionBlock> devrait s'écrire <ExperienceSectionBlock>.
