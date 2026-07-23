@@ -39,6 +39,7 @@ const navLinks = [
   { id: 's1', label: 'Fondation' },
   { id: 'plan', label: 'Méthode' },
   { id: 's2', label: 'Preuve' },
+  { id: 'lab', label: 'Atelier' },
   { id: 's3', label: 'Suite' },
 ]
 const active = ref('s0')
@@ -372,6 +373,9 @@ provide('smoothScroll', scrollToSection)
           <span>NUXT</span><span>LARAVEL</span><span>GITOPS</span>
         </div>
       </SectionBlock>
+
+      <!-- Atelier physique interactif (D3) : texte SSR, moteur Rapier lazy -->
+      <PhysicsPlayground />
 
       <SectionBlock
         id="s3" align="c" kicker="SUITE"

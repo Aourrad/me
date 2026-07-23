@@ -11,12 +11,13 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "nuxt": "^4.2.0",
-    "vue": "^3.5.0",
-    "three": "^0.171.0",
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "atropos": "^2.0.2",
     "lenis": "^1.1.18",
+    "nuxt": "^4.2.0",
     "split-type": "^0.3.4",
-    "atropos": "^2.0.2"
+    "three": "^0.171.0",
+    "vue": "^3.5.0"
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.12.2",
