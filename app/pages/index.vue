@@ -177,6 +177,64 @@ onMounted(() => {
       })
     }
   }
+
+  // Cartes à ressort (D4) : on saisit et on lance une carte ; un ressort 2D
+  // amorti (maison) la ramène à sa place avec un léger rebond. On translate le
+  // conteneur .atropos (Atropos, lui, transforme les couches internes → aucun
+  // conflit). Souris uniquement, désactivé en reduced-motion.
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    const clamp = (v: number) => Math.max(-4000, Math.min(4000, v))
+    const cleanups: Array<() => void> = []
+    document.querySelectorAll<HTMLElement>('.cards .atropos').forEach((el) => {
+      let x = 0, y = 0, vx = 0, vy = 0, dragging = false, moved = false
+      let baseX = 0, baseY = 0, lastT = 0, raf = 0, last = 0
+      const k = 190, c = 20 // raide et proche du critique → rebond bref
+      const loop = (now: number) => {
+        const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now
+        if (!dragging) {
+          vx += (-k * x - c * vx) * dt; vy += (-k * y - c * vy) * dt
+          x += vx * dt; y += vy * dt
+        }
+        el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`
+        if (dragging || Math.abs(x) > 0.15 || Math.abs(y) > 0.15 || Math.abs(vx) > 1 || Math.abs(vy) > 1)
+          raf = requestAnimationFrame(loop)
+        else { raf = 0; x = y = vx = vy = 0; el.style.transform = '' }
+      }
+      const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop) } }
+      const onDown = (e: PointerEvent) => {
+        dragging = true; moved = false; baseX = e.clientX - x; baseY = e.clientY - y
+        lastT = performance.now(); el.setPointerCapture(e.pointerId); el.classList.add('dragging'); start()
+      }
+      const onMove = (e: PointerEvent) => {
+        if (!dragging) return
+        const now = performance.now(), dt = Math.max(0.001, (now - lastT) / 1000); lastT = now
+        const nx = e.clientX - baseX, ny = e.clientY - baseY
+        vx = clamp((nx - x) / dt); vy = clamp((ny - y) / dt); x = nx; y = ny
+        if (Math.abs(x) + Math.abs(y) > 4) moved = true
+      }
+      const onUp = (e: PointerEvent) => {
+        if (!dragging) return
+        dragging = false; el.classList.remove('dragging')
+        try { el.releasePointerCapture(e.pointerId) } catch { /* déjà relâché */ }
+      }
+      // Empêche la navigation de l'ancre si la carte a été déplacée (pas un clic).
+      const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation() } }
+      el.addEventListener('pointerdown', onDown)
+      el.addEventListener('pointermove', onMove)
+      el.addEventListener('pointerup', onUp)
+      el.addEventListener('pointercancel', onUp)
+      el.addEventListener('click', onClick, true)
+      cleanups.push(() => {
+        cancelAnimationFrame(raf)
+        el.removeEventListener('pointerdown', onDown)
+        el.removeEventListener('pointermove', onMove)
+        el.removeEventListener('pointerup', onUp)
+        el.removeEventListener('pointercancel', onUp)
+        el.removeEventListener('click', onClick, true)
+      })
+    })
+    onBeforeUnmount(() => cleanups.forEach(fn => fn()))
+  }
 })
 
 onBeforeUnmount(() => lenis?.destroy())
@@ -460,11 +518,13 @@ provide('smoothScroll', scrollToSection)
 
 .cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; }
 .atropos { width: min(300px, 100%); }
+/* Carte en cours de drag : au-dessus de ses voisines (D4) */
+.atropos.dragging { z-index: 5; }
 .card {
   display: block; text-decoration: none; color: inherit;
   background: linear-gradient(160deg, rgba(4,74,179,.14), rgba(16,19,26,.72));
   border: 1px solid var(--line); padding: var(--f5); backdrop-filter: blur(8px);
-  position: relative; overflow: hidden; transition: border-color .3s;
+  position: relative; overflow: hidden; transition: border-color .3s; user-select: none;
 }
 .card:hover { border-color: var(--prime-2); }
 .card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }

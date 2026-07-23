@@ -21,7 +21,7 @@ onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Découpe en lignes + mots : les lignes (overflow hidden en CSS) masquent les
   // mots qui montent depuis le bas → reveal « rideau ». Sortie inverse au départ.
-  const split = new SplitType(titleEl.value, { types: 'lines, words' })
+  const split = new SplitType(titleEl.value, { types: 'lines,words' })
   const words = split.words ?? []
   if (reduce) { words.forEach(w => (w.style.opacity = '1')); return }
 
