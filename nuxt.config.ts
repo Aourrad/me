@@ -1,0 +1,56 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-01',
+  // SSR activé : le texte des sections est rendu côté serveur (SEO),
+  // seul le moteur WebGL est monté côté client (<ClientOnly>).
+  ssr: true,
+
+  modules: ['@nuxtjs/tailwindcss'],
+
+  // Les composants sont rangés par domaine (experience/) mais référencés par
+  // leur nom de fichier : on désactive le préfixe de chemin de Nuxt, sinon
+  // <SectionBlock> devrait s'écrire <ExperienceSectionBlock>.
+  components: [{ path: '~/components', pathPrefix: false }],
+
+  runtimeConfig: {
+    public: {
+      // Alimenté par NUXT_PUBLIC_API_BASE. Vide = contenu de repli (prototype).
+      apiBase: '',
+    },
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'fr' },
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#060810' },
+      ],
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap',
+        },
+      ],
+    },
+    // Transition de page globale (View Transitions gérées via CSS dans main.css)
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
+
+  // La 3D est lourde : on évite de la prérendre. Les pages de contenu (blog,
+  // etc.) pourront être prerendues au besoin via routeRules.
+  routeRules: {
+    '/': { prerender: false },
+  },
+
+  typescript: { strict: true },
+
+  vite: {
+    // three est volumineux : on le sort du pré-bundle pour un meilleur cache.
+    optimizeDeps: { include: ['three', 'lenis', 'split-type', 'atropos'] },
+  },
+})

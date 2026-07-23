@@ -1,0 +1,406 @@
+<script setup lang="ts">
+import Lenis from 'lenis'
+import Atropos from 'atropos'
+
+/**
+ * Page d'accueil = l'expérience one-page.
+ * - Lenis pilote le scroll fluide et alimente `progress` (0..1)
+ * - <ExperienceCanvas> monte le moteur WebGL (client-only) et lit `progress`
+ * - Les sections sont du VRAI DOM (SEO) superposé au canvas
+ * - Atropos anime les cartes de la section Suite
+ *
+ * En production, le contenu des sections viendra du CMS (API Laravel) via
+ * useFetch ; ici il est en dur pour le prototype.
+ */
+
+useHead({ title: 'ÉPURE — Studio · Ingénierie & design' })
+useSeoMeta({
+  description:
+    "Studio d'ingénierie et de design. Plateformes, portails d'authentification, infrastructures GitOps et expériences web sur mesure.",
+  ogTitle: 'ÉPURE — Studio',
+  ogType: 'website',
+})
+
+// Progression de scroll partagée avec le canvas WebGL
+const progress = ref(0)
+// Hauteur du footer (révélation) : sert de marge basse au bloc .content ET on la
+// retranche du scroll utile pour que progress atteigne 1 à la fin de la dernière
+// section (pas pendant la révélation du footer).
+const footerH = ref(0)
+// Passe à true quand le footer commence à se dévoiler → lance l'animation du wordmark.
+const footerRevealed = ref(false)
+
+// Menu + scroll-spy : `active` suit la section qui traverse le centre du viewport
+const navLinks = [
+  { id: 's0', label: 'Studio' },
+  { id: 's1', label: 'Fondation' },
+  { id: 'plan', label: 'Méthode' },
+  { id: 's2', label: 'Preuve' },
+  { id: 's3', label: 'Suite' },
+]
+const active = ref('s0')
+
+const services = [
+  { k: 'CUSTODY · SRV.01', h: 'Plateformes', p: "Portails clients, SSO Keycloak, back-office autonome, API documentée." },
+  { k: 'EXPERIENCE · SRV.02', h: 'Expériences', p: 'WebGL, motion design, direction artistique. Le sur-mesure premium.' },
+  { k: 'NETWORK · SRV.03', h: 'Infrastructure', p: 'Docker, Kubernetes, GitOps, CI/CD. Robuste, évolutif, monitoré.' },
+]
+const steps = [
+  { n: '01', b: 'Cadrage', p: "On isole le vrai problème métier avant d'écrire une ligne de code." },
+  { n: '02', b: 'Architecture', p: 'Systèmes modulaires, testés, documentés — pensés pour évoluer.' },
+  { n: '03', b: 'Livraison', p: 'Mise en production, monitoring, transfert de compétences.' },
+]
+
+let lenis: Lenis | null = null
+onMounted(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduce) {
+    lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
+    const raf = (t: number) => { lenis!.raf(t); requestAnimationFrame(raf) }
+    requestAnimationFrame(raf)
+    lenis.on('scroll', () => {
+      const max = document.body.scrollHeight - innerHeight - footerH.value
+      progress.value = max > 0 ? Math.min(1, lenis!.scroll / max) : 0
+      const fullMax = document.body.scrollHeight - innerHeight
+      if (footerH.value > 0 && lenis!.scroll > fullMax - footerH.value * 0.8) footerRevealed.value = true
+    })
+  } else {
+    const onScroll = () => {
+      const max = document.body.scrollHeight - innerHeight - footerH.value
+      progress.value = max > 0 ? Math.min(1, scrollY / max) : 0
+      const fullMax = document.body.scrollHeight - innerHeight
+      if (footerH.value > 0 && scrollY > fullMax - footerH.value * 0.8) footerRevealed.value = true
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+  }
+
+  // Révélation du footer : la marge basse de .content = hauteur du footer épinglé.
+  // On mesure et on suit les changements (responsive, chargement des polices).
+  const contentEl = document.querySelector<HTMLElement>('.content')
+  const ftrEl = document.querySelector<HTMLElement>('.ftr')
+  if (contentEl && ftrEl) {
+    const measure = () => {
+      footerH.value = ftrEl.offsetHeight
+      contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(ftrEl)
+    onBeforeUnmount(() => ro.disconnect())
+  }
+
+  // Atropos sur les cartes
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>('.atropos').forEach(el =>
+      Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }),
+    )
+  }
+
+  // Scroll-spy : la section qui croise le centre du viewport devient active.
+  // rootMargin -50%/-50% réduit la zone d'observation à une ligne au milieu ;
+  // une seule section pleine hauteur la traverse à la fois.
+  const spy = new IntersectionObserver(
+    (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id }),
+    { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
+  )
+  navLinks.forEach(l => { const el = document.getElementById(l.id); if (el) spy.observe(el) })
+  onBeforeUnmount(() => spy.disconnect())
+
+  // Révélation du plan « Méthode »
+  const plan = document.querySelector('.plan-sec')
+  if (plan) {
+    const io = new IntersectionObserver((es, ob) => {
+      es.forEach(e => { if (e.isIntersecting) { plan.classList.add('in'); ob.disconnect() } })
+    }, { threshold: 0.35 })
+    io.observe(plan)
+    onBeforeUnmount(() => io.disconnect())
+  }
+
+  // Parallaxe curseur du visuel « Méthode » (couches de profondeur + halo).
+  // Décoratif → désactivé en prefers-reduced-motion (le hover CSS reste, statique).
+  if (!reduce) {
+    const pv = plan?.querySelector<HTMLElement>('.plan-visual')
+    if (pv) {
+      const onMove = (e: PointerEvent) => {
+        const r = pv.getBoundingClientRect()
+        pv.style.setProperty('--px', String((e.clientX - r.left) / r.width))
+        pv.style.setProperty('--py', String((e.clientY - r.top) / r.height))
+      }
+      const onLeave = () => { pv.style.setProperty('--px', '.5'); pv.style.setProperty('--py', '.5') }
+      pv.addEventListener('pointermove', onMove)
+      pv.addEventListener('pointerleave', onLeave)
+      onBeforeUnmount(() => {
+        pv.removeEventListener('pointermove', onMove)
+        pv.removeEventListener('pointerleave', onLeave)
+      })
+    }
+  }
+})
+
+onBeforeUnmount(() => lenis?.destroy())
+
+/**
+ * Navigation fluide au clic sur le menu.
+ * On intercepte l'ancre pour passer par Lenis : le scroll s'anime en douceur,
+ * ce qui fait glisser le CameraRig et morpher le nuage de particules — l'effet
+ * de parallax naît de cette progression continue plutôt que d'un saut natif.
+ * En `prefers-reduced-motion` (pas d'instance Lenis), on laisse l'ancre native.
+ */
+function scrollToSection(e: MouseEvent, target: string) {
+  if (!lenis) return
+  e.preventDefault()
+  lenis.scrollTo(target, {
+    duration: 1.5,
+    // easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
+    easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  })
+}
+
+// Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.
+// Fallback natif conservé si Lenis absent (prefers-reduced-motion).
+provide('smoothScroll', scrollToSection)
+</script>
+
+<template>
+  <div>
+    <div class="content">
+    <ClientOnly>
+      <ExperienceCanvas :progress="progress" />
+      <CustomCursor />
+    </ClientOnly>
+
+    <nav class="nav mono">
+      <a
+        v-for="l in navLinks" :key="l.id"
+        :href="`#${l.id}`" :class="{ active: active === l.id }"
+        data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
+      >{{ l.label }}</a>
+    </nav>
+
+    <!-- HUD debug : progression de scroll -->
+    <div class="hud-scroll mono" aria-hidden="true">{{ Math.round(progress * 100) }}%</div>
+
+    <main>
+      <SectionBlock
+        id="s0" kicker="§00 · STUDIO · INGÉNIERIE & DESIGN"
+        title="Infrastructure numérique sur mesure."
+        lead="Une couche unifiée qui transforme le complexe en évident : de l'architecture à l'expérience, dans un seul système cohérent. Faites défiler pour traverser la matière."
+      />
+
+      <SectionBlock
+        id="s1" align="r" kicker="FONDATION"
+        title="Pensée pour des workflows exigeants."
+        lead="Plateformes, portails d'authentification centralisée, infrastructures GitOps. Chaque composant est modulaire et conçu pour le contrôle — l'ordre naît de la maîtrise, pas de l'effet."
+      />
+
+      <!-- Section MÉTHODE : plan + processus 3 étapes -->
+      <section id="plan" class="plan-sec">
+        <div class="plan-visual" aria-hidden="true">
+          <div class="pv-layer pv-a" /><div class="pv-layer pv-b" /><div class="pv-layer pv-c" />
+          <div class="pv-grid" />
+        </div>
+        <div class="plan-copy">
+          <div class="kicker mono">MÉTHODE</div>
+          <h2 class="plan-title">Du signal à la structure.</h2>
+          <ol class="steps">
+            <li v-for="s in steps" :key="s.n">
+              <span class="sn mono">{{ s.n }}</span>
+              <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <SectionBlock id="s2" align="c" kicker="PREUVE" title="Mesurable, du concept au pixel.">
+        <div class="trust mono">
+          <span>DOCKER</span><span>KUBERNETES</span><span>KEYCLOAK</span>
+          <span>NUXT</span><span>LARAVEL</span><span>GITOPS</span>
+        </div>
+      </SectionBlock>
+
+      <SectionBlock
+        id="s3" align="c" kicker="SUITE"
+        title="Un ensemble complet, configurable."
+        lead="De la conception à la mise en production, une suite de compétences pensée pour s'intégrer à vos systèmes existants."
+      >
+        <div class="cards">
+          <div v-for="s in services" :key="s.k" class="atropos" data-atropos>
+            <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
+              <a class="card" href="#s3" data-cursor="Ouvrir">
+                <span class="k mono">{{ s.k }}</span>
+                <h3 data-atropos-offset="4">{{ s.h }}</h3>
+                <p data-atropos-offset="2">{{ s.p }}</p>
+                <svg class="parrow" viewBox="0 0 12 12" data-atropos-offset="6" aria-hidden="true">
+                  <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
+                </svg>
+              </a>
+            </div></div></div>
+          </div>
+        </div>
+        <a class="cta" href="#s3" data-cursor="Envoyer">
+          Démarrer un projet
+          <svg class="parrow lg" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
+          </svg>
+        </a>
+      </SectionBlock>
+    </main>
+    </div>
+
+    <SiteFooter :revealed="footerRevealed" />
+  </div>
+</template>
+
+<style scoped>
+/* Bloc de contenu opaque au-dessus du footer épinglé : il masque le footer
+   pendant le scroll et le dévoile via sa marge basse (= hauteur du footer). */
+.content {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  margin-bottom: var(--footer-h, 0px);
+}
+/* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
+   d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
+   contraint par .content et se libère en fin de page pour révéler le footer. */
+.content > main {
+  margin-top: -100vh;
+}
+.nav {
+  position: fixed; top: var(--f4); left: 50%; transform: translateX(-50%); z-index: 41;
+  display: flex; gap: var(--f5); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
+}
+.nav a { text-decoration: none; position: relative; padding: 4px 0; transition: color .3s; }
+.nav a::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--prime);
+  transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
+}
+.nav a:hover, .nav a.active { color: var(--ink); }
+.nav a:hover::after, .nav a.active::after { transform: scaleX(1); }
+.hud-scroll {
+  position: fixed; top: var(--f4); right: var(--f4); z-index: 41;
+  font-size: 12px; letter-spacing: .1em; color: var(--ink-dim);
+  pointer-events: none; user-select: none;
+}
+/* Mobile : nav condensé (2 lignes si besoin) plutôt que masqué, HUD renvoyés en bas */
+@media (max-width: 760px) {
+  .nav {
+    top: 12px; gap: 8px 16px; font-size: 10px; letter-spacing: .06em;
+    flex-wrap: wrap; justify-content: center; max-width: 92vw;
+  }
+  .hud-scroll { top: auto; bottom: var(--f4); left: var(--f4); right: auto; }
+}
+
+.trust {
+  display: flex; gap: var(--f6); flex-wrap: wrap; justify-content: center; margin-top: var(--f6);
+  font-size: 12px; letter-spacing: .24em; color: var(--ink-dim);
+}
+.trust span { position: relative; padding-bottom: 6px; cursor: pointer; }
+.trust span::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 1px; background: var(--prime);
+  transition: width .4s cubic-bezier(.16,1,.3,1);
+}
+.trust span:hover::after { width: 100%; } .trust span:hover { color: var(--prime); }
+@media (max-width: 760px) {
+  .trust { gap: 14px var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
+}
+
+.plan-sec {
+  min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  gap: var(--f6); padding: var(--f6) var(--pad-x); position: relative; z-index: 10;
+}
+.plan-visual {
+  position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden; background: #04060C;
+  --px: .5; --py: .5; /* position curseur normalisée (0..1), pilotée en JS */
+  transition: border-color .5s ease, box-shadow .5s ease;
+}
+.plan-visual:hover { border-color: rgba(0,229,199,.45); box-shadow: inset 0 0 80px rgba(0,229,199,.07); }
+.pv-layer { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .9; clip-path: inset(0 100% 0 0); transition: transform .4s ease-out, opacity .5s ease; }
+.pv-a { background: radial-gradient(60% 80% at 30% 40%, rgba(0,229,199,.55), transparent 70%); }
+.pv-b { background: radial-gradient(55% 75% at 70% 60%, rgba(108,75,255,.55), transparent 70%); }
+.pv-c { background: radial-gradient(45% 55% at 55% 30%, rgba(255,179,71,.35), transparent 70%); }
+.pv-grid {
+  position: absolute; inset: 0; opacity: .5;
+  background-image: linear-gradient(rgba(234,240,245,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234,240,245,.06) 1px, transparent 1px);
+  background-size: 34px 34px;
+  transition: opacity .5s ease;
+}
+.plan-sec.in .pv-a { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .05s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
+.plan-sec.in .pv-b { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .18s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
+.plan-sec.in .pv-c { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .31s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
+/* Parallaxe de profondeur : chaque couche suit le curseur à une amplitude/sens différent */
+.plan-visual:hover .pv-a { transform: translate3d(calc((var(--px) - .5) * 34px), calc((var(--py) - .5) * 34px), 0); }
+.plan-visual:hover .pv-b { transform: translate3d(calc((var(--px) - .5) * -26px), calc((var(--py) - .5) * -26px), 0); }
+.plan-visual:hover .pv-c { transform: translate3d(calc((var(--px) - .5) * 20px), calc((var(--py) - .5) * 20px), 0); }
+.plan-visual:hover .pv-grid { opacity: .85; }
+/* Halo lumineux qui suit le curseur */
+.plan-visual::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity .5s ease; mix-blend-mode: screen;
+  background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.20), transparent 70%);
+}
+.plan-visual:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .pv-layer { transition: none; }
+  .plan-visual:hover .pv-a, .plan-visual:hover .pv-b, .plan-visual:hover .pv-c { transform: none; }
+}
+.kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4); }
+.kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
+.plan-title {
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);
+  letter-spacing: -.03em; line-height: 1.05; width: max-content; max-width: 100%;
+  position: relative; transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+/* Halo composité (opacity only), même logique + même timing que .title — voir SectionBlock */
+.plan-title::before {
+  content: ""; position: absolute; inset: -16% -8%; z-index: -1; pointer-events: none;
+  background: radial-gradient(58% 120% at 50% 50%, rgba(0,229,199,.16), rgba(108,75,255,.07) 45%, transparent 72%);
+  opacity: 0; transition: opacity .5s cubic-bezier(.16, 1, .3, 1);
+}
+.plan-title:hover { transform: translateY(-5px); }
+.plan-title:hover::before { opacity: 1; }
+.plan-copy:hover .plan-title { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .plan-title { transition: none; }
+  .plan-title:hover { transform: none; }
+}
+.steps { list-style: none; margin-top: var(--f5); display: flex; flex-direction: column; gap: var(--f4); }
+.steps li { display: flex; gap: var(--f4); align-items: flex-start; position: relative; padding-left: var(--f4); opacity: 0; transform: translateX(-16px); }
+.plan-sec.in .steps li { transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); opacity: 1; transform: none; }
+.plan-sec.in .steps li:nth-child(1) { transition-delay: .35s; }
+.plan-sec.in .steps li:nth-child(2) { transition-delay: .5s; }
+.plan-sec.in .steps li:nth-child(3) { transition-delay: .65s; }
+.steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
+.steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
+.steps p { font-size: 14px; color: #AEB6C6; line-height: 1.55; max-width: 34ch; }
+.steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
+.steps li:last-child::before { display: none; }
+@media (max-width: 860px) { .plan-sec { grid-template-columns: 1fr; gap: var(--f5); } .plan-visual { height: 34vh; } }
+
+.cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; }
+.atropos { width: min(300px, 100%); }
+.card {
+  display: block; text-decoration: none; color: inherit;
+  background: linear-gradient(160deg, rgba(4,74,179,.14), rgba(16,19,26,.72));
+  border: 1px solid var(--line); padding: var(--f5); backdrop-filter: blur(8px);
+  position: relative; overflow: hidden; transition: border-color .3s;
+}
+.card:hover { border-color: var(--prime-2); }
+.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
+.card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+.card p { font-size: 14px; color: #BFC6D6; line-height: 1.6; }
+.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime); display: block; margin-bottom: var(--f4); }
+.parrow { width: 12px; height: 12px; flex: none; }
+.parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
+.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.card:hover .parrow { opacity: 1; transform: translate(3px,-3px); }
+.cta {
+  margin: var(--f6) auto 0; display: inline-flex; align-items: center; gap: 12px;
+  background: var(--prime); color: #060810; font-weight: 500; font-size: 15px; padding: 16px 32px;
+  text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); transition: background .2s;
+}
+.cta:hover { background: var(--prime-2); }
+.parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
+</style>

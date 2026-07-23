@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { createExperience, type ExperienceHandle } from '~/composables/useExperience'
+
+/**
+ * Monte le moteur WebGL. La progression de scroll est fournie par le parent
+ * (via la prop `progress`, un ref réactif alimenté par Lenis dans la page).
+ * Ce composant est destiné à être enveloppé dans <ClientOnly>.
+ */
+const props = defineProps<{ progress: number }>()
+
+const canvas = ref<HTMLCanvasElement | null>(null)
+const fps = ref(0)
+let handle: ExperienceHandle | null = null
+
+onMounted(() => {
+  if (!canvas.value) return
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Le moteur lit la progression via un getter → toujours la valeur courante
+  // de la prop réactive, sans coupler le moteur à Vue.
+  handle = createExperience(canvas.value, () => props.progress, {
+    reducedMotion: reduce,
+    onFps: (v) => { fps.value = v },
+  })
+
+  // Relaye la position souris écran au moteur (neurones réactifs)
+  const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
+  window.addEventListener('pointermove', onMove)
+  onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
+})
+
+onBeforeUnmount(() => handle?.dispose())
+</script>
+
+<template>
+  <canvas ref="canvas" class="gl" aria-hidden="true" />
+  <!-- HUD debug : FPS mesuré dans la boucle du moteur -->
+  <div class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+</template>
+
+<style scoped>
+/* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
+   un fixed), mais reste contraint par .content → il se libère et remonte en fin
+   de page pour dévoiler le footer dessous. Il occupe 100vh de flux en haut ;
+   <main> est remonté de -100vh (voir index.vue) pour venir le chevaucher. */
+.gl {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  display: block;
+}
+.hud-fps {
+  position: fixed;
+  right: var(--f4);
+  bottom: var(--f4);
+  z-index: 41;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--ink-dim);
+  pointer-events: none;
+  user-select: none;
+}
+</style>
