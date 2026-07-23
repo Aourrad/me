@@ -19,23 +19,36 @@ const titleEl = ref<HTMLElement | null>(null)
 onMounted(() => {
   if (!titleEl.value) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const split = new SplitType(titleEl.value, { types: 'chars' })
-  const chars = split.chars ?? []
-  if (reduce) { chars.forEach(c => (c.style.opacity = '1')); return }
+  // Découpe en lignes + mots : les lignes (overflow hidden en CSS) masquent les
+  // mots qui montent depuis le bas → reveal « rideau ». Sortie inverse au départ.
+  const split = new SplitType(titleEl.value, { types: 'lines, words' })
+  const words = split.words ?? []
+  if (reduce) { words.forEach(w => (w.style.opacity = '1')); return }
 
-  const io = new IntersectionObserver((entries, obs) => {
+  words.forEach(w => (w.style.opacity = '0'))
+  const animate = (out: boolean) =>
+    words.forEach((w, i) =>
+      w.animate(
+        out
+          ? [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-45%)', opacity: 0 }]
+          : [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
+        {
+          duration: out ? 380 : 700,
+          delay: i * (out ? 20 : 55),
+          easing: out ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.16,1,.3,1)',
+          fill: 'forwards',
+        },
+      ),
+    )
+
+  let shown = false
+  const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (!e.isIntersecting) return
-      chars.forEach((c, i) => {
-        c.style.display = 'inline-block'
-        c.animate(
-          [{ transform: 'translateY(1.1em)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
-          { duration: 620, delay: i * 16, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' },
-        )
-      })
-      obs.disconnect()
+      if (e.isIntersecting) { if (!shown) { shown = true; animate(false) } }
+      // Sortie uniquement quand le titre quitte le viewport par le haut
+      else if (shown && e.boundingClientRect.top < 0) { shown = false; animate(true) }
     })
-  }, { threshold: 0.4 })
+  }, { threshold: 0.35 })
   io.observe(titleEl.value)
   onBeforeUnmount(() => io.disconnect())
 })
@@ -79,6 +92,10 @@ onMounted(() => {
 }
 .title:hover { transform: translateY(-5px); }
 .title:hover::before { opacity: 1; }
+/* Masque de reveal : chaque ligne coupe ce qui déborde ; le petit padding/marge
+   négatif évite de rogner les jambages (g, y…) avec la line-height serrée. */
+.title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.title :deep(.word) { display: inline-block; will-change: transform; }
 /* Pré-promotion dès l'entrée dans la section : le calque existe avant le survol
    du titre → plus de micro-accroc à la première montée. */
 .sec:hover .title { will-change: transform; }
