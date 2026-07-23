@@ -79,22 +79,27 @@ export function createExperience(
 
   const uniforms = {
     uProg: { value: 0 }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() },
+    // Climat par section (C1) : turbulence de la dérive + virage chaud de couleur,
+    // lissés vers une cible dérivée de la progression dans la boucle.
+    uTurb: { value: 0.2 }, uWarm: { value: 0 },
     uColA: { value: new THREE.Color('#0A2A4A') },
     uColB: { value: new THREE.Color('#00E5C7') },
     uColC: { value: new THREE.Color('#6C4BFF') },
+    uColD: { value: new THREE.Color('#FFB347') },
   }
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       attribute vec3 t0,t1,t2,t3;attribute float seed;
-      uniform float uProg,uTime;uniform vec2 uMouse;
+      uniform float uProg,uTime,uTurb;uniform vec2 uMouse;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       vec3 statePos(float p){float g=p*3.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
         vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else{a=t2;b=t3;}return mix(a,b,f);}
       void main(){
         vUvq=uv;
         vec3 ip=statePos(clamp(uProg,0.0,0.999));
-        ip.x+=sin(uTime*0.5+seed*6.28)*0.12;ip.y+=cos(uTime*0.4+seed*6.28)*0.12;
+        float turb=0.6+uTurb*1.8;
+        ip.x+=sin(uTime*0.5+seed*6.28)*0.12*turb;ip.y+=cos(uTime*0.4+seed*6.28)*0.12*turb;
         ip.xy+=uMouse*2.0*(0.4+seed*0.6);
         vec4 mv=modelViewMatrix*vec4(ip,1.0);vDepth=-mv.z;vSeed=seed;
         float far=smoothstep(20.0,70.0,vDepth);vGlow=far;
@@ -103,7 +108,7 @@ export function createExperience(
         gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `
       precision mediump float;
-      uniform vec3 uColA,uColB,uColC;
+      uniform vec3 uColA,uColB,uColC,uColD;uniform float uWarm;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       void main(){
         float rad=length(vUvq-0.5)*2.0;
@@ -111,6 +116,7 @@ export function createExperience(
         float d=clamp(vDepth/70.0,0.0,1.0);
         vec3 col=mix(uColB,uColC,smoothstep(0.15,0.55,d));
         col=mix(col,uColA,smoothstep(0.55,1.0,d));
+        col=mix(col,uColD,uWarm*0.32);
         float a=((1.0-d)*0.85+0.12)*(0.5+vSeed*0.5);
         a=mix(a,a*0.6,vGlow);a*=glow;
         gl_FragColor=vec4(col*(1.0+vGlow*0.7),a);}`,
@@ -492,6 +498,12 @@ export function createExperience(
     uniforms.uProg.value = gp
     uniforms.uTime.value = now / 1000
     uniforms.uMouse.value.copy(mouseN)
+    // Climat (C1) : turbulence maximale au cœur des transitions de forme (calme
+    // quand la forme est posée) ; virage chaud qui monte dans le dernier tiers.
+    const seg = gp * 3, trans = Math.abs(Math.sin(seg * Math.PI))
+    const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.5) * 2)
+    uniforms.uTurb.value += (turbTarget - uniforms.uTurb.value) * 0.05
+    uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.05
     mesh.rotation.y += 0.0006
     rigCamera(gp)
     if (neuralOn) {
