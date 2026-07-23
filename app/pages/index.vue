@@ -198,6 +198,7 @@ provide('smoothScroll', scrollToSection)
       <ExperienceCanvas :progress="progress" />
       <CustomCursor />
     </ClientOnly>
+    <GrainOverlay />
 
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
