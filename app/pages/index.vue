@@ -42,6 +42,9 @@ const navLinks = [
   { id: 's3', label: 'Suite' },
 ]
 const active = ref('s0')
+// Menu mobile plein écran (A6)
+const menuOpen = ref(false)
+function navClick(e: MouseEvent, id: string) { scrollToSection(e, `#${id}`); menuOpen.value = false }
 
 const services = [
   { k: 'CUSTODY · SRV.01', h: 'Plateformes', p: "Portails clients, SSO Keycloak, back-office autonome, API documentée." },
@@ -143,7 +146,7 @@ onMounted(() => {
     const here = Math.max(0, navLinks.findIndex(l => l.id === active.value))
     if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
     else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
-    else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
+    else if (e.key === 'Escape') { e.preventDefault(); if (menuOpen.value) menuOpen.value = false; else goToIndex(0) }
   }
   window.addEventListener('keydown', onKey)
   onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
@@ -287,6 +290,18 @@ provide('smoothScroll', scrollToSection)
         v-for="l in navLinks" :key="l.id"
         :href="`#${l.id}`" :class="{ active: active === l.id }"
         data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
+      >{{ l.label }}</a>
+    </nav>
+
+    <!-- Bouton + menu plein écran (mobile uniquement, A6) -->
+    <button
+      class="nav-toggle" :class="{ open: menuOpen }" type="button"
+      :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
+    ><span /><span /></button>
+    <nav class="nav-sheet mono" :class="{ open: menuOpen }" aria-label="Navigation mobile">
+      <a
+        v-for="l in navLinks" :key="`m-${l.id}`"
+        :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)"
       >{{ l.label }}</a>
     </nav>
 
@@ -447,13 +462,38 @@ provide('smoothScroll', scrollToSection)
   font-size: 12px; letter-spacing: .1em; color: var(--ink-dim);
   pointer-events: none; user-select: none;
 }
-/* Mobile : nav condensé (2 lignes si besoin) plutôt que masqué, HUD renvoyés en bas */
+/* Burger + menu plein écran (A6) : masqués par défaut, actifs en mobile. */
+.nav-toggle { display: none; }
+.nav-sheet { display: none; }
+/* Mobile : nav horizontale remplacée par burger + sheet, HUD renvoyés en bas */
 @media (max-width: 760px) {
-  .nav {
-    top: 12px; gap: 8px 16px; font-size: 10px; letter-spacing: .06em;
-    flex-wrap: wrap; justify-content: center; max-width: 92vw;
+  .nav { display: none; }
+  .nav-toggle {
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    position: fixed; top: 12px; right: 16px; z-index: 60; width: 34px; height: 34px;
+    padding: 0 7px; background: rgba(6,8,16,.5); border: 1px solid var(--line); cursor: pointer;
   }
+  .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ink); transition: transform .3s, opacity .3s; }
+  .nav-toggle.open span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .nav-toggle.open span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .nav-sheet {
+    display: flex; flex-direction: column; justify-content: center; gap: var(--f5);
+    position: fixed; inset: 0; z-index: 55; padding: var(--pad-x);
+    background: rgba(6,8,16,.9); backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none; transform: translateY(-8px);
+    transition: opacity .35s cubic-bezier(.16,1,.3,1), transform .35s cubic-bezier(.16,1,.3,1);
+  }
+  .nav-sheet.open { opacity: 1; pointer-events: auto; transform: none; }
+  .nav-sheet a {
+    font-family: "Space Grotesk", sans-serif; font-size: clamp(28px, 9vw, 44px); font-weight: 600;
+    letter-spacing: -.02em; color: var(--ink-dim); text-decoration: none; transition: color .3s;
+  }
+  .nav-sheet a.active, .nav-sheet a:hover { color: var(--ink); }
   .hud-scroll { top: auto; bottom: var(--f4); left: var(--f4); right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-sheet { transition: none; }
+  .nav-toggle span { transition: none; }
 }
 
 .trust {
