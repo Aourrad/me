@@ -8,7 +8,10 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
@@ -21,8 +24,10 @@
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.12.2",
+    "@playwright/test": "^1.61.1",
     "@types/three": "^0.171.0",
     "typescript": "^5.6.0",
+    "vitest": "^2.1.9",
     "vue-tsc": "^2.1.0"
   }
 }

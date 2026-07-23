@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { morphSegment } from './morph'
 
 /**
  * Moteur de l'expérience WebGL.
@@ -176,8 +177,7 @@ export function createExperience(
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
   }
   function morphPos(idx: number, p: number, out: Float32Array, o: number) {
-    const g = Math.min(2.999, p * 3), i = Math.floor(g)
-    let f = g - i; f = f * f * (3 - 2 * f)
+    const { i, f } = morphSegment(p, STATES)
     const a = st[i], b = st[i + 1], k = idx * 3
     out[o] = a[k] + (b[k] - a[k]) * f
     out[o + 1] = a[k + 1] + (b[k + 1] - a[k + 1]) * f
