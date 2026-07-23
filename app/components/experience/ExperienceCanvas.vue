@@ -10,6 +10,8 @@ const props = defineProps<{ progress: number }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const fps = ref(0)
+// HUD FPS visible seulement avec ?debug (voir useDebugFlag)
+const debug = useDebugFlag()
 let handle: ExperienceHandle | null = null
 
 onMounted(() => {
@@ -33,8 +35,8 @@ onBeforeUnmount(() => handle?.dispose())
 
 <template>
   <canvas ref="canvas" class="gl" aria-hidden="true" />
-  <!-- HUD debug : FPS mesuré dans la boucle du moteur -->
-  <div class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+  <!-- HUD debug : FPS mesuré dans la boucle du moteur (visible avec ?debug) -->
+  <div v-if="debug" class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
 </template>
 
 <style scoped>

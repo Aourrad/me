@@ -21,6 +21,9 @@ useSeoMeta({
   ogType: 'website',
 })
 
+// Affichage des HUD de diagnostic réservé à `?debug` dans l'URL
+const debug = useDebugFlag()
+
 // Progression de scroll partagée avec le canvas WebGL
 const progress = ref(0)
 // Hauteur du footer (révélation) : sert de marge basse au bloc .content ET on la
@@ -178,8 +181,8 @@ provide('smoothScroll', scrollToSection)
       >{{ l.label }}</a>
     </nav>
 
-    <!-- HUD debug : progression de scroll -->
-    <div class="hud-scroll mono" aria-hidden="true">{{ Math.round(progress * 100) }}%</div>
+    <!-- HUD debug : progression de scroll (visible seulement avec ?debug) -->
+    <div v-if="debug" class="hud-scroll mono" aria-hidden="true">{{ Math.round(progress * 100) }}%</div>
 
     <main>
       <SectionBlock
