@@ -173,6 +173,9 @@ provide('smoothScroll', scrollToSection)
       <CustomCursor />
     </ClientOnly>
 
+    <!-- Barre de progression de scroll : largeur = progress (0..1) -->
+    <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
+
     <nav class="nav mono">
       <a
         v-for="l in navLinks" :key="l.id"
@@ -269,6 +272,17 @@ provide('smoothScroll', scrollToSection)
    contraint par .content et se libère en fin de page pour révéler le footer. */
 .content > main {
   margin-top: -100vh;
+}
+/* Barre de progression : fine ligne en haut, remplie proportionnellement au
+   scroll. Le <span> est mis à l'échelle en X (composité GPU) via un style inline. */
+.scroll-bar {
+  position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 45;
+  background: rgba(24, 34, 56, .5); pointer-events: none;
+}
+.scroll-bar span {
+  display: block; height: 100%; width: 100%; transform-origin: left;
+  background: linear-gradient(90deg, var(--prime), var(--prime-2));
+  box-shadow: 0 0 8px rgba(0, 229, 199, .5);
 }
 .nav {
   position: fixed; top: var(--f4); left: 50%; transform: translateX(-50%); z-index: 41;
