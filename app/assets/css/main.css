@@ -80,4 +80,20 @@ body { overflow-x: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-enter-active, .page-leave-active { transition-duration: .01ms; }
+  /* Neutralise les animations de l'API View Transitions (A2) */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ============================================================
+   View Transitions (A2) — crossfade racine légèrement rythmé.
+   Les éléments dotés d'un view-transition-name (ex. le wordmark, à
+   brancher quand les pages secondaires existeront) morphent d'une route
+   à l'autre ; le reste effectue ce fondu.
+   ============================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
