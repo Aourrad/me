@@ -449,7 +449,7 @@ export function createExperience(
     { p: 0.66, pos: [0, 2, 28], look: [0, 0, 0] },
     { p: 1, pos: [9, 6, 22], look: [0, 0, 0] },
   ]
-  const tP = new THREE.Vector3(), tL = new THREE.Vector3()
+  const tP = new THREE.Vector3(), tL = new THREE.Vector3(), _dir = new THREE.Vector3()
   function rigCamera(p: number) {
     let a: CamKey = keys[0]!, b: CamKey = keys[keys.length - 1]!
     for (let i = 0; i < keys.length - 1; i++) {
@@ -459,7 +459,18 @@ export function createExperience(
     const f = (p - a.p) / Math.max(1e-4, b.p - a.p), s = f * f * (3 - 2 * f)
     tP.set(a.pos[0] + (b.pos[0] - a.pos[0]) * s, a.pos[1] + (b.pos[1] - a.pos[1]) * s, a.pos[2] + (b.pos[2] - a.pos[2]) * s)
     tL.set(a.look[0] + (b.look[0] - a.look[0]) * s, a.look[1] + (b.look[1] - a.look[1]) * s, a.look[2] + (b.look[2] - a.look[2]) * s)
+    if (!reduce) {
+      const t = uniforms.uTime.value
+      // Caméra à l'épaule : micro-oscillation basse fréquence (deux harmoniques)
+      tP.x += Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.06
+      tP.y += Math.cos(t * 0.9) * 0.15 + Math.cos(t * 2.3) * 0.05
+      // Dolly punch-in à l'approche du CTA (fin de page) : la caméra se rapproche
+      _dir.copy(tL).sub(tP).normalize()
+      tP.addScaledVector(_dir, smooth01(0.85, 1, p) * 2.2)
+    }
     camera.position.lerp(tP, 0.08); camera.lookAt(tL)
+    // Roll léger après lookAt (rotation autour de l'axe de visée)
+    if (!reduce) camera.rotateZ(Math.sin(uniforms.uTime.value * 0.5) * 0.01)
   }
 
   /* ---- Boucle + pause hors viewport / onglet caché ---- */
