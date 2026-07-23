@@ -180,6 +180,10 @@ export function createExperience(
   // Couleur "au repos" des liens (avant surlignage hover) : on la conserve pour
   // pouvoir réappliquer proprement le boost sur les liens du nœud survolé.
   const linkColBase = new Float32Array(MAXLINK * 2 * 3)
+  // Indices des deux nœuds de chaque lien : permet de rafraîchir les positions
+  // des liens CHAQUE frame (jitter + répulsion curseur) sans recalculer la
+  // topologie (qui, elle, ne change qu'au rythme du morph, toutes les 0.125 s).
+  const linkA = new Int16Array(MAXLINK), linkB = new Int16Array(MAXLINK)
   linkGeo.setAttribute('position', new THREE.BufferAttribute(linkArr, 3))
   linkGeo.setAttribute('color', new THREE.BufferAttribute(linkCol, 3))
   const linkMat = new THREE.LineBasicMaterial({
@@ -233,6 +237,7 @@ export function createExperience(
           linkColBase[co + 3] = r * int; linkColBase[co + 4] = g * int; linkColBase[co + 5] = b * int
           adjacency[i].push(j); adjacency[j].push(i)
           linkOfNode[i].push(n); linkOfNode[j].push(n)
+          linkA[n] = i; linkB[n] = j
           n++
         }
       }
@@ -249,6 +254,20 @@ export function createExperience(
           if (pulses.length >= 8) break
         }
     }
+  }
+  // Repositionne les liens chaque frame à partir de nodePos + nodeJit (jitter D2
+  // + répulsion curseur D1) sans reconstruire la topologie. O(linkCount).
+  function refreshLinkPositions() {
+    for (let m = 0; m < linkCount; m++) {
+      const i3 = linkA[m] * 3, j3 = linkB[m] * 3, o = m * 6
+      linkArr[o] = nodePos[i3] + nodeJit[i3]
+      linkArr[o + 1] = nodePos[i3 + 1] + nodeJit[i3 + 1]
+      linkArr[o + 2] = nodePos[i3 + 2] + nodeJit[i3 + 2]
+      linkArr[o + 3] = nodePos[j3] + nodeJit[j3]
+      linkArr[o + 4] = nodePos[j3 + 1] + nodeJit[j3 + 1]
+      linkArr[o + 5] = nodePos[j3 + 2] + nodeJit[j3 + 2]
+    }
+    linkGeo.attributes.position.needsUpdate = true
   }
   function fireFrom(i: number, hot: number) {
     const nb = adjacency[i]
@@ -347,6 +366,10 @@ export function createExperience(
     mpx = x; mpy = y; moved = 1
     mouseN.set((x / innerWidth - 0.5) * 2, -(y / innerHeight - 0.5) * 2)
   }
+  // Répulsion curseur (D1) : rayon d'influence en pixels écran et intensité de
+  // la force. Les nœuds proches du curseur sont poussés dans le plan local ;
+  // le ressort amorti (springNodes) les ramène à leur position de morph.
+  const REP_R = 175, PUSH = reduce ? 0 : 80
   function neuralMouse(dt: number) {
     fireCooldown -= dt
     if (!moved) { hoverNode = -1; hoverTarget = 0; return }
@@ -354,12 +377,19 @@ export function createExperience(
     // cooldown de tir → le halo suit sans à-coups).
     let best = -1, bestD = 110 * 110
     for (let i = 0; i < NODES; i++) {
-      _v.set(nodePos[i * 3], nodePos[i * 3 + 1], nodePos[i * 3 + 2])
+      _v.set(nodePos[i * 3] + nodeJit[i * 3], nodePos[i * 3 + 1] + nodeJit[i * 3 + 1], nodePos[i * 3 + 2] + nodeJit[i * 3 + 2])
       mesh.localToWorld(_v); _v.project(camera)
       if (_v.z > 1) continue
       const sx = (_v.x * 0.5 + 0.5) * innerWidth, sy = (-_v.y * 0.5 + 0.5) * innerHeight
       const dx = sx - mpx, dy = sy - mpy, d = dx * dx + dy * dy
       if (d < bestD) { bestD = d; best = i }
+      // Puits de répulsion : pousse le nœud à l'opposé du curseur (plan local xy,
+      // même convention que la réactivité des particules via uMouse).
+      if (PUSH > 0 && d < REP_R * REP_R) {
+        const dist = Math.sqrt(d) || 1, f = (1 - dist / REP_R) * PUSH * dt
+        nodeVel[i * 3] += (dx / dist) * f
+        nodeVel[i * 3 + 1] += (-dy / dist) * f
+      }
     }
     hoverNode = best
     // Plein halo sous 70 px, fondu jusqu'à 110 px, nul au-delà.
@@ -467,7 +497,7 @@ export function createExperience(
     if (neuralOn) {
       linkTimer += dt
       if (linkTimer >= 0.125) { linkTimer = 0; rebuildLinks(gp) }
-      neuralMouse(dt); springNodes(dt); updatePulses(dt)
+      neuralMouse(dt); springNodes(dt); refreshLinkPositions(); updatePulses(dt)
       // Surlignage des liens du nœud survolé (uniquement au changement).
       if (hoverNode !== hlHover) applyHoverHighlight()
       // Halo lissé qui suit le nœud actif.
