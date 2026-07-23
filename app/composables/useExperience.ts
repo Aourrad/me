@@ -142,6 +142,29 @@ export function createExperience(
   for (let i = 0; i < NODES; i++) nodeIdx.push(Math.floor(Math.random() * COUNT))
   const st = [targets[0], targets[1], targets[2], targets[3]]
   const nodePos = new Float32Array(NODES * 3)
+  // Jitter par nœud (ressort amorti). Un pulse qui arrive donne une impulsion au
+  // nœud ; il oscille brièvement puis se stabilise. Ce décalage s'ajoute aux
+  // positions lues chaque frame (pulses, halo) pour un rendu organique.
+  const nodeJit = new Float32Array(NODES * 3)
+  const nodeVel = new Float32Array(NODES * 3)
+  function springNodes(dt: number) {
+    const k = 120, c = 14 // sous-amorti (c < 2√k) → petit rebond avant retour au repos
+    for (let i = 0; i < NODES * 3; i++) {
+      nodeVel[i] += (-k * nodeJit[i] - c * nodeVel[i]) * dt
+      nodeJit[i] += nodeVel[i] * dt
+    }
+  }
+  function kickNode(i: number, amp: number) {
+    const o = i * 3
+    nodeVel[o] += (Math.random() * 2 - 1) * amp
+    nodeVel[o + 1] += (Math.random() * 2 - 1) * amp
+    nodeVel[o + 2] += (Math.random() * 2 - 1) * amp
+  }
+  // easeOutBack : léger dépassement avant de se caler sur le nœud d'arrivée.
+  const easeOutBack = (x: number) => {
+    const c1 = 1.70158, c3 = c1 + 1
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
+  }
   function morphPos(idx: number, p: number, out: Float32Array, o: number) {
     const g = Math.min(2.999, p * 3), i = Math.floor(g)
     let f = g - i; f = f * f * (3 - 2 * f)
@@ -286,13 +309,18 @@ export function createExperience(
       if (!p) { pulseArr[k * 3] = 9999; continue }
       p.t += dt * p.sp
       if (p.t >= 1) {
+        // Arrivée : impulsion sur le nœud cible (il tressaille puis se stabilise)
+        kickNode(p.b, 0.6 + (p.hot || 0) * 0.9)
         if (p.hot > 0.35 && Math.random() < 0.5) fireFrom(p.b, p.hot * 0.6)
         pulses.splice(k, 1); k--; continue
       }
-      const ai = p.a * 3, bi = p.b * 3, tt = p.t
-      pulseArr[k * 3] = nodePos[ai] + (nodePos[bi] - nodePos[ai]) * tt
-      pulseArr[k * 3 + 1] = nodePos[ai + 1] + (nodePos[bi + 1] - nodePos[ai + 1]) * tt
-      pulseArr[k * 3 + 2] = nodePos[ai + 2] + (nodePos[bi + 2] - nodePos[ai + 2]) * tt
+      // Position spatiale avec léger dépassement (easeOutBack) + jitter des nœuds
+      const ai = p.a * 3, bi = p.b * 3, tt = easeOutBack(p.t)
+      const ax = nodePos[ai] + nodeJit[ai], ay = nodePos[ai + 1] + nodeJit[ai + 1], az = nodePos[ai + 2] + nodeJit[ai + 2]
+      const bx = nodePos[bi] + nodeJit[bi], by = nodePos[bi + 1] + nodeJit[bi + 1], bz = nodePos[bi + 2] + nodeJit[bi + 2]
+      pulseArr[k * 3] = ax + (bx - ax) * tt
+      pulseArr[k * 3 + 1] = ay + (by - ay) * tt
+      pulseArr[k * 3 + 2] = az + (bz - az) * tt
       const hot = p.hot || 0
       pulseColArr[k * 3] = cPrime.r * (0.6 + hot * 0.4) + cIris.r * (1 - hot) * 0.3
       pulseColArr[k * 3 + 1] = cPrime.g * (0.6 + hot * 0.4) + cIris.g * (1 - hot) * 0.3
@@ -439,7 +467,7 @@ export function createExperience(
     if (neuralOn) {
       linkTimer += dt
       if (linkTimer >= 0.125) { linkTimer = 0; rebuildLinks(gp) }
-      neuralMouse(dt); updatePulses(dt)
+      neuralMouse(dt); springNodes(dt); updatePulses(dt)
       // Surlignage des liens du nœud survolé (uniquement au changement).
       if (hoverNode !== hlHover) applyHoverHighlight()
       // Halo lissé qui suit le nœud actif.
@@ -449,9 +477,9 @@ export function createExperience(
       const haloVis = hoverT > 0.01 && hoverNode >= 0
       haloPts.visible = haloVis
       if (haloVis) {
-        haloArr[0] = nodePos[hoverNode * 3]
-        haloArr[1] = nodePos[hoverNode * 3 + 1]
-        haloArr[2] = nodePos[hoverNode * 3 + 2]
+        haloArr[0] = nodePos[hoverNode * 3] + nodeJit[hoverNode * 3]
+        haloArr[1] = nodePos[hoverNode * 3 + 1] + nodeJit[hoverNode * 3 + 1]
+        haloArr[2] = nodePos[hoverNode * 3 + 2] + nodeJit[hoverNode * 3 + 2]
         haloGeo.attributes.position.needsUpdate = true
       }
     }
