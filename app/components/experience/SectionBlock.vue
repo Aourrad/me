@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<{
   align?: 'l' | 'r' | 'c'
   /** Rend le contenu dans un panneau clair (rythme de contraste, B4) */
   invert?: boolean
+  /** Couleur adoptée par le curseur custom au survol du panneau (.sec-inner) */
+  cursorColor?: string
 }>(), { align: 'l' })
 
 const titleEl = ref<HTMLElement | null>(null)
@@ -58,7 +60,7 @@ onMounted(() => {
 
 <template>
   <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert }]">
-    <div class="sec-inner">
+    <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <h2 ref="titleEl" class="title">{{ title }}</h2>
       <p v-if="lead" class="lead">{{ lead }}</p>
@@ -80,21 +82,31 @@ onMounted(() => {
 .sec-inner { display: contents; }
 .sec.inv .sec-inner {
   display: block; color: #0A0E1A; position: relative; overflow: hidden;
-  /* Fond « mesh gradient » (aurora) : base claire + halos de couleur diffus,
-     style contemporain. Texte sombre lisible par-dessus. */
+  background: transparent;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); /* verre dépoli */
+  padding: var(--f6); max-width: min(940px, 92vw);
+  border: 1px solid rgba(6, 8, 16, .16);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+}
+/* Fond « mesh gradient » (aurora) porté par un calque dédié : au survol du
+   panneau, son opacité baisse légèrement → le panneau devient un peu translucide
+   et les particules derrière transparaissent (effet verre). */
+.sec.inv .sec-inner::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  transition: opacity .5s ease;
   background:
     radial-gradient(62% 84% at 12% 16%, rgba(0, 229, 199, .22), transparent 60%),
     radial-gradient(54% 72% at 90% 12%, rgba(108, 75, 255, .20), transparent 62%),
     radial-gradient(60% 80% at 80% 94%, rgba(18, 184, 255, .18), transparent 62%),
     radial-gradient(48% 62% at 18% 96%, rgba(255, 179, 71, .16), transparent 60%),
-    linear-gradient(180deg, #EEF3F8, #DBE3ED);
-  padding: var(--f6); max-width: min(940px, 92vw);
-  border: 1px solid rgba(6, 8, 16, .16);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+    linear-gradient(180deg, rgba(238, 243, 248, .95), rgba(219, 227, 237, .95));
 }
+.sec.inv .sec-inner:hover::after { opacity: .88; }
+/* Contenu au-dessus du calque de fond */
+.sec.inv .sec-inner > * { position: relative; z-index: 1; }
 /* Filet lumineux supérieur (détail moderne, non arrondi) */
 .sec.inv .sec-inner::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; z-index: 2;
   background: linear-gradient(90deg, transparent, rgba(0, 229, 199, .7), rgba(108, 75, 255, .7), transparent);
 }
 .sec.inv .kicker { color: var(--iris); }
