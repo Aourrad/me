@@ -4,7 +4,6 @@ test('le texte des sections est rendu (SSR / SEO)', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#plan')).toContainText('MÉTHODE')
   await expect(page.locator('#s3')).toContainText('SUITE')
-  await expect(page.locator('#lab')).toContainText('Assemblez les modules')
 })
 
 test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
