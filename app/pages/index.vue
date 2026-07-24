@@ -59,6 +59,19 @@ const steps = [
   { n: '03', b: 'Livraison', p: 'Mise en production, monitoring, transfert de compétences.' },
 ]
 
+// Générique défilant du visuel MÉTHODE (rôle · intitulé, style crédits de film).
+// Rendu deux fois pour une boucle continue sans saut.
+const credits = [
+  { r: 'STUDIO', n: 'ÉPURE' },
+  { r: 'MÉTHODE', n: 'Du signal à la structure' },
+  { r: 'CADRAGE', n: 'Isoler le vrai problème métier' },
+  { r: 'ARCHITECTURE', n: 'Systèmes modulaires & testés' },
+  { r: 'INFRASTRUCTURE', n: 'Docker · Kubernetes · GitOps' },
+  { r: 'AUTHENTIFICATION', n: 'Keycloak · SSO · OIDC' },
+  { r: 'LIVRAISON', n: 'Production · monitoring · transfert' },
+  { r: 'DIRECTION', n: 'Ingénierie & design sur mesure' },
+]
+
 let lenis: Lenis | null = null
 onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -355,6 +368,14 @@ provide('smoothScroll', scrollToSection)
             <div class="plan-visual" :style="{ '--step': methodStep }" aria-hidden="true">
               <div class="pv-layer pv-a" /><div class="pv-layer pv-b" /><div class="pv-layer pv-c" />
               <div class="pv-grid" />
+              <!-- Générique défilant (crédits de film), fondu haut/bas -->
+              <div class="pv-credits">
+                <div class="pv-roll">
+                  <div
+                    v-for="(c, i) in [...credits, ...credits]" :key="`cr-${i}`" class="cr-line"
+                  ><span class="cr-role mono">{{ c.r }}</span><b class="cr-name">{{ c.n }}</b></div>
+                </div>
+              </div>
             </div>
             <div class="plan-copy">
               <div class="kicker mono">MÉTHODE · {{ String(methodStep + 1).padStart(2, '0') }} / 03</div>
@@ -575,9 +596,33 @@ provide('smoothScroll', scrollToSection)
   background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.20), transparent 70%);
 }
 .plan-visual:hover::after { opacity: 1; }
+/* Générique défilant (crédits de film) : colonne qui remonte en continu, fondue
+   en haut et en bas par un masque. Rendu 2× → boucle sans saut (translate -50%). */
+.pv-credits {
+  position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+.pv-roll {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 0 12%;
+  animation: pvRoll 30s linear infinite;
+}
+.cr-line { text-align: center; }
+.cr-role {
+  display: block; font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--iris-soft); opacity: .75;
+}
+.cr-name {
+  display: block; margin-top: 5px; font-family: "Space Grotesk", sans-serif; font-weight: 600;
+  font-size: clamp(13px, 1.4vw, 17px); letter-spacing: -.01em; color: var(--ink);
+}
+@keyframes pvRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.plan-visual:hover .pv-roll { animation-play-state: paused; } /* survol : on peut lire */
 @media (prefers-reduced-motion: reduce) {
   .pv-layer { transition: none; }
   .plan-visual:hover .pv-a, .plan-visual:hover .pv-b, .plan-visual:hover .pv-c { transform: none; }
+  .pv-roll { animation: none; top: 50%; transform: translateY(-50%); }
 }
 .kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4); }
 .kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
