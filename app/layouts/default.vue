@@ -1,18 +1,19 @@
 <script setup lang="ts">
 /**
- * Layout par défaut : porte l'expérience WebGL PERSISTANTE (canvas + curseur +
- * grain). Comme le layout n'est pas re-monté entre deux pages du même layout,
- * le moteur three vit une seule fois et transite d'une page à l'autre au lieu
- * d'être détruit/recréé (A1). La progression de scroll vient de l'état partagé
- * `useScrollProgress`, alimenté par chaque page via Lenis.
+ * Layout par défaut : porte le curseur custom et le grain (éléments FIXES, sans
+ * dépendance d'empilement) — ils persistent entre les pages du même layout.
+ *
+ * Le canvas WebGL, lui, vit DANS la page, à l'intérieur de `.content` : ce bloc
+ * a un fond opaque (var(--bg)) qui masque le footer pendant le scroll ; le canvas
+ * doit donc se trouver AU-DESSUS de ce fond (dans .content) et sous les sections
+ * transparentes. S'il était monté ici (hors .content), le fond opaque de .content
+ * le recouvrirait entièrement → particules invisibles.
  */
-const progress = useScrollProgress()
 </script>
 
 <template>
   <div>
     <ClientOnly>
-      <ExperienceCanvas :progress="progress" />
       <CustomCursor />
     </ClientOnly>
     <GrainOverlay />

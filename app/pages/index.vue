@@ -292,8 +292,12 @@ provide('smoothScroll', scrollToSection)
   <div>
     <a class="skip mono" href="#s0" @click="scrollToSection($event, '#s0')">Aller au contenu</a>
     <div class="content">
-    <!-- Le canvas WebGL, le curseur et le grain vivent dans le layout (A1) :
-         ils persistent entre les routes. La page ne fait qu'alimenter progress. -->
+    <!-- Le canvas WebGL vit DANS .content : au-dessus de son fond opaque, sous
+         les sections transparentes → les particules sont visibles à travers les
+         sections (le curseur et le grain, eux, sont dans le layout). -->
+    <ClientOnly>
+      <ExperienceCanvas :progress="progress" />
+    </ClientOnly>
 
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
