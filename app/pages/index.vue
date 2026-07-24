@@ -391,7 +391,7 @@ provide('smoothScroll', scrollToSection)
         </div>
       </section>
 
-      <SectionBlock id="s2" align="c" invert kicker="PREUVE" title="Mesurable, du concept au pixel.">
+      <SectionBlock id="s2" align="c" invert data-cursor-color="#6C4BFF" kicker="PREUVE" title="Mesurable, du concept au pixel.">
         <div class="trust mono">
           <span>DOCKER</span><span>KUBERNETES</span><span>KEYCLOAK</span>
           <span>NUXT</span><span>LARAVEL</span><span>GITOPS</span>
