@@ -24,6 +24,7 @@ onMounted(() => {
   let prx = mx, pry = my
   let magnet: HTMLElement | null = null, spin = 0, frame = 0
   let hoverEl: Element | null = null
+  let curAccent = '' // couleur d'accent courante (section survolée via data-cursor-color)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const onMove = (e: PointerEvent) => { mx = e.clientX; my = e.clientY }
@@ -35,6 +36,14 @@ onMounted(() => {
   const loop = () => {
     raf = requestAnimationFrame(loop); frame++
     const under = document.elementFromPoint(mx, my)
+    // Accent de section : couleur du curseur pilotée par [data-cursor-color]
+    const accentEl = under?.closest?.('[data-cursor-color]') as HTMLElement | null
+    const accent = accentEl?.getAttribute('data-cursor-color') ?? ''
+    if (accent !== curAccent) {
+      curAccent = accent
+      cur.style.setProperty('--cur-accent', accent)
+      cur.classList.toggle('accent', !!accent)
+    }
     const t = isTarget(under) as HTMLElement | null
     if (t !== hoverEl) {
       hoverEl = t

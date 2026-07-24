@@ -79,11 +79,23 @@ onMounted(() => {
    contraste, texte sombre, zéro border-radius. Le canvas reste visible autour. */
 .sec-inner { display: contents; }
 .sec.inv .sec-inner {
-  display: block; color: #0A0E1A;
-  background: linear-gradient(180deg, #EAF0F5, #D3DBE6);
+  display: block; color: #0A0E1A; position: relative; overflow: hidden;
+  /* Fond « mesh gradient » (aurora) : base claire + halos de couleur diffus,
+     style contemporain. Texte sombre lisible par-dessus. */
+  background:
+    radial-gradient(62% 84% at 12% 16%, rgba(0, 229, 199, .22), transparent 60%),
+    radial-gradient(54% 72% at 90% 12%, rgba(108, 75, 255, .20), transparent 62%),
+    radial-gradient(60% 80% at 80% 94%, rgba(18, 184, 255, .18), transparent 62%),
+    radial-gradient(48% 62% at 18% 96%, rgba(255, 179, 71, .16), transparent 60%),
+    linear-gradient(180deg, #EEF3F8, #DBE3ED);
   padding: var(--f6); max-width: min(940px, 92vw);
-  border: 1px solid rgba(6, 8, 16, .18);
+  border: 1px solid rgba(6, 8, 16, .16);
   box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+}
+/* Filet lumineux supérieur (détail moderne, non arrondi) */
+.sec.inv .sec-inner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 199, .7), rgba(108, 75, 255, .7), transparent);
 }
 .sec.inv .kicker { color: var(--iris); }
 .sec.inv .kicker::before { background: var(--iris); }

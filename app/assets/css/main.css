@@ -76,6 +76,14 @@ body { overflow-x: hidden; }
   .cursor.hover .cur-coord { opacity: 1; color: var(--iris-soft); }
   .cur-coord .act { display: block; color: var(--prime); opacity: 0; transition: opacity .25s; }
   .cursor.labelled .cur-coord .act { opacity: 1; }
+  /* Accent de section : le curseur adopte la couleur du [data-cursor-color]
+     survolé (--cur-accent posé en JS). Transition douce du changement de teinte. */
+  .cur-dot, .cur-ring circle, .cur-coord b, .cur-coord .act { transition: background .3s, stroke .3s, color .3s, box-shadow .3s; }
+  .cursor.accent .cur-dot { background: var(--cur-accent); box-shadow: 0 0 12px var(--cur-accent); }
+  .cursor.accent .cur-ring circle { stroke: var(--cur-accent); }
+  .cursor.accent .cur-coord,
+  .cursor.accent .cur-coord b,
+  .cursor.accent .cur-coord .act { color: var(--cur-accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
