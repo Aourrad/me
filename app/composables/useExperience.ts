@@ -21,14 +21,15 @@ export function createExperience(
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
 
-  // Densité adaptative (mémoire / type de pointeur)
+  // Densité adaptative (mémoire / type de pointeur) — format allégé : ~1500
+  // particules par défaut (au lieu de 5000), moins sur mobile / peu de RAM.
   const anyNav = navigator as Navigator & { deviceMemory?: number }
   const COUNT =
     anyNav.deviceMemory && anyNav.deviceMemory <= 4
-      ? 2600
+      ? 900
       : matchMedia('(pointer:coarse)').matches
-        ? 3200
-        : 5000
+        ? 1100
+        : 1600
 
   /* ---- États de forme (nuage → sphère → grille → tore) ---- */
   const STATES = 4
@@ -130,7 +131,7 @@ export function createExperience(
   scene.add(mesh)
 
   /* ---- Champ d'étoiles lointain ---- */
-  const STAR = matchMedia('(pointer:coarse)').matches ? 600 : 1200
+  const STAR = matchMedia('(pointer:coarse)').matches ? 300 : 600
   const starGeo = new THREE.BufferGeometry()
   const starArr = new Float32Array(STAR * 3)
   for (let i = 0; i < STAR; i++) {
@@ -435,7 +436,11 @@ export function createExperience(
   })
   const bloomQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bloomMat)
   bloomScene.add(bloomQuad)
-  let bloomOn = true
+  // Bloom désactivé par défaut (format allégé) : il double le rendu de scène par
+  // frame. Peut être réactivé en passant BLOOM_DEFAULT à true. La dégradation FPS
+  // ne gère alors plus que le réseau neuronal.
+  const BLOOM_DEFAULT = false
+  let bloomOn = BLOOM_DEFAULT
   function renderFrame() {
     if (bloomOn) {
       renderer.setRenderTarget(bloomRT); renderer.clear(); renderer.render(scene, camera)
@@ -501,7 +506,7 @@ export function createExperience(
   // remontée plus lente évitent les oscillations à la frontière.
   let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = true
   function applyQuality() {
-    bloomOn = quality < 1
+    bloomOn = BLOOM_DEFAULT && quality < 1
     const wasOff = !neuralOn
     neuralOn = quality < 2
     links.visible = neuralOn
