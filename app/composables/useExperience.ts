@@ -108,7 +108,7 @@ export function createExperience(
         ip.xy+=uMouse*2.0*(0.4+seed*0.6);
         vec4 mv=modelViewMatrix*vec4(ip,1.0);vDepth=-mv.z;vSeed=seed;
         float far=smoothstep(20.0,70.0,vDepth);vGlow=far;
-        float scale=(1.0+seed*0.6)*(1.0+far*2.4);
+        float scale=(1.0+seed*0.6)*(1.0+far*0.8);
         mv.xy+=position.xy*scale;
         gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `
@@ -117,7 +117,9 @@ export function createExperience(
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       void main(){
         float rad=length(vUvq-0.5)*2.0;
-        float glow=smoothstep(1.0,0.0,rad);
+        // Point net : cœur plein jusqu'à 0.15, bord franc jusqu'à 0.55 (au lieu
+        // d'un dégradé sur tout le quad qui rendait les particules floues).
+        float glow=1.0-smoothstep(0.15,0.55,rad);
         float d=clamp(vDepth/70.0,0.0,1.0);
         vec3 col=mix(uColB,uColC,smoothstep(0.15,0.55,d));
         col=mix(col,uColA,smoothstep(0.55,1.0,d));
