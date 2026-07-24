@@ -20,16 +20,19 @@ export function createExperience(
   opts: { reducedMotion?: boolean; onFps?: (fps: number) => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
+  // Réseau neuronal (connexions + pulses lumineux + halo) désactivé : on ne
+  // garde que le nuage de particules. Passer à true pour le réintroduire.
+  const NEURAL = false
 
   // Densité adaptative (mémoire / type de pointeur) — format allégé : ~1500
   // particules par défaut (au lieu de 5000), moins sur mobile / peu de RAM.
   const anyNav = navigator as Navigator & { deviceMemory?: number }
   const COUNT =
     anyNav.deviceMemory && anyNav.deviceMemory <= 4
-      ? 900
+      ? 1400
       : matchMedia('(pointer:coarse)').matches
-        ? 1100
-        : 1600
+        ? 1800
+        : 2400
 
   /* ---- États de forme (nuage → sphère → grille → tore) ---- */
   const STATES = 4
@@ -67,7 +70,7 @@ export function createExperience(
   camera.position.set(0, 0, 34)
 
   const geo = new THREE.InstancedBufferGeometry()
-  const base = new THREE.PlaneGeometry(0.12, 0.12)
+  const base = new THREE.PlaneGeometry(0.17, 0.17)
   geo.index = base.index
   geo.attributes.position = base.attributes.position
   geo.attributes.uv = base.attributes.uv
@@ -84,8 +87,6 @@ export function createExperience(
     // Climat par section (C1) : turbulence de la dérive + virage chaud de couleur,
     // lissés vers une cible dérivée de la progression dans la boucle.
     uTurb: { value: 0.2 }, uWarm: { value: 0 },
-    // Intro (B1) : 0 = particules dispersées/transparentes, 1 = assemblées.
-    uIntro: { value: reduce ? 1 : 0 },
     uColA: { value: new THREE.Color('#0A2A4A') },
     uColB: { value: new THREE.Color('#00E5C7') },
     uColC: { value: new THREE.Color('#6C4BFF') },
@@ -95,15 +96,13 @@ export function createExperience(
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       attribute vec3 t0,t1,t2,t3;attribute float seed;
-      uniform float uProg,uTime,uTurb,uIntro;uniform vec2 uMouse;
+      uniform float uProg,uTime,uTurb;uniform vec2 uMouse;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       vec3 statePos(float p){float g=p*3.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
         vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else{a=t2;b=t3;}return mix(a,b,f);}
       void main(){
         vUvq=uv;
         vec3 ip=statePos(clamp(uProg,0.0,0.999));
-        // Intro : les particules démarrent dispersées (×2.6) et convergent
-        ip*=mix(2.6,1.0,uIntro);
         float turb=0.6+uTurb*1.8;
         ip.x+=sin(uTime*0.5+seed*6.28)*0.12*turb;ip.y+=cos(uTime*0.4+seed*6.28)*0.12*turb;
         ip.xy+=uMouse*2.0*(0.4+seed*0.6);
@@ -114,7 +113,7 @@ export function createExperience(
         gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `
       precision mediump float;
-      uniform vec3 uColA,uColB,uColC,uColD;uniform float uWarm,uIntro;
+      uniform vec3 uColA,uColB,uColC,uColD;uniform float uWarm;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       void main(){
         float rad=length(vUvq-0.5)*2.0;
@@ -123,9 +122,10 @@ export function createExperience(
         vec3 col=mix(uColB,uColC,smoothstep(0.15,0.55,d));
         col=mix(col,uColA,smoothstep(0.55,1.0,d));
         col=mix(col,uColD,uWarm*0.32);
-        float a=((1.0-d)*0.85+0.12)*(0.5+vSeed*0.5);
-        a=mix(a,a*0.6,vGlow);a*=glow;a*=uIntro;
-        gl_FragColor=vec4(col*(1.0+vGlow*0.7),a);}`,
+        // Luminosité renforcée (compense l'absence de bloom) pour un nuage bien lisible
+        float a=((1.0-d)*1.15+0.22)*(0.55+vSeed*0.45);
+        a=mix(a,a*0.6,vGlow);a*=glow;
+        gl_FragColor=vec4(col*(1.35+vGlow*0.7),a);}`,
   })
   const mesh = new THREE.Mesh(geo, mat)
   scene.add(mesh)
@@ -333,6 +333,9 @@ export function createExperience(
   haloPts.visible = false
   mesh.add(haloPts)
 
+  // Réseau neuronal masqué si désactivé (NEURAL=false) : le nuage reste seul.
+  if (!NEURAL) { links.visible = false; pulsePts.visible = false }
+
   function updatePulses(dt: number) {
     for (let k = 0; k < MAXPULSE; k++) {
       const p = pulses[k]
@@ -477,10 +480,7 @@ export function createExperience(
       _dir.copy(tL).sub(tP).normalize()
       tP.addScaledVector(_dir, smooth01(0.85, 1, p) * 2.2)
     }
-    // Intro : caméra tirée en arrière (z lointain) puis positionnée précisément
-    // le temps de l'assemblage, avant de reprendre le lissage normal.
-    if (introEase < 1) { tP.z += (1 - introEase) * 46; camera.position.copy(tP) }
-    else camera.position.lerp(tP, 0.08)
+    camera.position.lerp(tP, 0.08)
     camera.lookAt(tL)
     // Roll léger après lookAt (rotation autour de l'axe de visée)
     if (!reduce) camera.rotateZ(Math.sin(uniforms.uTime.value * 0.5) * 0.01)
@@ -498,17 +498,15 @@ export function createExperience(
 
   let gp = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
   let raf = 0
-  // Intro (B1) : progression 0→1 et sa version adoucie, partagées avec rigCamera.
-  let introT = reduce ? 1 : 0, introEase = reduce ? 1 : 0
   // Qualité adaptative RÉVERSIBLE : 0 = plein (bloom + neurones), 1 = sans bloom,
   // 2 = sans bloom ni neurones. On rétrograde sous 45 fps soutenu (1.5 s) et on
   // remonte au-dessus de 55 fps soutenu (3 s) — l'écart 45–55 (hystérésis) et la
   // remontée plus lente évitent les oscillations à la frontière.
-  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = true
+  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = NEURAL
   function applyQuality() {
     bloomOn = BLOOM_DEFAULT && quality < 1
     const wasOff = !neuralOn
-    neuralOn = quality < 2
+    neuralOn = NEURAL && quality < 2
     links.visible = neuralOn
     pulsePts.visible = neuralOn
     if (!neuralOn) haloPts.visible = false
@@ -530,12 +528,6 @@ export function createExperience(
     const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.5) * 2)
     uniforms.uTurb.value += (turbTarget - uniforms.uTurb.value) * 0.05
     uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.05
-    if (introT < 1) {
-      // Assemblage en ~1.1 s, accéléré (skip) dès que l'utilisateur scrolle
-      introT = Math.min(1, introT + dt / (getProgress() > 0.01 ? 0.25 : 1.1))
-      introEase = 1 - Math.pow(1 - introT, 3)
-      uniforms.uIntro.value = introEase
-    }
     mesh.rotation.y += 0.0006
     rigCamera(gp)
     if (neuralOn) {
@@ -570,7 +562,7 @@ export function createExperience(
       frames = 0; facc = 0
     }
   }
-  rebuildLinks(0)
+  if (NEURAL) rebuildLinks(0)
   raf = requestAnimationFrame(loop)
 
   function onResize() {
