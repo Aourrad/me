@@ -596,33 +596,43 @@ provide('smoothScroll', scrollToSection)
   background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.20), transparent 70%);
 }
 .plan-visual:hover::after { opacity: 1; }
-/* Générique défilant (crédits de film) : colonne qui remonte en continu, fondue
-   en haut et en bas par un masque. Rendu 2× → boucle sans saut (translate -50%). */
+/* Générique de film : colonne fondue en haut/bas (masque), rendue 2× pour une
+   boucle sans saut. Au REPOS il est figé et discret ; au SURVOL du plan-visual
+   il s'illumine et se met à défiler à l'intérieur du cadre. */
 .pv-credits {
   position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
   mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  opacity: .4; transition: opacity .5s ease;
 }
 .pv-roll {
   position: absolute; left: 0; right: 0; top: 0;
   display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 0 12%;
-  animation: pvRoll 30s linear infinite;
+  animation: pvRoll 26s linear infinite;
+  animation-play-state: paused; /* figé au repos, relancé au survol */
 }
 .cr-line { text-align: center; }
 .cr-role {
   display: block; font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
-  color: var(--iris-soft); opacity: .75;
+  color: var(--iris-soft); opacity: .75; transition: letter-spacing .5s ease, color .4s ease;
 }
 .cr-name {
   display: block; margin-top: 5px; font-family: "Space Grotesk", sans-serif; font-weight: 600;
   font-size: clamp(13px, 1.4vw, 17px); letter-spacing: -.01em; color: var(--ink);
+  transition: text-shadow .4s ease;
 }
 @keyframes pvRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-.plan-visual:hover .pv-roll { animation-play-state: paused; } /* survol : on peut lire */
+/* Survol : le générique s'illumine et défile ; le texte s'anime (glow + espacement) */
+.plan-visual:hover .pv-credits { opacity: 1; }
+.plan-visual:hover .pv-roll { animation-play-state: running; }
+.plan-visual:hover .cr-role { letter-spacing: .42em; color: var(--prime); }
+.plan-visual:hover .cr-name { text-shadow: 0 0 14px rgba(0, 229, 199, .4); }
 @media (prefers-reduced-motion: reduce) {
   .pv-layer { transition: none; }
   .plan-visual:hover .pv-a, .plan-visual:hover .pv-b, .plan-visual:hover .pv-c { transform: none; }
+  /* Pas de défilement : générique centré et lisible, révélé au survol */
   .pv-roll { animation: none; top: 50%; transform: translateY(-50%); }
+  .cr-role, .cr-name { transition: none; }
 }
 .kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4); }
 .kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
