@@ -81,25 +81,47 @@ onMounted(() => {
    contraste, texte sombre, zéro border-radius. Le canvas reste visible autour. */
 .sec-inner { display: contents; }
 .sec.inv .sec-inner {
-  display: block; color: #0A0E1A; position: relative; overflow: hidden;
+  /* Panneau « inversé » = temps fort de contraste. Variables thémées → VRAIE
+     inversion : panneau CLAIR sur page sombre / panneau SOMBRE sur page claire.
+     Les --panel-* sont héritées jusqu'au contenu slotté (.trust dans index.vue). */
+  --panel-ink: #0A0E1A;
+  --panel-lead: #2C3550;
+  --panel-trust: #3A4560;
+  --panel-trust-d: #55607A;
+  --panel-accent: var(--iris);
+  --panel-base: linear-gradient(180deg, rgba(238, 243, 248, .95), rgba(219, 227, 237, .95));
+  --panel-border: rgba(6, 8, 16, .16);
+  --panel-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+  display: block; position: relative; overflow: hidden; color: var(--panel-ink);
   background: transparent;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); /* verre dépoli */
   padding: var(--f6); max-width: min(940px, 92vw);
-  border: 1px solid rgba(6, 8, 16, .16);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  transition: color .4s ease, border-color .4s ease, box-shadow .4s ease;
 }
-/* Fond « mesh gradient » (aurora) porté par un calque dédié : au survol du
-   panneau, son opacité baisse légèrement → le panneau devient un peu translucide
-   et les particules derrière transparaissent (effet verre). */
+/* Thème clair : le panneau devient un temps fort SOMBRE (aurora profonde, texte
+   clair). Seules les variables changent → l'inversion est visible au toggle. */
+:root[data-theme="light"] .sec.inv .sec-inner {
+  --panel-ink: #EAF0F5;
+  --panel-lead: #C3CCDE;
+  --panel-trust: #AEB6C6;
+  --panel-trust-d: #97A2B8;
+  --panel-accent: #9B84FF;
+  --panel-base: linear-gradient(180deg, rgba(12, 17, 30, .96), rgba(18, 25, 44, .96));
+  --panel-border: rgba(0, 229, 199, .18);
+  --panel-shadow: 0 34px 80px rgba(20, 30, 55, .30);
+}
+/* Fond aurora : radials communs + base linéaire thémée (--panel-base). */
 .sec.inv .sec-inner::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  transition: opacity .5s ease;
+  transition: opacity .5s ease, background .4s ease;
   background:
     radial-gradient(62% 84% at 12% 16%, rgba(0, 229, 199, .22), transparent 60%),
     radial-gradient(54% 72% at 90% 12%, rgba(108, 75, 255, .20), transparent 62%),
     radial-gradient(60% 80% at 80% 94%, rgba(18, 184, 255, .18), transparent 62%),
     radial-gradient(48% 62% at 18% 96%, rgba(255, 179, 71, .16), transparent 60%),
-    linear-gradient(180deg, rgba(238, 243, 248, .95), rgba(219, 227, 237, .95));
+    var(--panel-base);
 }
 .sec.inv .sec-inner:hover::after { opacity: .88; }
 /* Contenu au-dessus du calque de fond */
@@ -109,27 +131,9 @@ onMounted(() => {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; z-index: 2;
   background: linear-gradient(90deg, transparent, rgba(0, 229, 199, .7), rgba(108, 75, 255, .7), transparent);
 }
-.sec.inv .kicker { color: var(--iris); }
-.sec.inv .kicker::before { background: var(--iris); }
-.sec.inv .lead { color: #2C3550; }
-/* Thème clair : carte claire givrée ÉLEVÉE (aurora + ombre portée) qui se
-   détache nettement de la page gris clair — temps fort lumineux plutôt qu'un
-   bloc sombre. Bord teinté iris, filet blanc interne, texte sombre. */
-:root[data-theme="light"] .sec.inv .sec-inner {
-  color: #0A0E1A;
-  border-color: rgba(108, 75, 255, .20);
-  box-shadow: 0 34px 80px rgba(30, 42, 70, .18), inset 0 1px 0 rgba(255, 255, 255, .7);
-}
-:root[data-theme="light"] .sec.inv .sec-inner::after {
-  background:
-    radial-gradient(62% 84% at 12% 16%, rgba(0, 229, 199, .20), transparent 60%),
-    radial-gradient(54% 72% at 90% 12%, rgba(108, 75, 255, .18), transparent 62%),
-    radial-gradient(60% 80% at 80% 94%, rgba(18, 184, 255, .16), transparent 62%),
-    radial-gradient(48% 62% at 18% 96%, rgba(255, 179, 71, .14), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(235, 240, 247, .95));
-}
-:root[data-theme="light"] .sec.inv .sec-inner:hover::after { opacity: .9; }
-:root[data-theme="light"] .sec.inv .lead { color: #2C3550; }
+.sec.inv .kicker { color: var(--panel-accent); }
+.sec.inv .kicker::before { background: var(--panel-accent); }
+.sec.inv .lead { color: var(--panel-lead); }
 /* Halo cyan du titre retiré sur fond clair (rendu additif peu lisible) */
 .sec.inv .title::before { display: none; }
 .kicker {

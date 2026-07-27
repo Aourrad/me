@@ -687,14 +687,12 @@ provide('smoothScroll', scrollToSection)
 .trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { opacity: 1; transform: translateX(-50%) translateY(0); }
 .trust-i:focus-visible { outline: none; }
 .trust-i:focus-visible .trust-k { outline: 1px solid var(--prime); outline-offset: 4px; }
-/* Section inversée (B4) : couleurs adaptées au panneau clair */
-.sec.inv .trust { color: #3A4560; }
-.sec.inv .trust-k::after { background: var(--iris); }
-.sec.inv .trust-i:hover .trust-k, .sec.inv .trust-i:focus-visible .trust-k { color: var(--iris); }
-.sec.inv .trust-d { color: #55607A; }
-/* Panneau clair (thème light) : le bandeau reste en texte sombre */
-:root[data-theme="light"] .sec.inv .trust { color: #3A4560; }
-:root[data-theme="light"] .sec.inv .trust-d { color: #55607A; }
+/* Section inversée (B4) : couleurs héritées des variables du panneau
+   (--panel-*, définies sur .sec-inner et thémées) → suivent l'inversion. */
+.sec.inv .trust { color: var(--panel-trust); }
+.sec.inv .trust-k::after { background: var(--panel-accent); }
+.sec.inv .trust-i:hover .trust-k, .sec.inv .trust-i:focus-visible .trust-k { color: var(--panel-accent); }
+.sec.inv .trust-d { color: var(--panel-trust-d); }
 @media (prefers-reduced-motion: reduce) {
   .trust-d, .trust-k, .trust-k::after { transition: none; }
 }
