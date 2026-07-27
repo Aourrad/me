@@ -112,6 +112,21 @@ onMounted(() => {
 .sec.inv .kicker { color: var(--iris); }
 .sec.inv .kicker::before { background: var(--iris); }
 .sec.inv .lead { color: #2C3550; }
+/* Thème clair : la page est déjà claire → le panneau « inversé » devient un
+   temps fort SOMBRE (texte clair) pour garder le contraste et la respiration. */
+:root[data-theme="light"] .sec.inv .sec-inner {
+  color: #EAF0F5; border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 30px 90px rgba(24, 34, 60, .22);
+}
+:root[data-theme="light"] .sec.inv .sec-inner::after {
+  background:
+    radial-gradient(62% 84% at 12% 16%, rgba(0, 229, 199, .22), transparent 60%),
+    radial-gradient(54% 72% at 90% 12%, rgba(108, 75, 255, .22), transparent 62%),
+    radial-gradient(60% 80% at 80% 94%, rgba(18, 184, 255, .18), transparent 62%),
+    radial-gradient(48% 62% at 18% 96%, rgba(255, 179, 71, .16), transparent 60%),
+    linear-gradient(180deg, rgba(14, 19, 34, .94), rgba(20, 27, 46, .94));
+}
+:root[data-theme="light"] .sec.inv .lead { color: #C3CCDE; }
 /* Halo cyan du titre retiré sur fond clair (rendu additif peu lisible) */
 .sec.inv .title::before { display: none; }
 .kicker {

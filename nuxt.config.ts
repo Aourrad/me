@@ -29,6 +29,16 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'fr' },
+      // Anti-flash de thème : posé dans <head> AVANT le paint. Applique le thème
+      // stocké (localStorage) ou, au 1er passage, la préférence système. Le
+      // layout aligne ensuite l'état Vue + le cookie sur cette valeur.
+      script: [
+        {
+          tagPosition: 'head',
+          innerHTML:
+            "(function(){try{var t=localStorage.getItem('epure-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();",
+        },
+      ],
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

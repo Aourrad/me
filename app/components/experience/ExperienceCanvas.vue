@@ -12,6 +12,8 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const fps = ref(0)
 // HUD FPS visible seulement avec ?debug (voir useDebugFlag)
 const debug = useDebugFlag()
+// Thème partagé : le moteur adapte blending / couleurs / brouillard.
+const { theme } = useTheme()
 let handle: ExperienceHandle | null = null
 
 onMounted(() => {
@@ -21,8 +23,12 @@ onMounted(() => {
   // de la prop réactive, sans coupler le moteur à Vue.
   handle = createExperience(canvas.value, () => props.progress, {
     reducedMotion: reduce,
+    theme: theme.value,
     onFps: (v) => { fps.value = v },
   })
+
+  // Bascule sombre ↔ clair pilotée par l'état de thème.
+  watch(theme, (t) => handle?.setTheme(t))
 
   // Relaye la position souris écran au moteur (neurones réactifs)
   const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
