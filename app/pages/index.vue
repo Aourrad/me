@@ -650,32 +650,41 @@ provide('smoothScroll', scrollToSection)
 }
 
 .trust {
-  display: flex; gap: var(--f5) var(--f6); flex-wrap: wrap; justify-content: center;
+  /* row-gap large : réserve la bande où la description descend (hors flux) pour
+     que l'affichage/survol ne pousse jamais la rangée suivante → aucun saut. */
+  display: flex; gap: 56px var(--f6); flex-wrap: wrap; justify-content: center;
   align-items: flex-start; margin-top: var(--f6);
+  /* Bande réservée sous la rangée : la description (hors flux) y descend sans
+     jamais toucher le bord du panneau (overflow hidden) ni pousser quoi que ce soit. */
+  padding-bottom: 3.4em;
   font-size: 12px; letter-spacing: .24em; color: var(--ink-dim);
 }
-/* Chaque techno = bouton qui déplie sa description au survol / focus clavier.
+/* Chaque techno = bouton qui révèle sa description au survol / focus clavier.
    <button> réinitialisé pour hériter du style mono, zéro border-radius. */
 .trust-i {
   appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 0; margin: 0;
   font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 26ch;
+  position: relative; /* ancre la description absolue */
+  display: flex; flex-direction: column; align-items: center; text-align: center;
 }
+.trust-i:hover, .trust-i:focus-visible { z-index: 3; } /* description au-dessus des voisines */
 .trust-k { position: relative; padding-bottom: 6px; text-transform: uppercase; transition: color .3s ease; }
 .trust-k::after {
   content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 1px; background: var(--prime);
   transition: width .4s cubic-bezier(.16,1,.3,1);
 }
-/* Description repliée (hauteur 0) → dépliée au survol/focus (max-height + fondu) */
+/* Description HORS FLUX (position absolue) : sa révélation n'impacte aucun autre
+   élément → pas de reflow, pas de saut. Seuls opacity + léger glissement animent. */
 .trust-d {
-  max-height: 0; opacity: 0; overflow: hidden; margin-top: 0;
+  position: absolute; top: calc(100% + 8px); left: 50%; z-index: 2; width: 26ch;
+  opacity: 0; transform: translateX(-50%) translateY(-4px); pointer-events: none;
   font-size: 11px; letter-spacing: .015em; text-transform: none; line-height: 1.5;
   color: var(--muted); text-wrap: balance;
-  transition: max-height .5s cubic-bezier(.16,1,.3,1), opacity .4s ease, margin-top .4s ease;
+  transition: opacity .4s ease, transform .45s cubic-bezier(.16,1,.3,1);
 }
 .trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime); }
 .trust-i:hover .trust-k::after, .trust-i:focus-visible .trust-k::after { width: 100%; }
-.trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { max-height: 72px; opacity: 1; margin-top: 10px; }
+.trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { opacity: 1; transform: translateX(-50%) translateY(0); }
 .trust-i:focus-visible { outline: none; }
 .trust-i:focus-visible .trust-k { outline: 1px solid var(--prime); outline-offset: 4px; }
 /* Section inversée (B4) : couleurs adaptées au panneau clair */
