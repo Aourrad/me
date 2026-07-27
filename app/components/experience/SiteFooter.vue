@@ -144,6 +144,9 @@ const social = [
   display: flex; width: max-content; max-width: 100%;
   font-family: "Space Grotesk", sans-serif; font-weight: 600;
   font-size: clamp(64px, 13vw, 190px); line-height: .9; letter-spacing: -.045em;
+  /* gap:0 explicite (et non `normal`) : sinon la transition gap↔.05em n'est pas
+     interpolable (normal n'est pas une longueur) → le survol « sautait ». */
+  gap: 0;
   transition: gap .5s cubic-bezier(.16, 1, .3, 1);
 }
 .ftr-word.in { animation: wordGlow 5s ease-in-out infinite 1.1s; }
