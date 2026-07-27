@@ -12,12 +12,14 @@ import { morphSegment } from './morph'
 export interface ExperienceHandle {
   dispose: () => void
   setMouseScreen: (x: number, y: number) => void
+  /** Bascule le rendu entre thème sombre (additif) et clair (normal). */
+  setTheme: (theme: 'dark' | 'light') => void
 }
 
 export function createExperience(
   canvas: HTMLCanvasElement,
   getProgress: () => number,
-  opts: { reducedMotion?: boolean; onFps?: (fps: number) => void } = {},
+  opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
   // Réseau neuronal (connexions + pulses lumineux + halo) désactivé : on ne
@@ -87,6 +89,9 @@ export function createExperience(
     // Climat par section (C1) : turbulence de la dérive + virage chaud de couleur,
     // lissés vers une cible dérivée de la progression dans la boucle.
     uTurb: { value: 0.2 }, uWarm: { value: 0 },
+    // Thème : 1 = sombre (blending additif, couleurs survolténées), 0 = clair
+    // (blending normal, teinte approfondie pour rester lisible sur fond clair).
+    uDark: { value: 1 },
     uColA: { value: new THREE.Color('#0A2A4A') },
     uColB: { value: new THREE.Color('#00E5C7') },
     uColC: { value: new THREE.Color('#6C4BFF') },
@@ -113,7 +118,7 @@ export function createExperience(
         gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `
       precision mediump float;
-      uniform vec3 uColA,uColB,uColC,uColD;uniform float uWarm;
+      uniform vec3 uColA,uColB,uColC,uColD;uniform float uWarm,uDark;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
       void main(){
         float rad=length(vUvq-0.5)*2.0;
@@ -127,7 +132,13 @@ export function createExperience(
         // Luminosité renforcée (compense l'absence de bloom) pour un nuage bien lisible
         float a=((1.0-d)*1.15+0.22)*(0.55+vSeed*0.45);
         a=mix(a,a*0.6,vGlow);a*=glow;
-        gl_FragColor=vec4(col*(1.35+vGlow*0.7),a);}`,
+        // Sombre : blending additif → couleurs survolténées. Clair : blending
+        // normal → teinte approfondie + alpha du cœur remonté pour la densité.
+        vec3 addCol=col*(1.35+vGlow*0.7);
+        vec3 litCol=col*0.70;
+        vec3 outCol=mix(litCol,addCol,uDark);
+        float aOut=mix(min(a*1.7,0.92),a,uDark);
+        gl_FragColor=vec4(outCol,aOut);}`,
   })
   const mesh = new THREE.Mesh(geo, mat)
   scene.add(mesh)
@@ -576,6 +587,24 @@ export function createExperience(
   }
   addEventListener('resize', onResize)
 
+  /* ---- Thème clair / sombre ----
+     Le canvas est en alpha:true : il laisse voir le fond CSS (var(--bg)). En
+     sombre, blending additif sur fond quasi-noir. En clair, on passe en blending
+     normal (l'additif est invisible/lavé sur fond clair), on approfondit la
+     teinte (uDark=0) et on ajuste le brouillard + le champ d'étoiles. */
+  function setTheme(theme: 'dark' | 'light') {
+    const dark = theme !== 'light'
+    uniforms.uDark.value = dark ? 1 : 0
+    mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
+    mat.needsUpdate = true
+    ;(scene.fog as THREE.FogExp2).color.setHex(dark ? 0x060810 : 0xeef1f6)
+    starMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
+    starMat.color.setHex(dark ? 0x2a4a7a : 0x9aa7bf)
+    starMat.opacity = dark ? 0.5 : 0.6
+    starMat.needsUpdate = true
+  }
+  if (opts.theme) setTheme(opts.theme)
+
   /* ---- Nettoyage complet (appelé au démontage du composant) ---- */
   function dispose() {
     cancelAnimationFrame(raf)
@@ -591,5 +620,5 @@ export function createExperience(
     renderer.dispose()
   }
 
-  return { dispose, setMouseScreen }
+  return { dispose, setMouseScreen, setTheme }
 }

@@ -6,6 +6,7 @@
    Tokens CSS (miroir de tailwind.config pour l'usage hors classes)
    ============================================================ */
 :root {
+  color-scheme: dark;
   --bg: #060810;
   --ink: #EAF0F5;
   --ink-dim: #6E7A94;
@@ -22,6 +23,25 @@
   --f7: 89px;
   /* Gouttière horizontale des sections : fluide de 20px (mobile) à 89px (desktop) */
   --pad-x: clamp(20px, 6vw, 89px);
+}
+
+/* ------------------------------------------------------------
+   Thème clair — override des tokens. L'attribut [data-theme] est
+   posé sur <html> (script anti-flash + layout). Les accents sont
+   légèrement assombris pour tenir le contraste sur fond clair.
+   ------------------------------------------------------------ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #EEF1F6;
+  --ink: #0C1220;
+  --ink-dim: #55607A;
+  --prime: #00A88F;
+  --prime-2: #0A8FD1;
+  --iris: #5A38F0;
+  --iris-soft: #6E50F2;
+  --amber: #D9861F;
+  --deep: #C7D4E5;
+  --line: #D2DAE6;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
