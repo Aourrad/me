@@ -65,6 +65,16 @@ const steps = [
 // Nom d'étape affiché dans le HUD du blueprint (visuel MÉTHODE), indexé par methodStep.
 const stageNames = ['CADRAGE', 'ARCHITECTURE', 'LIVRAISON']
 
+// Stack technique (section PREUVE) : chaque techno déplie sa description au survol.
+const trust = [
+  { k: 'DOCKER', d: 'Conteneurs reproductibles, du poste à la production.' },
+  { k: 'KUBERNETES', d: 'Orchestration, montée en charge, auto-réparation.' },
+  { k: 'KEYCLOAK', d: 'SSO, OIDC, identités centralisées et sécurisées.' },
+  { k: 'NUXT', d: 'SSR, SEO, front WebGL performant et typé.' },
+  { k: 'LARAVEL', d: 'API robuste, back-office, écosystème mûr.' },
+  { k: 'GITOPS', d: 'Déploiement déclaratif, versionné, auditable.' },
+]
+
 let lenis: Lenis | null = null
 onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -465,8 +475,10 @@ provide('smoothScroll', scrollToSection)
 
       <SectionBlock id="s2" align="c" invert cursor-color="#6C4BFF" kicker="PREUVE" title="Mesurable, du concept au pixel.">
         <div class="trust mono">
-          <span>DOCKER</span><span>KUBERNETES</span><span>KEYCLOAK</span>
-          <span>NUXT</span><span>LARAVEL</span><span>GITOPS</span>
+          <button v-for="t in trust" :key="t.k" class="trust-i" type="button">
+            <span class="trust-k">{{ t.k }}</span>
+            <span class="trust-d">{{ t.d }}</span>
+          </button>
         </div>
       </SectionBlock>
 
@@ -638,23 +650,47 @@ provide('smoothScroll', scrollToSection)
 }
 
 .trust {
-  display: flex; gap: var(--f6); flex-wrap: wrap; justify-content: center; margin-top: var(--f6);
+  display: flex; gap: var(--f5) var(--f6); flex-wrap: wrap; justify-content: center;
+  align-items: flex-start; margin-top: var(--f6);
   font-size: 12px; letter-spacing: .24em; color: var(--ink-dim);
 }
-.trust span { position: relative; padding-bottom: 6px; cursor: pointer; }
-.trust span::after {
+/* Chaque techno = bouton qui déplie sa description au survol / focus clavier.
+   <button> réinitialisé pour hériter du style mono, zéro border-radius. */
+.trust-i {
+  appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 26ch;
+}
+.trust-k { position: relative; padding-bottom: 6px; text-transform: uppercase; transition: color .3s ease; }
+.trust-k::after {
   content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 1px; background: var(--prime);
   transition: width .4s cubic-bezier(.16,1,.3,1);
 }
-.trust span:hover::after { width: 100%; } .trust span:hover { color: var(--prime); }
+/* Description repliée (hauteur 0) → dépliée au survol/focus (max-height + fondu) */
+.trust-d {
+  max-height: 0; opacity: 0; overflow: hidden; margin-top: 0;
+  font-size: 11px; letter-spacing: .015em; text-transform: none; line-height: 1.5;
+  color: var(--muted); text-wrap: balance;
+  transition: max-height .5s cubic-bezier(.16,1,.3,1), opacity .4s ease, margin-top .4s ease;
+}
+.trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime); }
+.trust-i:hover .trust-k::after, .trust-i:focus-visible .trust-k::after { width: 100%; }
+.trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { max-height: 72px; opacity: 1; margin-top: 10px; }
+.trust-i:focus-visible { outline: none; }
+.trust-i:focus-visible .trust-k { outline: 1px solid var(--prime); outline-offset: 4px; }
 /* Section inversée (B4) : couleurs adaptées au panneau clair */
 .sec.inv .trust { color: #3A4560; }
-.sec.inv .trust span::after { background: var(--iris); }
-.sec.inv .trust span:hover { color: var(--iris); }
-/* En thème clair, le panneau inversé devient sombre → texte du bandeau éclairci */
-:root[data-theme="light"] .sec.inv .trust { color: #AEB6C6; }
+.sec.inv .trust-k::after { background: var(--iris); }
+.sec.inv .trust-i:hover .trust-k, .sec.inv .trust-i:focus-visible .trust-k { color: var(--iris); }
+.sec.inv .trust-d { color: #55607A; }
+/* Panneau clair (thème light) : le bandeau reste en texte sombre */
+:root[data-theme="light"] .sec.inv .trust { color: #3A4560; }
+:root[data-theme="light"] .sec.inv .trust-d { color: #55607A; }
+@media (prefers-reduced-motion: reduce) {
+  .trust-d, .trust-k, .trust-k::after { transition: none; }
+}
 @media (max-width: 760px) {
-  .trust { gap: 14px var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
+  .trust { gap: var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
 }
 
 /* Scrollytelling (C4) : la section est haute (3 beats) et son contenu reste
