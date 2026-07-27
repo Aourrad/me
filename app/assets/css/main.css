@@ -17,6 +17,8 @@
   --amber: #FFB347;
   --deep: #0A2A4A;
   --line: #182238;
+  /* Texte de corps « atténué » (leads, descriptions) — thémé */
+  --muted: #BAC2D2;
   --f4: 21px;
   --f5: 34px;
   --f6: 55px;
@@ -42,6 +44,7 @@
   --amber: #D9861F;
   --deep: #C7D4E5;
   --line: #D2DAE6;
+  --muted: #4C566E;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

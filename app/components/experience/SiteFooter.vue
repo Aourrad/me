@@ -178,7 +178,7 @@ const social = [
 .ftr-word:hover .ltr .g { filter: brightness(1.18) saturate(1.15); }
 .ftr-tag {
   margin-top: var(--f4); max-width: 42ch;
-  font-size: clamp(15px, 1.3vw, 18px); line-height: 1.618; color: #BFC6D6;
+  font-size: clamp(15px, 1.3vw, 18px); line-height: 1.618; color: var(--muted);
 }
 .ftr-mail {
   display: inline-flex; align-items: center; gap: 10px; margin-top: var(--f5);
@@ -205,7 +205,7 @@ const social = [
 }
 .ftr-col ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
 .ftr-col a {
-  position: relative; text-decoration: none; color: #AEB6C6; font-size: 15px;
+  position: relative; text-decoration: none; color: var(--muted); font-size: 15px;
   transition: color .3s; padding-bottom: 3px;
 }
 .ftr-col a::after {
@@ -227,7 +227,7 @@ const social = [
   width: 6px; height: 6px; background: var(--prime); flex: none;
   box-shadow: 0 0 8px var(--prime); animation: pulse 2.4s ease-in-out infinite;
 }
-.ftr-coord { margin-left: auto; color: #7C879E; }
+.ftr-coord { margin-left: auto; color: var(--ink-dim); }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
