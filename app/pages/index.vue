@@ -62,18 +62,8 @@ const steps = [
   { n: '03', b: 'Livraison', p: 'Mise en production, monitoring, transfert de compétences.' },
 ]
 
-// Générique défilant du visuel MÉTHODE (rôle · intitulé, style crédits de film).
-// Rendu deux fois pour une boucle continue sans saut.
-const credits = [
-  { r: 'STUDIO', n: 'ÉPURE' },
-  { r: 'MÉTHODE', n: 'Du signal à la structure' },
-  { r: 'CADRAGE', n: 'Isoler le vrai problème métier' },
-  { r: 'ARCHITECTURE', n: 'Systèmes modulaires & testés' },
-  { r: 'INFRASTRUCTURE', n: 'Docker · Kubernetes · GitOps' },
-  { r: 'AUTHENTIFICATION', n: 'Keycloak · SSO · OIDC' },
-  { r: 'LIVRAISON', n: 'Production · monitoring · transfert' },
-  { r: 'DIRECTION', n: 'Ingénierie & design sur mesure' },
-]
+// Nom d'étape affiché dans le HUD du blueprint (visuel MÉTHODE), indexé par methodStep.
+const stageNames = ['CADRAGE', 'ARCHITECTURE', 'LIVRAISON']
 
 let lenis: Lenis | null = null
 onMounted(() => {
@@ -385,16 +375,78 @@ provide('smoothScroll', scrollToSection)
       <section id="plan" class="plan-sec">
         <div class="plan-sticky">
           <div class="plan-grid">
-            <div class="plan-visual" :style="{ '--step': methodStep }" aria-hidden="true">
-              <div class="pv-layer pv-a" /><div class="pv-layer pv-b" /><div class="pv-layer pv-c" />
+            <!-- Blueprint système : schéma d'architecture qui s'assemble au fil
+                 des 3 étapes (01 cadrage → 02 architecture → 03 livraison). -->
+            <div
+              class="plan-visual"
+              :class="{ ge1: methodStep >= 1, ge2: methodStep >= 2 }"
+              :style="{ '--step': methodStep }" aria-hidden="true"
+            >
               <div class="pv-grid" />
-              <!-- Générique défilant (crédits de film), fondu haut/bas -->
-              <div class="pv-credits">
-                <div class="pv-roll">
-                  <div
-                    v-for="(c, i) in [...credits, ...credits]" :key="`cr-${i}`" class="cr-line"
-                  ><span class="cr-role mono">{{ c.r }}</span><b class="cr-name">{{ c.n }}</b></div>
-                </div>
+
+              <div class="bp-hud mono">
+                <span>SYS.MAP</span>
+                <span class="bp-stage-name"><i class="bp-live" />{{ stageNames[methodStep] }}</span>
+              </div>
+
+              <svg class="bp-svg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">
+                <!-- liens (tracés progressivement) -->
+                <g class="bp-links" fill="none" stroke-linecap="round">
+                  <line class="lnk s2 c-iris" x1="150" y1="150" x2="70" y2="72" pathLength="1" />
+                  <line class="lnk s2 c-prime" x1="150" y1="150" x2="230" y2="72" pathLength="1" />
+                  <line class="lnk s2 c-blue" x1="150" y1="150" x2="70" y2="228" pathLength="1" />
+                  <line class="lnk mesh c-iris" x1="70" y1="72" x2="230" y2="72" pathLength="1" />
+                  <line class="lnk s3 c-amber" x1="150" y1="150" x2="230" y2="228" pathLength="1" />
+                </g>
+
+                <!-- impulsion de déploiement (étape 03) -->
+                <circle class="bp-pulse s3" r="2.6" />
+
+                <!-- réticule de cadrage (étape 01) -->
+                <g class="bp-cross s1" fill="none">
+                  <path class="ck" d="M110 134 V124 H120" pathLength="1" />
+                  <path class="ck" d="M180 124 H190 V134" pathLength="1" />
+                  <path class="ck" d="M110 166 V176 H120" pathLength="1" />
+                  <path class="ck" d="M190 166 V176 H180" pathLength="1" />
+                  <text class="ck-t" x="150" y="118">ISOLÉ</text>
+                </g>
+
+                <!-- nœuds (modules) -->
+                <g class="bp-nodes">
+                  <g class="node core s1">
+                    <rect x="123" y="135" width="54" height="30" />
+                    <text class="nl" x="150" y="149">CORE</text>
+                    <text class="ns" x="150" y="158">runtime</text>
+                  </g>
+                  <g class="node c-iris s2">
+                    <rect x="43" y="57" width="54" height="30" />
+                    <text class="nl" x="70" y="71">AUTH</text>
+                    <text class="ns" x="70" y="80">keycloak</text>
+                  </g>
+                  <g class="node c-prime s2">
+                    <rect x="203" y="57" width="54" height="30" />
+                    <text class="nl" x="230" y="71">API</text>
+                    <text class="ns" x="230" y="80">gateway</text>
+                  </g>
+                  <g class="node c-blue s2">
+                    <rect x="43" y="213" width="54" height="30" />
+                    <text class="nl" x="70" y="227">DATA</text>
+                    <text class="ns" x="70" y="236">postgres</text>
+                  </g>
+                  <g class="node c-amber s3">
+                    <rect x="203" y="213" width="54" height="30" />
+                    <text class="nl" x="230" y="227">CDN</text>
+                    <text class="ns" x="230" y="236">edge</text>
+                  </g>
+                </g>
+
+                <!-- ligne de scan -->
+                <line class="bp-scan" x1="16" y1="0" x2="284" y2="0" />
+              </svg>
+
+              <div class="bp-foot mono">
+                <span>NODE {{ methodStep + 1 }}/3</span>
+                <span class="bp-foot-r">{{ methodStep === 2 ? '● DÉPLOYÉ' : '▷ BUILD' }}</span>
               </div>
             </div>
             <div class="plan-copy">
@@ -613,75 +665,116 @@ provide('smoothScroll', scrollToSection)
   display: flex; align-items: center; padding: var(--f6) var(--pad-x);
 }
 .plan-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--f6); width: 100%; }
+/* --- Blueprint système (visuel MÉTHODE) ---
+   Panneau « écran » toujours sombre (indépendant du thème, comme un moniteur
+   technique) : un schéma d'architecture s'assemble au fil des 3 étapes.
+   Couleurs neutres fixées en dur (fond sombre imposé) ; accents via tokens. */
 .plan-visual {
-  position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden; background: #04060C;
+  position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(0,229,199,.05), transparent 55%),
+    #05070E;
   --px: .5; --py: .5; /* position curseur normalisée (0..1), pilotée en JS */
   transition: border-color .5s ease, box-shadow .5s ease;
 }
 .plan-visual:hover { border-color: rgba(0,229,199,.45); box-shadow: inset 0 0 80px rgba(0,229,199,.07); }
-.pv-layer { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .9; clip-path: inset(0 100% 0 0); transition: transform .4s ease-out, opacity .5s ease; }
-.pv-a { background: radial-gradient(60% 80% at 30% 40%, rgba(0,229,199,.55), transparent 70%); }
-.pv-b { background: radial-gradient(55% 75% at 70% 60%, rgba(108,75,255,.55), transparent 70%); }
-.pv-c { background: radial-gradient(45% 55% at 55% 30%, rgba(255,179,71,.35), transparent 70%); }
+/* Grille blueprint de fond */
 .pv-grid {
-  position: absolute; inset: 0; opacity: .5;
-  background-image: linear-gradient(rgba(234,240,245,.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(234,240,245,.06) 1px, transparent 1px);
-  background-size: 34px 34px;
+  position: absolute; inset: 0; opacity: .45; pointer-events: none;
+  background-image: linear-gradient(rgba(234,240,245,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234,240,245,.05) 1px, transparent 1px);
+  background-size: 30px 30px;
   transition: opacity .5s ease;
 }
-.plan-sec.in .pv-a { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .05s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
-.plan-sec.in .pv-b { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .18s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
-.plan-sec.in .pv-c { transition: clip-path 1s cubic-bezier(.16,1,.3,1) .31s, transform .4s ease-out, opacity .5s ease; clip-path: inset(0 0 0 0); }
-/* Parallaxe de profondeur : chaque couche suit le curseur à une amplitude/sens différent */
-.plan-visual:hover .pv-a { transform: translate3d(calc((var(--px) - .5) * 34px), calc((var(--py) - .5) * 34px), 0); }
-.plan-visual:hover .pv-b { transform: translate3d(calc((var(--px) - .5) * -26px), calc((var(--py) - .5) * -26px), 0); }
-.plan-visual:hover .pv-c { transform: translate3d(calc((var(--px) - .5) * 20px), calc((var(--py) - .5) * 20px), 0); }
-.plan-visual:hover .pv-grid { opacity: .85; }
-/* Halo lumineux qui suit le curseur */
+.plan-visual:hover .pv-grid { opacity: .7; }
+/* Halo lumineux qui suit le curseur (conservé) */
 .plan-visual::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   transition: opacity .5s ease; mix-blend-mode: screen;
-  background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.20), transparent 70%);
+  background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.18), transparent 70%);
 }
 .plan-visual:hover::after { opacity: 1; }
-/* Générique de film : colonne fondue en haut/bas (masque), rendue 2× pour une
-   boucle sans saut. Au REPOS il est figé et discret ; au SURVOL du plan-visual
-   il s'illumine et se met à défiler à l'intérieur du cadre. */
-.pv-credits {
-  position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
-  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
-  opacity: .4; transition: opacity .5s ease;
+
+/* En-tête / pied HUD (mono) */
+.bp-hud, .bp-foot {
+  position: absolute; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between;
+  padding: 12px 14px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: #7E8AA0; pointer-events: none;
 }
-.pv-roll {
-  position: absolute; left: 0; right: 0; top: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 0 12%;
-  animation: pvRoll 26s linear infinite;
-  animation-play-state: paused; /* figé au repos, relancé au survol */
+.bp-hud { top: 0; } .bp-foot { bottom: 0; }
+.bp-stage-name { color: var(--prime); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
+.plan-visual.ge2 .bp-stage-name { color: var(--amber); }
+.bp-live { width: 5px; height: 5px; background: currentColor; box-shadow: 0 0 7px currentColor; }
+.plan-visual.ge2 .bp-live { animation: bpBlink 1.4s steps(1, end) infinite; }
+.plan-visual.ge2 .bp-foot-r { color: var(--prime); }
+@keyframes bpBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
+
+/* SVG : parallaxe curseur douce */
+.bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out; }
+.plan-visual:hover .bp-svg { transform: translate(calc((var(--px) - .5) * 10px), calc((var(--py) - .5) * 10px)); }
+/* Couleurs d'accent (strokes) */
+.c-prime { stroke: var(--prime); } .c-iris { stroke: var(--iris-soft); }
+.c-blue { stroke: var(--prime-2); } .c-amber { stroke: var(--amber); }
+
+/* Liens : tracés au fil des étapes via stroke-dashoffset (pathLength=1) */
+.bp-links .lnk {
+  stroke-width: 1; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset .9s cubic-bezier(.16,1,.3,1), opacity .5s ease;
 }
-.cr-line { text-align: center; }
-.cr-role {
-  display: block; font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
-  color: var(--iris-soft); opacity: .75; transition: letter-spacing .5s ease, color .4s ease;
+.plan-visual.ge1 .lnk.s2 { opacity: .72; stroke-dashoffset: 0; }
+.plan-visual.ge2 .lnk.s3 { opacity: .85; stroke-dashoffset: 0; }
+.lnk.mesh { stroke-dasharray: 2 3; }
+.plan-visual.ge1 .lnk.mesh { opacity: .3; }
+
+/* Réticule de cadrage (étape 01) */
+.bp-cross { opacity: 0; transition: opacity .6s ease; }
+.plan-sec.in .plan-visual .bp-cross.s1 { opacity: 1; }
+.bp-cross .ck {
+  stroke: var(--prime); stroke-width: 1.2; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset .8s cubic-bezier(.16,1,.3,1) .1s;
 }
-.cr-name {
-  display: block; margin-top: 5px; font-family: "Space Grotesk", sans-serif; font-weight: 600;
-  font-size: clamp(13px, 1.4vw, 17px); letter-spacing: -.01em; color: var(--ink);
-  transition: text-shadow .4s ease;
+.plan-sec.in .plan-visual .bp-cross.s1 .ck { stroke-dashoffset: 0; }
+.ck-t { fill: var(--prime); font-family: "Geist Mono", monospace; font-size: 6px; letter-spacing: .22em; text-anchor: middle; }
+
+/* Nœuds (modules) : apparition en scale + fondu */
+.bp-nodes .node {
+  opacity: 0; transform: scale(.72); transform-box: fill-box; transform-origin: center;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.16,1,.3,1);
 }
-@keyframes pvRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-/* Survol : le générique s'illumine et défile ; le texte s'anime (glow + espacement) */
-.plan-visual:hover .pv-credits { opacity: 1; }
-.plan-visual:hover .pv-roll { animation-play-state: running; }
-.plan-visual:hover .cr-role { letter-spacing: .42em; color: var(--prime); }
-.plan-visual:hover .cr-name { text-shadow: 0 0 14px rgba(0, 229, 199, .4); }
+.plan-sec.in .plan-visual .node.s1 { opacity: 1; transform: none; }
+.plan-visual.ge1 .node.s2 { opacity: 1; transform: none; }
+.plan-visual.ge2 .node.s3 { opacity: 1; transform: none; }
+.bp-nodes rect { fill: rgba(8,12,22,.92); stroke: var(--prime); stroke-width: 1; }
+.node.c-iris rect { stroke: var(--iris-soft); }
+.node.c-prime rect { stroke: var(--prime); }
+.node.c-blue rect { stroke: var(--prime-2); }
+.node.c-amber rect { stroke: var(--amber); }
+.bp-nodes .nl { fill: #EAF0F5; font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; letter-spacing: .08em; text-anchor: middle; }
+.bp-nodes .ns { fill: #7E8AA0; font-family: "Geist Mono", monospace; font-size: 5px; letter-spacing: .1em; text-anchor: middle; text-transform: uppercase; }
+.node.core .nl { fill: var(--prime); }
+
+/* Impulsion de déploiement (étape 03) : voyage CORE → CDN en boucle */
+.bp-pulse {
+  fill: var(--amber); opacity: 0; filter: drop-shadow(0 0 4px var(--amber));
+  offset-path: path("M150 150 L230 228");
+}
+.plan-visual.ge2 .bp-pulse { animation: bpDeploy 1.9s cubic-bezier(.5,0,.5,1) infinite; }
+@keyframes bpDeploy { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+/* Ligne de scan (quand la section est active) */
+.bp-scan { stroke: var(--prime); stroke-width: 1; opacity: 0; }
+.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out infinite; }
+@keyframes bpScan {
+  0% { transform: translateY(10px); opacity: 0; }
+  12% { opacity: .35; } 88% { opacity: .35; }
+  100% { transform: translateY(290px); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pv-layer { transition: none; }
-  .plan-visual:hover .pv-a, .plan-visual:hover .pv-b, .plan-visual:hover .pv-c { transform: none; }
-  /* Pas de défilement : générique centré et lisible, révélé au survol */
-  .pv-roll { animation: none; top: 50%; transform: translateY(-50%); }
-  .cr-role, .cr-name { transition: none; }
+  .bp-svg, .bp-links .lnk, .bp-cross .ck, .bp-nodes .node, .bp-cross { transition: none; }
+  .plan-visual:hover .bp-svg { transform: none; }
+  .bp-scan, .plan-visual.ge2 .bp-pulse, .plan-visual.ge2 .bp-live { animation: none; }
 }
 .kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4); }
 .kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
