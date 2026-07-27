@@ -671,22 +671,48 @@ provide('smoothScroll', scrollToSection)
    Couleurs neutres fixées en dur (fond sombre imposé) ; accents via tokens. */
 .plan-visual {
   position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden;
+  /* Variables locales thémées : écran sombre translucide en dark, blueprint
+     clair translucide en light. Le flou + l'alpha laissent transparaître les
+     particules du canvas derrière (profondeur). */
+  --bp-panel: rgba(5, 7, 14, .70);
+  --bp-glow: rgba(0, 229, 199, .06);
+  --bp-ink: #EAF0F5;
+  --bp-dim: #7E8AA0;
+  --bp-node: rgba(8, 12, 22, .82);
+  --bp-grid: rgba(234, 240, 245, .05);
   background:
-    radial-gradient(120% 120% at 50% 0%, rgba(0,229,199,.05), transparent 55%),
-    #05070E;
+    radial-gradient(120% 120% at 50% 0%, var(--bp-glow), transparent 55%),
+    var(--bp-panel);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   --px: .5; --py: .5; /* position curseur normalisée (0..1), pilotée en JS */
-  transition: border-color .5s ease, box-shadow .5s ease;
+  transition: border-color .5s ease, box-shadow .5s ease, background .5s ease,
+    -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease;
 }
-.plan-visual:hover { border-color: rgba(0,229,199,.45); box-shadow: inset 0 0 80px rgba(0,229,199,.07); }
+:root[data-theme="light"] .plan-visual {
+  --bp-panel: rgba(240, 243, 248, .55);
+  --bp-glow: rgba(0, 168, 143, .12);
+  --bp-ink: #0C1220;
+  --bp-dim: #55607A;
+  --bp-node: rgba(255, 255, 255, .68);
+  --bp-grid: rgba(12, 18, 32, .07);
+}
+.plan-visual:hover {
+  border-color: rgba(0, 229, 199, .45);
+  box-shadow: inset 0 0 90px rgba(0, 229, 199, .10), 0 24px 70px rgba(0, 0, 0, .30);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+:root[data-theme="light"] .plan-visual:hover {
+  box-shadow: inset 0 0 90px rgba(0, 168, 143, .12), 0 24px 70px rgba(30, 42, 70, .16);
+}
 /* Grille blueprint de fond */
 .pv-grid {
-  position: absolute; inset: 0; opacity: .45; pointer-events: none;
-  background-image: linear-gradient(rgba(234,240,245,.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(234,240,245,.05) 1px, transparent 1px);
+  position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background-image: linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
   background-size: 30px 30px;
   transition: opacity .5s ease;
 }
-.plan-visual:hover .pv-grid { opacity: .7; }
+.plan-visual:hover .pv-grid { opacity: .85; }
 /* Halo lumineux qui suit le curseur (conservé) */
 .plan-visual::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -699,7 +725,7 @@ provide('smoothScroll', scrollToSection)
 .bp-hud, .bp-foot {
   position: absolute; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between;
   padding: 12px 14px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
-  color: #7E8AA0; pointer-events: none;
+  color: var(--bp-dim); pointer-events: none; transition: color .4s ease;
 }
 .bp-hud { top: 0; } .bp-foot { bottom: 0; }
 .bp-stage-name { color: var(--prime); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
@@ -710,8 +736,11 @@ provide('smoothScroll', scrollToSection)
 @keyframes bpBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
 /* SVG : parallaxe curseur douce */
-.bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out; }
-.plan-visual:hover .bp-svg { transform: translate(calc((var(--px) - .5) * 10px), calc((var(--py) - .5) * 10px)); }
+.bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out, filter .5s ease; }
+.plan-visual:hover .bp-svg {
+  transform: translate(calc((var(--px) - .5) * 10px), calc((var(--py) - .5) * 10px));
+  filter: saturate(1.14) brightness(1.07);
+}
 /* Couleurs d'accent (strokes) */
 .c-prime { stroke: var(--prime); } .c-iris { stroke: var(--iris-soft); }
 .c-blue { stroke: var(--prime-2); } .c-amber { stroke: var(--amber); }
@@ -745,13 +774,16 @@ provide('smoothScroll', scrollToSection)
 .plan-sec.in .plan-visual .node.s1 { opacity: 1; transform: none; }
 .plan-visual.ge1 .node.s2 { opacity: 1; transform: none; }
 .plan-visual.ge2 .node.s3 { opacity: 1; transform: none; }
-.bp-nodes rect { fill: rgba(8,12,22,.92); stroke: var(--prime); stroke-width: 1; }
+.bp-nodes { transition: filter .5s ease; }
+.plan-visual:hover .bp-nodes { filter: drop-shadow(0 0 5px rgba(0, 229, 199, .18)); }
+.bp-nodes rect { fill: var(--bp-node); stroke: var(--prime); stroke-width: 1; transition: fill .4s ease, stroke-width .4s ease; }
+.plan-visual:hover .bp-nodes rect { stroke-width: 1.4; }
 .node.c-iris rect { stroke: var(--iris-soft); }
 .node.c-prime rect { stroke: var(--prime); }
 .node.c-blue rect { stroke: var(--prime-2); }
 .node.c-amber rect { stroke: var(--amber); }
-.bp-nodes .nl { fill: #EAF0F5; font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; letter-spacing: .08em; text-anchor: middle; }
-.bp-nodes .ns { fill: #7E8AA0; font-family: "Geist Mono", monospace; font-size: 5px; letter-spacing: .1em; text-anchor: middle; text-transform: uppercase; }
+.bp-nodes .nl { fill: var(--bp-ink); font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; letter-spacing: .08em; text-anchor: middle; transition: fill .4s ease; }
+.bp-nodes .ns { fill: var(--bp-dim); font-family: "Geist Mono", monospace; font-size: 5px; letter-spacing: .1em; text-anchor: middle; text-transform: uppercase; transition: fill .4s ease; }
 .node.core .nl { fill: var(--prime); }
 
 /* Impulsion de déploiement (étape 03) : voyage CORE → CDN en boucle */
