@@ -599,6 +599,8 @@ provide('smoothScroll', scrollToSection)
 .sec.inv .trust { color: #3A4560; }
 .sec.inv .trust span::after { background: var(--iris); }
 .sec.inv .trust span:hover { color: var(--iris); }
+/* En thème clair, le panneau inversé devient sombre → texte du bandeau éclairci */
+:root[data-theme="light"] .sec.inv .trust { color: #AEB6C6; }
 @media (max-width: 760px) {
   .trust { gap: 14px var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
 }
@@ -717,7 +719,7 @@ provide('smoothScroll', scrollToSection)
 .plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
 .steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
 .steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
-.steps p { font-size: 14px; color: #AEB6C6; line-height: 1.55; max-width: 34ch; }
+.steps p { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 34ch; }
 .steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
 .steps li:last-child::before { display: none; }
 @media (max-width: 860px) {
@@ -741,7 +743,12 @@ provide('smoothScroll', scrollToSection)
 .card:hover { border-color: var(--prime-2); }
 .card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
 .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
-.card p { font-size: 14px; color: #BFC6D6; line-height: 1.6; }
+.card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+/* Thème clair : la carte passe en « verre » clair (le dégradé sombre par défaut
+   jurerait sur fond clair) ; le texte reste lisible via --muted. */
+:root[data-theme="light"] .card {
+  background: linear-gradient(160deg, rgba(10, 143, 209, .10), rgba(255, 255, 255, .66));
+}
 .card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime); display: block; margin-bottom: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }

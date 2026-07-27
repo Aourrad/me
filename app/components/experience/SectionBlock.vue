@@ -165,7 +165,7 @@ onMounted(() => {
   .title:hover { transform: none; }
 }
 .lead {
-  margin-top: var(--f4); font-size: clamp(16px, 1.4vw, 20px); color: #BFC6D6;
+  margin-top: var(--f4); font-size: clamp(16px, 1.4vw, 20px); color: var(--muted);
   max-width: 56ch; line-height: 1.618;
 }
 .al-c .lead { margin-left: auto; margin-right: auto; }
