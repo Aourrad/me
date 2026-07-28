@@ -315,6 +315,11 @@ provide('smoothScroll', scrollToSection)
       <ExperienceCanvas :progress="progress" />
     </ClientOnly>
 
+    <!-- Voile de fondu en haut : le contenu qui défile s'efface (fondu vers le
+         fond) avant de passer derrière le header → plus de chevauchement, nav et
+         contenu restent lisibles. Sous la nav (z41), au-dessus des sections (z10). -->
+    <div class="top-fade" aria-hidden="true" />
+
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
@@ -532,6 +537,14 @@ provide('smoothScroll', scrollToSection)
 }
 /* Barre de progression : fine ligne en haut, remplie proportionnellement au
    scroll. Le <span> est mis à l'échelle en X (composité GPU) via un style inline. */
+/* Voile de fondu haut : opaque (fond) sous le header puis transparent → le
+   contenu défilant disparaît en fondu au lieu de chevaucher la nav. Thémé. */
+.top-fade {
+  position: fixed; top: 0; left: 0; right: 0; height: 160px; z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 30%, transparent 100%);
+}
+@media (max-width: 760px) { .top-fade { height: 120px; } }
 .scroll-bar {
   position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 45;
   background: var(--line); pointer-events: none;
