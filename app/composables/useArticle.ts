@@ -171,6 +171,16 @@ export function getArticle(slug?: string): Article {
   return (slug && articles[slug]) || demo
 }
 
+/** Recherche stricte : `undefined` si le slug n’existe pas (→ 404). */
+export function findArticle(slug?: string): Article | undefined {
+  return slug ? articles[slug] : undefined
+}
+
+/** Autres articles (hors slug courant), les plus récents d’abord. */
+export function otherArticles(slug: string, count = 2): Article[] {
+  return listArticles().filter(a => a.slug !== slug).slice(0, count)
+}
+
 /** Liste des articles, les plus récents d’abord. */
 export function listArticles(): Article[] {
   return Object.values(articles).sort((a, b) => (a.date < b.date ? 1 : -1))

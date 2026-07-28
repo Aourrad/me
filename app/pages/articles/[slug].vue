@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getArticle } from '~/composables/useArticle'
+import { findArticle, otherArticles } from '~/composables/useArticle'
 
 /**
  * Page de lecture d'un article. Le contenu est une liste de blocs typés
@@ -8,14 +8,36 @@ import { getArticle } from '~/composables/useArticle'
  * hérités du layout). SSR : le texte est dans le DOM (SEO).
  */
 const route = useRoute()
-const article = getArticle(route.params.slug as string)
+const article = findArticle(route.params.slug as string)
 
-useHead({ title: `${article.title} — ÉPURE` })
+// Slug inconnu → vraie 404 (rendue par error.vue), pas l'article de démo.
+if (!article) {
+  throw createError({ statusCode: 404, statusMessage: 'Article introuvable', fatal: true })
+}
+
+const others = otherArticles(article.slug)
+
+useHead({
+  title: `${article.title} — ÉPURE`,
+  // Données structurées (schema.org) → rich results
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: article.title,
+      description: article.excerpt,
+      datePublished: article.date,
+      author: { '@type': 'Organization', name: article.author },
+    }),
+  }],
+})
 useSeoMeta({
   description: article.excerpt,
   ogTitle: article.title,
   ogType: 'article',
   articleAuthor: [article.author],
+  articlePublishedTime: article.date,
 })
 
 // Date figée en français (déterministe → pas de mismatch d'hydratation)
@@ -68,6 +90,13 @@ onMounted(() => {
 
         <BlockRenderer :blocks="article.blocks" />
       </article>
+
+      <section v-if="others.length" class="more">
+        <h2 class="more-h mono">Lire ensuite</h2>
+        <div class="more-grid">
+          <ArticleCard v-for="a in others" :key="a.slug" :article="a" />
+        </div>
+      </section>
 
       <footer class="foot">
         <NuxtLink class="back mono" to="/" data-cursor="Retour">← Retour à l’accueil</NuxtLink>
@@ -132,7 +161,13 @@ onMounted(() => {
 }
 .cover { margin-top: var(--f5); }
 
-.foot { margin-top: var(--f7); padding-top: var(--f5); border-top: 1px solid var(--line); }
+/* Lire ensuite */
+.more { margin-top: var(--f7); padding-top: var(--f6); border-top: 1px solid var(--line); }
+.more-h { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: var(--f5); }
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 640px) { .more-grid { grid-template-columns: 1fr; } }
+
+.foot { margin-top: var(--f6); padding-top: var(--f5); border-top: 1px solid var(--line); }
 .back { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; transition: color .3s; }
 .back:hover { color: var(--prime); }
 
