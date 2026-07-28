@@ -72,6 +72,7 @@ const social = [
             <li v-for="l in nav" :key="l.href">
               <a :href="l.href" data-cursor="Aller" @click="smoothScroll?.($event, l.href)">{{ l.label }}</a>
             </li>
+            <li><NuxtLink to="/articles" data-cursor="Lire">Journal</NuxtLink></li>
           </ul>
         </div>
         <div class="ftr-col">

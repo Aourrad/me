@@ -114,11 +114,73 @@ const demo: Article = {
   ],
 }
 
-const articles: Record<string, Article> = { [demo.slug]: demo }
+const bloom: Article = {
+  slug: 'bloom-maison-sans-postprocessing',
+  kicker: 'JOURNAL · WEBGL',
+  title: 'Un bloom maison, sans librairie',
+  excerpt:
+    'Pourquoi on a retiré la lib postprocessing pour reconstruire un bloom léger — compatible SSR et three r0.171.',
+  date: '2026-07-11',
+  author: 'Studio ÉPURE',
+  readingTime: 5,
+  cover: { tone: 'iris', label: 'COVER · BLOOM' },
+  blocks: [
+    {
+      type: 'paragraph',
+      html: 'La lib <code>postprocessing</code> cassait le SSR et se brouillait avec three r0.171. On l’a remplacée par une passe additive maison — plus légère, contrôlable, <strong>zéro dépendance</strong>.',
+    },
+    { type: 'heading', text: 'Le principe', level: 2 },
+    {
+      type: 'paragraph',
+      html: 'Extraire les hautes lumières, flouter en deux passes séparables, recomposer en <em>additif</em>. Le tout dans une poignée de shaders, activé seulement quand le budget FPS le permet.',
+    },
+    { type: 'image', tone: 'iris', ratio: '16 / 9', label: 'FIG.01', caption: 'Extraction des hautes lumières puis flou séparable.' },
+    { type: 'quote', text: 'La meilleure dépendance est celle qu’on n’ajoute pas.', cite: 'Principe d’ingénierie' },
+  ],
+}
+
+const fps: Article = {
+  slug: 'degradation-fps-reversible',
+  kicker: 'JOURNAL · PERFORMANCE',
+  title: 'Une dégradation FPS réversible',
+  excerpt:
+    'Quand le framerate chute, le système se simplifie par paliers — puis revient à pleine qualité dès que possible.',
+  date: '2026-07-04',
+  author: 'Studio ÉPURE',
+  readingTime: 6,
+  cover: { tone: 'amber', label: 'COVER · FPS' },
+  blocks: [
+    {
+      type: 'paragraph',
+      html: 'Un fond animé ne doit jamais figer la page. On mesure le FPS en continu ; sous un seuil, on coupe d’abord le bloom, puis on allège les nœuds — et on <strong>rétablit</strong> dès que ça respire.',
+    },
+    { type: 'heading', text: 'Les paliers', level: 2 },
+    { type: 'list', items: ['Palier 0 — pleine qualité', 'Palier 1 — bloom coupé', 'Palier 2 — densité réduite'] },
+    { type: 'image', tone: 'amber', ratio: '16 / 9', label: 'FIG.01', caption: 'Les paliers de dégradation, tous réversibles.' },
+  ],
+}
+
+const articles: Record<string, Article> = {
+  [demo.slug]: demo,
+  [bloom.slug]: bloom,
+  [fps.slug]: fps,
+}
 
 /** Renvoie l’article correspondant au slug, ou l’article de démo par défaut. */
 export function getArticle(slug?: string): Article {
   return (slug && articles[slug]) || demo
+}
+
+/** Liste des articles, les plus récents d’abord. */
+export function listArticles(): Article[] {
+  return Object.values(articles).sort((a, b) => (a.date < b.date ? 1 : -1))
+}
+
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+/** Date FR déterministe (pas de mismatch d’hydratation). */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${d} ${MONTHS[m! - 1]} ${y}`
 }
 
 /** Couleur d’accent associée à une teinte de média. */
