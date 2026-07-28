@@ -81,17 +81,19 @@ onMounted(() => {
    contraste, texte sombre, zéro border-radius. Le canvas reste visible autour. */
 .sec-inner { display: contents; }
 .sec.inv .sec-inner {
-  /* Panneau « inversé » = temps fort de contraste. Variables thémées → VRAIE
-     inversion : panneau CLAIR sur page sombre / panneau SOMBRE sur page claire.
+  /* Carte « temps fort » qui SUIT le thème (pas d'inversion de couleur) :
+     - thème sombre → panneau sombre + texte clair
+     - thème clair  → panneau clair + texte sombre
+     Elle se distingue par l'élévation (ombre), l'aurora et le bord teinté.
      Les --panel-* sont héritées jusqu'au contenu slotté (.trust dans index.vue). */
-  --panel-ink: #0A0E1A;
-  --panel-lead: #2C3550;
-  --panel-trust: #3A4560;
-  --panel-trust-d: #55607A;
-  --panel-accent: var(--iris);
-  --panel-base: linear-gradient(180deg, rgba(238, 243, 248, .95), rgba(219, 227, 237, .95));
-  --panel-border: rgba(6, 8, 16, .16);
-  --panel-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+  --panel-ink: #EAF0F5;
+  --panel-lead: #C3CCDE;
+  --panel-trust: #AEB6C6;
+  --panel-trust-d: #97A2B8;
+  --panel-accent: #9B84FF;
+  --panel-base: linear-gradient(180deg, rgba(12, 17, 30, .92), rgba(18, 25, 44, .92));
+  --panel-border: rgba(0, 229, 199, .18);
+  --panel-shadow: 0 30px 90px rgba(0, 0, 0, .5);
   display: block; position: relative; overflow: hidden; color: var(--panel-ink);
   background: transparent;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); /* verre dépoli */
@@ -100,17 +102,17 @@ onMounted(() => {
   box-shadow: var(--panel-shadow);
   transition: color .4s ease, border-color .4s ease, box-shadow .4s ease;
 }
-/* Thème clair : le panneau devient un temps fort SOMBRE (aurora profonde, texte
-   clair). Seules les variables changent → l'inversion est visible au toggle. */
+/* Thème clair : carte CLAIRE givrée élevée (texte sombre) — elle suit la page.
+   Seules les variables changent. */
 :root[data-theme="light"] .sec.inv .sec-inner {
-  --panel-ink: #EAF0F5;
-  --panel-lead: #C3CCDE;
-  --panel-trust: #AEB6C6;
-  --panel-trust-d: #97A2B8;
-  --panel-accent: #9B84FF;
-  --panel-base: linear-gradient(180deg, rgba(12, 17, 30, .96), rgba(18, 25, 44, .96));
-  --panel-border: rgba(0, 229, 199, .18);
-  --panel-shadow: 0 34px 80px rgba(20, 30, 55, .30);
+  --panel-ink: #0A0E1A;
+  --panel-lead: #2C3550;
+  --panel-trust: #3A4560;
+  --panel-trust-d: #55607A;
+  --panel-accent: var(--iris);
+  --panel-base: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(235, 240, 247, .9));
+  --panel-border: rgba(108, 75, 255, .20);
+  --panel-shadow: 0 34px 80px rgba(30, 42, 70, .16), inset 0 1px 0 rgba(255, 255, 255, .6);
 }
 /* Fond aurora : radials communs + base linéaire thémée (--panel-base). */
 .sec.inv .sec-inner::after {
