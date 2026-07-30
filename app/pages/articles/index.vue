@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { listArticles } from '~/composables/useArticle'
+import { fetchArticleList, resolveApiBase } from '~/composables/useArticle'
 
 /**
- * Index du Journal : grille des articles. Même DA que la page de lecture
- * (barre supérieure, thème, curseur/grain du layout, zéro radius). SSR/SEO.
+ * Index du Journal : grille des articles (API CMS avec repli mock). Même DA que
+ * la page de lecture (barre, thème, curseur/grain du layout, zéro radius). SSR/SEO.
  */
-const articles = listArticles()
+const base = resolveApiBase()
+const { data: articles } = await useAsyncData('journal-index', () => fetchArticleList(base))
 
 useHead({ title: 'Journal — ÉPURE' })
 useSeoMeta({
@@ -35,7 +36,7 @@ useSeoMeta({
       </header>
 
       <div class="grid">
-        <ArticleCard v-for="a in articles" :key="a.slug" :article="a" />
+        <ArticleCard v-for="a in articles ?? []" :key="a.slug" :article="a" />
       </div>
     </main>
   </div>

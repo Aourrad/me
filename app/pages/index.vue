@@ -75,8 +75,11 @@ const trust = [
   { k: 'GITOPS', d: 'Déploiement déclaratif, versionné, auditable.' },
 ]
 
-// Aperçu du Journal sur l'accueil (3 articles les plus récents → /articles)
-const journal = listArticles().slice(0, 3)
+// Aperçu du Journal sur l'accueil (3 articles récents → /articles).
+// API CMS avec repli mock ; non-awaité (Nuxt résout l'asyncData au SSR) pour ne
+// pas décaler l'enregistrement des hooks onMounted de cette grosse page.
+const journalBase = resolveApiBase()
+const { data: journal } = useAsyncData('home-journal', async () => (await fetchArticleList(journalBase)).slice(0, 3))
 
 let lenis: Lenis | null = null
 onMounted(() => {
@@ -527,7 +530,7 @@ provide('smoothScroll', scrollToSection)
           <NuxtLink class="jr-all mono" to="/articles" data-cursor="Ouvrir">Voir le journal →</NuxtLink>
         </div>
         <div class="jr-grid">
-          <ArticleCard v-for="a in journal" :key="a.slug" :article="a" />
+          <ArticleCard v-for="a in journal ?? []" :key="a.slug" :article="a" />
         </div>
       </section>
     </main>

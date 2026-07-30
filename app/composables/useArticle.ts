@@ -193,6 +193,45 @@ export function formatDate(iso: string): string {
   return `${d} ${MONTHS[m! - 1]} ${y}`
 }
 
+/* ------------------------------------------------------------------
+ | Accès API (Laravel/Filament) avec REPLI mock.
+ | - Base SSR (réseau interne Docker) vs client (navigateur).
+ | - Aucun backend configuré (apiBase vide) → contenu mock, zéro erreur.
+ | Les pages appellent ces fetchers via useAsyncData (SSR + hydratation).
+ * ------------------------------------------------------------------ */
+/**
+ * Résout la base d'API. À appeler UNE FOIS dans le setup (contexte Nuxt sync) :
+ * useRuntimeConfig() ne doit pas être appelé après un `await` (contexte perdu).
+ * La base est ensuite passée explicitement aux fetchers.
+ */
+export function resolveApiBase(): string {
+  const cfg = useRuntimeConfig()
+  const base = import.meta.server
+    ? (cfg.apiInternalBase as string) || (cfg.public.apiBase as string)
+    : (cfg.public.apiBase as string)
+  return base || ''
+}
+
+/** Liste des articles (API si `base` fournie, sinon mock). */
+export async function fetchArticleList(base = ''): Promise<Article[]> {
+  if (!base) return listArticles()
+  try {
+    return await $fetch<Article[]>(`${base}/api/v1/articles`)
+  } catch {
+    return listArticles()
+  }
+}
+
+/** Un article par slug. `undefined` si l’API répond 404 (→ page 404). */
+export async function fetchArticle(slug: string, base = ''): Promise<Article | undefined> {
+  if (!base) return findArticle(slug)
+  try {
+    return await $fetch<Article>(`${base}/api/v1/articles/${slug}`)
+  } catch {
+    return undefined
+  }
+}
+
 /** Couleur d’accent associée à une teinte de média. */
 export function toneVar(tone: Tone = 'prime'): string {
   return {
