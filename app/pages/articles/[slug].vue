@@ -1,21 +1,44 @@
 <script setup lang="ts">
-import { findArticle, otherArticles } from '~/composables/useArticle'
+import { fetchArticle, fetchArticleList, resolveApiBase, type Article } from '~/composables/useArticle'
 
 /**
  * Page de lecture d'un article. Le contenu est une liste de blocs typés
  * (BlockRenderer) : prose, image, galerie, schéma, prototype…
- * Respecte la DA globale (thème clair/sombre, mono, zéro radius, curseur/grain
- * hérités du layout). SSR : le texte est dans le DOM (SEO).
+ * Données via l'API CMS (Laravel) avec repli mock. SSR : texte dans le DOM (SEO).
+ * Respecte la DA globale (thème clair/sombre, mono, zéro radius, curseur/grain).
  */
+definePageMeta({ key: route => route.fullPath }) // remonte à chaque changement de slug
+
 const route = useRoute()
-const article = findArticle(route.params.slug as string)
+
+// Progression de lecture (scroll natif) — enregistrée AVANT tout await.
+const progress = ref(0)
+onMounted(() => {
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight
+    progress.value = max > 0 ? Math.min(1, scrollY / max) : 0
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+})
+
+const slug = route.params.slug as string
+const base = resolveApiBase() // résolu dans le setup (avant tout await)
+const { data } = await useAsyncData(`article-${slug}`, async () => {
+  const found = await fetchArticle(slug, base)
+  if (!found) return { article: null as Article | null, others: [] as Article[] }
+  const list = await fetchArticleList(base)
+  return { article: found, others: list.filter(a => a.slug !== slug).slice(0, 2) }
+})
 
 // Slug inconnu → vraie 404 (rendue par error.vue), pas l'article de démo.
-if (!article) {
+if (!data.value?.article) {
   throw createError({ statusCode: 404, statusMessage: 'Article introuvable', fatal: true })
 }
 
-const others = otherArticles(article.slug)
+const article = data.value.article
+const others = data.value.others
 
 useHead({
   title: `${article.title} — ÉPURE`,
@@ -46,18 +69,6 @@ const fmtDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number)
   return `${d} ${MONTHS[m! - 1]} ${y}`
 }
-
-// Progression de lecture (scroll natif)
-const progress = ref(0)
-onMounted(() => {
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - innerHeight
-    progress.value = max > 0 ? Math.min(1, scrollY / max) : 0
-  }
-  window.addEventListener('scroll', onScroll, { passive: true })
-  onScroll()
-  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
-})
 </script>
 
 <template>

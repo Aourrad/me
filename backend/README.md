@@ -1,0 +1,104 @@
+# ÉPURE — Backend CMS & environnement Docker
+
+API de contenu + administration **CMS** pour la landing/journal ÉPURE.
+Stack : **Laravel 11**, **Filament 3** (admin), **PostgreSQL 16**, le tout
+**dockerisé** (dev + prod). Le frontend Nuxt consomme l'API et **retombe sur un
+contenu mock** si aucun backend n'est configuré — donc zéro couplage dur.
+
+---
+
+## Architecture
+
+```
+┌────────────┐      HTTP        ┌──────────────┐   FastCGI   ┌───────────┐
+│  Nuxt SSR  │ ───────────────▶ │  nginx (api) │ ──────────▶ │ php-fpm    │
+│  (web)     │ ◀─────────────── │              │             │ Laravel    │
+└────────────┘   JSON /api/v1   └──────────────┘             │ + Filament │
+      ▲                                                       └─────┬─────┘
+      │ navigateur                                                  │ PDO
+      │                                                       ┌─────▼─────┐
+   utilisateur ◀────────── /admin (Filament) ────────────────│ PostgreSQL │
+                                                              └───────────┘
+```
+
+- **Dev** : services séparés — `web` (3000), `api-nginx` (8000, dont `/admin`),
+  `db` (5432), `adminer` (8080). Hot reload des deux côtés.
+- **Prod** : un **edge** nginx (:80) donne une **origine unique** : `/api`,
+  `/admin`, `/storage` → Laravel ; le reste → Nuxt. Images immuables, opcache,
+  autoload optimisé.
+
+## Modèle de contenu
+
+Deux entités, éditées via Filament, exposées en lecture par l'API.
+
+| Table      | Rôle                        | Champs clés |
+|------------|-----------------------------|-------------|
+| `articles` | Journal (page de lecture)   | slug, kicker, title, excerpt, author, reading_time, cover_tone/label, **blocks (JSON)**, status, published_at |
+| `pages`    | Sections de la landing      | slug, title, seo (JSON), **blocks (JSON)** |
+
+Les **blocs** sont stockés au format Filament Builder `[{ type, data }]` et
+**aplatis** par les API Resources vers l'union attendue par le frontend
+(`{ type, ...champs }`), avec résolution des chemins média en URLs absolues.
+
+Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
+`heading` · `paragraph` · `quote` · `list` · `image` · `gallery` · `schema` · `prototype`.
+
+## Contrat d'API (lecture seule, public)
+
+| Méthode | Route                         | Réponse |
+|---------|-------------------------------|---------|
+| GET     | `/api/v1/articles`            | Liste (cartes, sans blocs) |
+| GET     | `/api/v1/articles/{slug}`     | Article complet (blocs) — 404 si absent/non publié |
+| GET     | `/api/v1/pages/{slug}`        | Page (seo + blocs) |
+
+Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
+les interfaces `Article` / `CmsPage` du frontend.
+
+## Démarrage (dev)
+
+Depuis la **racine du repo** (le `Makefile` et les `docker-compose*.yml` y sont) :
+
+```bash
+make setup      # build + up + migrate + seed
+# ou :
+docker compose up -d --build
+docker compose exec api php artisan migrate --seed --force
+```
+
+- Frontend  : http://localhost:3000
+- Admin CMS  : http://localhost:8000/admin  → `admin@epure.studio` / `password`
+- API        : http://localhost:8000/api/v1/articles
+- Adminer    : http://localhost:8080  (serveur `db`, user/pass `epure`/`secret`)
+
+Le frontend n'utilise l'API que si `NUXT_PUBLIC_API_BASE` est défini (c'est le cas
+dans `docker-compose.yml`). En dehors de Docker, `npm run dev` garde le contenu mock.
+
+## Commandes utiles (`make help`)
+
+```
+make up | down | logs | setup
+make migrate | seed | fresh | key | admin | shell | psql
+make prod-up | prod-down | prod-migrate | prod-seed
+```
+
+## Production
+
+```bash
+APP_URL=https://votre-domaine make prod-up
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api \
+  php artisan migrate --seed --force
+```
+
+Tout passe par l'**edge** (:80). Points de vigilance prod :
+- définir un vrai `APP_KEY` (généré au démarrage) et changer `ADMIN_PASSWORD` ;
+- `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
+- restreindre `User::canAccessPanel()` (email/rôle) ;
+- placer un TLS devant l'edge (Traefik/Caddy/hébergeur).
+
+## Notes d'installation
+
+Ce dossier est un **squelette Laravel 11 “slim”** + le code métier. Les vendors
+sont installés par Composer **au build/au premier démarrage** du conteneur
+(`entrypoint.sh`). Hors Docker : `composer install && php artisan key:generate &&
+php artisan migrate --seed`. Un `composer.lock` sera généré au premier
+`composer update` (à committer ensuite pour des builds reproductibles).

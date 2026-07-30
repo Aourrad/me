@@ -1,0 +1,12 @@
+.git
+node_modules
+.nuxt
+.output
+dist
+backend
+.claude
+docker-compose*.yml
+**/*.log
+.DS_Store
+.env
+.env.*

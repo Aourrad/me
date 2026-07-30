@@ -18,8 +18,12 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
 
   runtimeConfig: {
+    // Base API utilisée côté SSR (réseau interne Docker). Alimentée par
+    // NUXT_API_INTERNAL_BASE. Vide → on retombe sur public.apiBase.
+    apiInternalBase: '',
     public: {
-      // Alimenté par NUXT_PUBLIC_API_BASE. Vide = contenu de repli (prototype).
+      // Base API côté navigateur. Alimentée par NUXT_PUBLIC_API_BASE.
+      // Vide = contenu de repli mock (aucun backend requis).
       apiBase: '',
     },
   },
