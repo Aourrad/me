@@ -95,7 +95,8 @@ const fmtDate = (iso: string) => {
             <span>{{ article.readingTime }} min de lecture</span>
           </div>
           <ArticleMedia
-            class="cover" :tone="article.cover.tone" :label="article.cover.label" ratio="21 / 9"
+            class="cover" :tone="article.cover.tone" :src="article.cover.src"
+            :label="article.cover.label" ratio="21 / 9"
           />
         </header>
 

@@ -40,6 +40,20 @@ Les **blocs** sont stockés au format Filament Builder `[{ type, data }]` et
 **aplatis** par les API Resources vers l'union attendue par le frontend
 (`{ type, ...champs }`), avec résolution des chemins média en URLs absolues.
 
+### Images
+
+- **Couverture d'article** : gérée par **spatie/laravel-medialibrary**
+  (collection `cover`, conversions **webp** `thumb` 720×450 et `hero` ≤1600).
+  L'API expose `cover.src` (conversion) ou `null` → le frontend retombe alors
+  sur le placeholder aurora (teinte). Champ `SpatieMediaLibraryFileUpload` dans
+  l'admin.
+- **Images dans les blocs** (`image` / `gallery`) : `FileUpload` sur le disque
+  `public` (les blocs sont du JSON, un mapping medialibrary↔bloc serait
+  artificiel). URLs résolues en absolu (`APP_URL/storage/...`).
+
+Les conversions tournent en **sync** (`QUEUE_CONNECTION=sync`), donc pas de worker
+requis. Nécessite l'extension **GD** (présente dans l'image PHP).
+
 Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 `heading` · `paragraph` · `quote` · `list` · `image` · `gallery` · `schema` · `prototype`.
 

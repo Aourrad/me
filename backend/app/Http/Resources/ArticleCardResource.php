@@ -21,6 +21,7 @@ class ArticleCardResource extends JsonResource
             'cover' => [
                 'tone' => $this->cover_tone,
                 'label' => $this->cover_label,
+                'src' => $this->getFirstMediaUrl('cover', 'thumb') ?: null,
             ],
         ];
     }

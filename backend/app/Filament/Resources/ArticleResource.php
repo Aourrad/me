@@ -6,6 +6,7 @@ use App\Filament\Resources\ArticleResource\Pages;
 use App\Models\Article;
 use Filament\Forms;
 use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -79,8 +80,15 @@ class ArticleResource extends Resource
             Forms\Components\Section::make('Couverture')
                 ->columns(2)
                 ->schema([
+                    SpatieMediaLibraryFileUpload::make('cover')
+                        ->label('Image de couverture')
+                        ->collection('cover')
+                        ->image()
+                        ->imageEditor()
+                        ->columnSpanFull()
+                        ->helperText('Optionnel — sans image, un placeholder aurora (teinte) est utilisé.'),
                     Forms\Components\Select::make('cover_tone')
-                        ->label('Teinte')
+                        ->label('Teinte (placeholder / accent)')
                         ->options(self::tones())
                         ->default('prime')
                         ->required(),

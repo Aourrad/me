@@ -39,7 +39,7 @@ export interface Article {
   date: string
   author: string
   readingTime: number
-  cover: { tone: Tone; label?: string }
+  cover: { tone: Tone; label?: string; src?: string }
   blocks: ArticleBlock[]
 }
 

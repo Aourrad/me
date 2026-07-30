@@ -7,7 +7,7 @@ defineProps<{ article: Article }>()
 <template>
   <NuxtLink class="acard" :to="`/articles/${article.slug}`" data-cursor="Lire">
     <div class="thumb">
-      <ArticleMedia :tone="article.cover.tone" :label="article.cover.label" ratio="16 / 10" />
+      <ArticleMedia :tone="article.cover.tone" :src="article.cover.src" :label="article.cover.label" ratio="16 / 10" />
     </div>
     <div class="body">
       <span class="kicker mono">{{ article.kicker }}</span>
