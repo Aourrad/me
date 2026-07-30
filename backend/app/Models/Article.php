@@ -4,9 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Article extends Model
+class Article extends Model implements HasMedia
 {
+    use InteractsWithMedia;
+
     protected $fillable = [
         'slug',
         'kicker',
@@ -40,5 +46,30 @@ class Article extends Model
             ->where('status', 'published')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
+    }
+
+    /**
+     * Image de couverture (une seule) gérée par spatie/laravel-medialibrary.
+     * Optionnelle : sans image, le frontend affiche le placeholder aurora (teinte).
+     */
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('cover')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    }
+
+    /** Conversions générées à l'upload (sync : QUEUE_CONNECTION=sync). */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->fit(Fit::Crop, 720, 450)
+            ->format('webp')
+            ->nonQueued();
+
+        $this->addMediaConversion('hero')
+            ->fit(Fit::Max, 1600, 1200)
+            ->format('webp')
+            ->nonQueued();
     }
 }

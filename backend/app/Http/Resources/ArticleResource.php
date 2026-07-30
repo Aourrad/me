@@ -24,6 +24,7 @@ class ArticleResource extends JsonResource
             'cover' => [
                 'tone' => $this->cover_tone,
                 'label' => $this->cover_label,
+                'src' => $this->getFirstMediaUrl('cover', 'hero') ?: null,
             ],
             'blocks' => $this->transformBlocks($this->blocks),
         ];
