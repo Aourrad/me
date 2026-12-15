@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Pied de page du one-page ÉPURE.
+ * Pied de page du one-page (identité et contact : voir utils/profile.ts).
  * 100 % DOM statique (SSR / SEO) — aucune dépendance qui touche `window`,
  * donc pas de <ClientOnly> nécessaire. Reprend la grammaire visuelle du site :
  * kicker mono, hairlines --line, soulignés animés, zéro border-radius
@@ -13,31 +13,24 @@ const year = new Date().getFullYear()
 
 // `revealed` passe à true quand le footer commence à se dévoiler (piloté par la
 // page selon le scroll) → déclenche l'animation d'entrée du wordmark UNE fois.
-const props = defineProps<{ revealed?: boolean }>()
+// `nav` : sections de la page (mêmes ids que le menu), fournies par la page.
+const props = defineProps<{ revealed?: boolean, nav: { id: string, label: string }[] }>()
 const shown = ref(false)
 watch(() => props.revealed, (v) => { if (v) shown.value = true })
 
 // Wordmark éclaté en lettres pour l'animation en cascade (chaque lettre porte
 // son index --i : décalage du dégradé continu + délai d'animation).
-const letters = ['É', 'P', 'U', 'R', 'E']
+const letters = [...profile.monogram]
 
 // Scroll fluide fourni par la page (Lenis). Optionnel : si absent (SSR ou
 // prefers-reduced-motion), le clic retombe sur l'ancre native.
 const smoothScroll = inject<(e: MouseEvent, target: string) => void>('smoothScroll')
 
-const nav = [
-  { href: '#s0', label: 'Studio' },
-  { href: '#s1', label: 'Fondation' },
-  { href: '#plan', label: 'Méthode' },
-  { href: '#s2', label: 'Preuve' },
-  { href: '#s3', label: 'Suite' },
-]
+// Réseaux : seulement ceux renseignés dans le profil (aucun lien factice).
 const social = [
-  { href: '#', label: 'LinkedIn', cur: 'Suivre' },
-  { href: '#', label: 'GitHub', cur: 'Voir' },
-  { href: '#', label: 'Dribbble', cur: 'Voir' },
-  { href: '#', label: 'X', cur: 'Suivre' },
-]
+  { href: profile.linkedin, label: 'LinkedIn', cur: 'Suivre' },
+  { href: profile.github, label: 'GitHub', cur: 'Voir' },
+].filter(s => s.href)
 </script>
 
 <template>
@@ -47,18 +40,17 @@ const social = [
     <div class="ftr-top">
       <div class="ftr-brand">
         <div class="kicker mono">§05 · CONTACT</div>
-        <h2 class="ftr-word" :class="{ in: shown }" aria-label="ÉPURE">
+        <h2 class="ftr-word" :class="{ in: shown }" :style="`--n:${letters.length}`" :aria-label="profile.name">
           <span
             v-for="(ch, i) in letters" :key="i"
             class="ltr" :style="`--i:${i}`" aria-hidden="true"
           ><span class="g">{{ ch }}</span></span>
         </h2>
         <p class="ftr-tag">
-          Ingénierie &amp; design. Construisons la prochaine couche de votre
-          infrastructure — de l'architecture au dernier pixel.
+          {{ profile.role }}. {{ profile.tagline }}
         </p>
-        <a class="ftr-mail" href="mailto:hello@epure.studio" data-cursor="Écrire">
-          hello@epure.studio
+        <a class="ftr-mail" :href="`mailto:${profile.email}`" data-cursor="Écrire">
+          {{ profile.email }}
           <svg class="parrow" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
           </svg>
@@ -69,17 +61,16 @@ const social = [
         <div class="ftr-col">
           <span class="col-h mono">Navigation</span>
           <ul>
-            <li v-for="l in nav" :key="l.href">
-              <a :href="l.href" data-cursor="Aller" @click="smoothScroll?.($event, l.href)">{{ l.label }}</a>
+            <li v-for="l in nav" :key="l.id">
+              <a :href="`#${l.id}`" data-cursor="Aller" @click="smoothScroll?.($event, `#${l.id}`)">{{ l.label }}</a>
             </li>
-            <li><NuxtLink to="/articles" data-cursor="Lire">Journal</NuxtLink></li>
           </ul>
         </div>
         <div class="ftr-col">
           <span class="col-h mono">Réseau</span>
           <ul>
             <li v-for="s in social" :key="s.label">
-              <a :href="s.href" :data-cursor="s.cur">{{ s.label }}</a>
+              <a :href="s.href" :data-cursor="s.cur" target="_blank" rel="noopener me">{{ s.label }}</a>
             </li>
           </ul>
         </div>
@@ -87,8 +78,7 @@ const social = [
     </div>
 
     <div class="ftr-base mono">
-      <span>© {{ year }} ÉPURE STUDIO</span>
-      <span class="ftr-status"><i class="dot" aria-hidden="true" /> DISPONIBLE · Q3 {{ year }}</span>
+      <span>© {{ year }} {{ profile.name }} · {{ profile.location }}</span>
       <span class="ftr-coord">48.8566°N · 2.3522°E</span>
     </div>
   </footer>
@@ -104,7 +94,7 @@ const social = [
   z-index: 0;
   min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column;
-  padding: var(--f6) var(--pad-x) var(--f5);
+  padding: var(--f6) var(--gutter) var(--f5);
   border-top: 1px solid var(--line);
   background: var(--bg);
   overflow: hidden;
@@ -112,7 +102,7 @@ const social = [
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";
-  position: absolute; top: -1px; left: var(--pad-x);
+  position: absolute; top: -1px; left: var(--gutter);
   width: 89px; height: 1px; background: var(--prime);
 }
 .ftr-glow {
@@ -135,7 +125,7 @@ const social = [
 }
 .kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
 /* ============================================================
-   Wordmark ÉPURE — animation « poussée » :
+   Wordmark (monogramme du profil) — animation « poussée » :
    - dégradé continu tranché par lettre (--i)
    - entrée en cascade : chaque lettre bascule en 3D à la révélation
    - flottement continu décalé + halo pulsant cyan↔iris
@@ -159,8 +149,9 @@ const social = [
 .ltr .g {
   display: inline-block;
   background: linear-gradient(100deg, var(--ink), var(--prime) 55%, var(--iris-soft));
-  background-size: 500% 100%;
-  background-position-x: calc(var(--i) * 25%);
+  /* Un dégradé continu réparti sur les --n lettres (chacune en montre une tranche). */
+  background-size: calc(var(--n, 5) * 100%) 100%;
+  background-position-x: calc(var(--i) * 100% / max(1, var(--n, 5) - 1));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
   /* état avant révélation : lettre couchée en profondeur, floue, invisible */
@@ -225,15 +216,7 @@ const social = [
   margin-top: var(--f5); padding-top: var(--f4); border-top: 1px solid var(--line);
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim);
 }
-.ftr-status { display: inline-flex; align-items: center; gap: 9px; }
-/* Carré (pas de disque) → respecte « zéro border-radius » */
-.dot {
-  width: 6px; height: 6px; background: var(--prime); flex: none;
-  box-shadow: 0 0 8px var(--prime); animation: pulse 2.4s ease-in-out infinite;
-}
 .ftr-coord { margin-left: auto; color: var(--ink-dim); }
-
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
 @media (max-width: 860px) {
   .ftr-top { grid-template-columns: 1fr; gap: var(--f5); }
@@ -243,7 +226,6 @@ const social = [
   .ftr-coord { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dot { animation: none; }
   .ftr-mail::after, .ftr-col a::after, .parrow { transition: none; }
   /* Wordmark statique et lisible, sans dépendre de la classe .in */
   .ftr-word, .ftr-word.in, .ltr, .ftr-word.in .ltr { animation: none; }

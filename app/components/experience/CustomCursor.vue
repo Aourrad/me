@@ -2,7 +2,7 @@
 /**
  * Curseur custom : point + anneau élastique + coordonnées live.
  * Hover fiable via elementFromPoint (couvre les enfants transformés par Atropos).
- * Client-only. Ne s'active que sur pointeur fin.
+ * Client-only. Ne s'active que sur pointeur fin, et jamais en prefers-reduced-motion.
  */
 const cursor = ref<HTMLElement | null>(null)
 const dot = ref<HTMLElement | null>(null)
@@ -14,7 +14,7 @@ const act = ref('')
 
 let raf = 0
 onMounted(() => {
-  if (!matchMedia('(pointer:fine)').matches) return
+  if (!matchMedia('(pointer:fine) and (prefers-reduced-motion: no-preference)').matches) return
   const cur = cursor.value!, d = dot.value!, r = ring.value!, co = coord.value!
   const circle = r.querySelector('circle') as SVGCircleElement
 
@@ -25,7 +25,6 @@ onMounted(() => {
   let magnet: HTMLElement | null = null, spin = 0, frame = 0
   let hoverEl: Element | null = null
   let curAccent = '' // couleur d'accent courante (section survolée via data-cursor-color)
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const onMove = (e: PointerEvent) => { mx = e.clientX; my = e.clientY }
   window.addEventListener('pointermove', onMove)
@@ -69,12 +68,10 @@ onMounted(() => {
     // Squash : l'anneau s'étire dans le sens du déplacement et se comprime en
     // travers, proportionnellement à sa vitesse. Se résorbe à l'arrêt (v→0).
     let ringT = `translate(${rx}px,${ry}px)`
-    if (!reduce) {
-      const vx = rx - prx, vy = ry - pry, sp = Math.hypot(vx, vy)
-      const stretch = 1 + Math.min(sp / 60, 0.5)
-      const ang = sp > 0.5 ? Math.atan2(vy, vx) : 0
-      ringT += ` rotate(${ang}rad) scale(${stretch.toFixed(3)}, ${(1 / stretch).toFixed(3)})`
-    }
+    const vx = rx - prx, vy = ry - pry, sp = Math.hypot(vx, vy)
+    const stretch = 1 + Math.min(sp / 60, 0.5)
+    const ang = sp > 0.5 ? Math.atan2(vy, vx) : 0
+    ringT += ` rotate(${ang}rad) scale(${stretch.toFixed(3)}, ${(1 / stretch).toFixed(3)})`
     prx = rx; pry = ry
     r.style.transform = ringT
     co.style.transform = `translate(${rx}px,${ry}px)`

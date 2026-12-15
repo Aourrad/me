@@ -6,7 +6,8 @@ import { createExperience, type ExperienceHandle } from '~/composables/useExperi
  * (via la prop `progress`, un ref réactif alimenté par Lenis dans la page).
  * Ce composant est destiné à être enveloppé dans <ClientOnly>.
  */
-const props = defineProps<{ progress: number }>()
+// `shift` : décalage horizontal de la scène (fraction de largeur), lissé par le moteur.
+const props = defineProps<{ progress: number, shift?: number }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const fps = ref(0)
@@ -26,6 +27,8 @@ onMounted(() => {
     theme: theme.value,
     onFps: (v) => { fps.value = v },
   })
+
+  watch(() => props.shift ?? 0, (x) => handle?.setShift(x), { immediate: true })
 
   // Bascule sombre ↔ clair pilotée par l'état de thème.
   watch(theme, (t) => handle?.setTheme(t))

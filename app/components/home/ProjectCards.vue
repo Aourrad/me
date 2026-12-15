@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import Atropos from 'atropos'
+
+/**
+ * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
+ * Atropos et le ressort sont instanciés dans onMounted (ils touchent `window`).
+ */
+defineProps<{ items: { k: string, h: string, p: string, href: string, img?: string }[] }>()
+const root = ref<HTMLElement | null>(null)
+
+onMounted(() => {
+  if (!root.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const els = [...root.value.querySelectorAll<HTMLElement>('.atropos')]
+  const tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }))
+  onBeforeUnmount(() => tilts.forEach(t => t.destroy()))
+  if (!matchMedia('(pointer:fine)').matches) return
+
+  // Ressort 2D amorti (maison) : on saisit et on lance une carte, elle revient
+  // à sa place avec un léger rebond. On translate le conteneur .atropos
+  // (Atropos transforme les couches internes → aucun conflit). Souris seulement.
+  const clamp = (v: number) => Math.max(-4000, Math.min(4000, v))
+  const cleanups: Array<() => void> = []
+  els.forEach((el) => {
+    let x = 0, y = 0, vx = 0, vy = 0, dragging = false, moved = false
+    let baseX = 0, baseY = 0, lastT = 0, raf = 0, last = 0
+    const k = 190, c = 20 // raide et proche du critique → rebond bref
+    const loop = (now: number) => {
+      const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now
+      if (!dragging) {
+        vx += (-k * x - c * vx) * dt; vy += (-k * y - c * vy) * dt
+        x += vx * dt; y += vy * dt
+      }
+      el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`
+      if (dragging || Math.abs(x) > 0.15 || Math.abs(y) > 0.15 || Math.abs(vx) > 1 || Math.abs(vy) > 1)
+        raf = requestAnimationFrame(loop)
+      else { raf = 0; x = y = vx = vy = 0; el.style.transform = '' }
+    }
+    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop) } }
+    const onDown = (e: PointerEvent) => {
+      dragging = true; moved = false; baseX = e.clientX - x; baseY = e.clientY - y
+      lastT = performance.now(); el.setPointerCapture(e.pointerId); el.classList.add('dragging'); start()
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return
+      const now = performance.now(), dt = Math.max(0.001, (now - lastT) / 1000); lastT = now
+      const nx = e.clientX - baseX, ny = e.clientY - baseY
+      vx = clamp((nx - x) / dt); vy = clamp((ny - y) / dt); x = nx; y = ny
+      if (Math.abs(x) + Math.abs(y) > 4) moved = true
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!dragging) return
+      dragging = false; el.classList.remove('dragging')
+      try { el.releasePointerCapture(e.pointerId) } catch { /* déjà relâché */ }
+    }
+    // Empêche la navigation de l'ancre si la carte a été déplacée (pas un clic).
+    const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation() } }
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onUp)
+    el.addEventListener('click', onClick, true)
+    cleanups.push(() => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onUp)
+      el.removeEventListener('click', onClick, true)
+    })
+  })
+  onBeforeUnmount(() => cleanups.forEach(fn => fn()))
+})
+</script>
+
+<template>
+  <div ref="root" class="cards">
+    <div v-for="s in items" :key="s.k" class="atropos" data-atropos>
+      <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
+        <a class="card" :href="s.href" data-cursor="Ouvrir">
+          <img v-if="s.img" class="thumb" :src="s.img" alt="" loading="lazy" decoding="async" data-atropos-offset="1">
+          <span class="k mono">{{ s.k }}</span>
+          <h3 data-atropos-offset="4">{{ s.h }}</h3>
+          <p data-atropos-offset="2">{{ s.p }}</p>
+          <svg class="parrow" viewBox="0 0 12 12" data-atropos-offset="6" aria-hidden="true">
+            <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
+          </svg>
+        </a>
+      </div></div></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* Grille pleine largeur de contenu : 3 colonnes égales, 1 en mobile. */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--f5); margin-top: var(--f6); width: 100%; }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+/* Hauteurs égales : la carte remplit toute la chaîne de couches Atropos. */
+.atropos, .atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { display: flex; }
+.atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { flex: 1; }
+.card { flex: 1; }
+/* Vignette du projet (optionnelle) : ratio fixe, recadrée, zéro arrondi. */
+.card .thumb { display: block; width: calc(100% + 2 * var(--f5)); margin: calc(-1 * var(--f5)) calc(-1 * var(--f5)) var(--f4); aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
+/* Carte en cours de drag : au-dessus de ses voisines (D4) */
+.atropos.dragging { z-index: 5; }
+.card {
+  display: block; text-decoration: none; color: inherit;
+  background: linear-gradient(160deg, rgba(4,74,179,.14), rgba(16,19,26,.72));
+  border: 1px solid var(--line); padding: var(--f5); backdrop-filter: blur(8px);
+  position: relative; overflow: hidden; transition: border-color .3s; user-select: none;
+}
+.card:hover { border-color: var(--prime-2); }
+.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
+.card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+.card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+/* Thème clair : la carte passe en « verre » clair (le dégradé sombre par défaut
+   jurerait sur fond clair) ; le texte reste lisible via --muted. */
+:root[data-theme="light"] .card {
+  background: linear-gradient(160deg, rgba(10, 143, 209, .10), rgba(255, 255, 255, .66));
+}
+.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime); display: block; margin-bottom: var(--f4); }
+.parrow { width: 12px; height: 12px; flex: none; }
+.parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
+.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.card:hover .parrow { opacity: 1; transform: translate(3px,-3px); }
+</style>

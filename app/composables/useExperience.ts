@@ -14,6 +14,8 @@ export interface ExperienceHandle {
   setMouseScreen: (x: number, y: number) => void
   /** Bascule le rendu entre thème sombre (additif) et clair (normal). */
   setTheme: (theme: 'dark' | 'light') => void
+  /** Décale la scène à l'écran (fraction de largeur, négatif = gauche), lissé. */
+  setShift: (x: number) => void
 }
 
 export function createExperience(
@@ -543,6 +545,12 @@ export function createExperience(
     uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.05
     mesh.rotation.y += 0.0006
     rigCamera(gp)
+    if (shift !== shiftTarget) {
+      // Lissage en temps (≈0.6 s) et non par image : même durée quel que soit le FPS.
+      shift += (shiftTarget - shift) * (reduce ? 1 : Math.min(1, dt * 5))
+      if (Math.abs(shiftTarget - shift) < 1e-4) shift = shiftTarget
+      applyShift()
+    }
     if (neuralOn) {
       linkTimer += dt
       if (linkTimer >= 0.125) { linkTimer = 0; rebuildLinks(gp) }
@@ -578,12 +586,23 @@ export function createExperience(
   if (NEURAL) rebuildLinks(0)
   raf = requestAnimationFrame(loop)
 
+  /* ---- Décentrage optique (lens shift) ----
+     setViewOffset décale la fenêtre de projection sans bouger la caméra : la
+     forme glisse à l'écran, perspective et raycast souris restent cohérents. */
+  let shift = 0, shiftTarget = 0
+  function applyShift() {
+    if (shift === 0) camera.clearViewOffset()
+    else camera.setViewOffset(innerWidth, innerHeight, -shift * innerWidth, 0, innerWidth, innerHeight)
+  }
+  function setShift(x: number) { shiftTarget = x }
+
   function onResize() {
     renderer.setSize(innerWidth, innerHeight)
     bloomRT.setSize(innerWidth * RT_SCALE, innerHeight * RT_SCALE)
     bloomMat.uniforms.uTexel!.value.set(1 / (innerWidth * RT_SCALE), 1 / (innerHeight * RT_SCALE))
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
+    applyShift()
   }
   addEventListener('resize', onResize)
 
@@ -620,5 +639,5 @@ export function createExperience(
     renderer.dispose()
   }
 
-  return { dispose, setMouseScreen, setTheme }
+  return { dispose, setMouseScreen, setTheme, setShift }
 }
