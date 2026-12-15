@@ -22,7 +22,7 @@ export function sectionProgress(y: number, tops: number[]): number {
   return last
 }
 
-// Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 Stack (5 : Journal, retiré pour l'instant).
+// Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 IA, 5 Stack.
 // Formes du moteur : 0 nuage, 1/3 sphère, 2/3 grille, 1 tore.
 // « Du signal à la structure » : la sphère devient grille PENDANT l'épinglage
 // de la Méthode (s ∈ [3, ~3.64] en desktop), au fil de ses 3 étapes.
@@ -30,7 +30,7 @@ export const STORY: ReadonlyArray<readonly [s: number, p: number]> = [
   [0, 0], [0.3, 0], // Profil : nébuleuse posée
   [1, 1 / 3], [3.15, 1 / 3], // À propos → début Méthode : sphère
   [3.55, 2 / 3], [3.65, 2 / 3], // Méthode : sphère → grille
-  [4, 1], [5, 1], // Stack, Journal : tore
+  [4, 1], [5, 1], // IA (boucle agentique), Stack : tore
 ]
 
 /** Interpolation linéaire par morceaux sur STORY (bornée aux extrémités). */
