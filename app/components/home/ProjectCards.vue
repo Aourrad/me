@@ -91,14 +91,15 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; align-items: stretch; }
+/* Grille pleine largeur de contenu : 3 colonnes égales, 1 en mobile. */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--f5); margin-top: var(--f6); width: 100%; }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
 /* Hauteurs égales : la carte remplit toute la chaîne de couches Atropos. */
 .atropos, .atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { display: flex; }
 .atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { flex: 1; }
 .card { flex: 1; }
 /* Vignette du projet (optionnelle) : ratio fixe, recadrée, zéro arrondi. */
 .card .thumb { display: block; width: calc(100% + 2 * var(--f5)); margin: calc(-1 * var(--f5)) calc(-1 * var(--f5)) var(--f4); aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
-.atropos { width: min(300px, 100%); }
 /* Carte en cours de drag : au-dessus de ses voisines (D4) */
 .atropos.dragging { z-index: 5; }
 .card {

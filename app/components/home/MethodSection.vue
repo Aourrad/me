@@ -153,7 +153,7 @@ onMounted(() => {
 .plan-sec { position: relative; z-index: 10; height: 280vh; }
 .plan-sticky {
   position: sticky; top: 0; height: 100vh; height: 100svh;
-  display: flex; align-items: center; padding: var(--f6) var(--pad-x);
+  display: flex; align-items: center; padding: var(--f6) var(--gutter);
 }
 .plan-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--f6); width: 100%; }
 /* --- Blueprint système (visuel MÉTHODE) ---
@@ -341,7 +341,7 @@ onMounted(() => {
 @media (max-width: 860px) {
   /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
   .plan-sec { height: auto; }
-  .plan-sticky { position: static; height: auto; padding: var(--f6) var(--pad-x); }
+  .plan-sticky { position: static; height: auto; padding: var(--f6) var(--gutter); }
   .plan-grid { grid-template-columns: 1fr; gap: var(--f5); }
   .plan-visual { height: 34vh; }
 }

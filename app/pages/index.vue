@@ -341,9 +341,12 @@ provide('smoothScroll', scrollToSection)
 
       <MethodSection id="methode" kicker="§03 · MÉTHODE" title="Du signal à la structure." :steps="steps" />
 
-      <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§04 · STACK" title="Mesurable, du concept au pixel.">
-        <StackList :items="stack" />
-      </SectionBlock>
+      <!-- Stack épinglée un temps avant la révélation du footer -->
+      <div class="hold">
+        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§04 · STACK" title="Mesurable, du concept au pixel.">
+          <StackList :items="stack" />
+        </SectionBlock>
+      </div>
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
@@ -524,6 +527,11 @@ provide('smoothScroll', scrollToSection)
 .cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
+/* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
+   affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
+.hold { height: 160vh; height: 160svh; }
+.hold > .sec { position: sticky; top: 0; }
+@media (max-width: 760px) { .hold { height: 140vh; height: 140svh; } }
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
 </style>

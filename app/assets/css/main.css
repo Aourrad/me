@@ -25,6 +25,10 @@
   --f7: 89px;
   /* Gouttière horizontale des sections : fluide de 20px (mobile) à 89px (desktop) */
   --pad-x: clamp(20px, 6vw, 89px);
+  /* Gouttière commune à toutes les sections : --pad-x, puis centrage au-delà
+     d'une largeur de contenu de 1320px (grands écrans). Le % se résout là où
+     la variable est utilisée (padding → largeur du bloc conteneur). */
+  --gutter: max(var(--pad-x), calc((100% - 1320px) / 2));
 }
 
 /* ------------------------------------------------------------

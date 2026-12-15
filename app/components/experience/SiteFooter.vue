@@ -94,7 +94,7 @@ const social = [
   z-index: 0;
   min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column;
-  padding: var(--f6) var(--pad-x) var(--f5);
+  padding: var(--f6) var(--gutter) var(--f5);
   border-top: 1px solid var(--line);
   background: var(--bg);
   overflow: hidden;
@@ -102,7 +102,7 @@ const social = [
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";
-  position: absolute; top: -1px; left: var(--pad-x);
+  position: absolute; top: -1px; left: var(--gutter);
   width: 89px; height: 1px; background: var(--prime);
 }
 .ftr-glow {

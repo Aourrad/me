@@ -72,7 +72,7 @@ onMounted(() => {
 <style scoped>
 .sec {
   min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-  padding: var(--f6) var(--pad-x); position: relative; z-index: 10;
+  padding: var(--f6) var(--gutter); position: relative; z-index: 10;
 }
 .al-r { align-items: flex-end; text-align: right; }
 .al-c { align-items: center; text-align: center; }
@@ -97,7 +97,8 @@ onMounted(() => {
   display: block; position: relative; overflow: hidden; color: var(--panel-ink);
   background: transparent;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); /* verre dépoli */
-  padding: var(--f6); max-width: min(940px, 92vw);
+  /* Pleine largeur de contenu, comme les autres sections */
+  padding: var(--f6); width: 100%;
   border: 1px solid var(--panel-border);
   box-shadow: var(--panel-shadow);
   transition: color .4s ease, border-color .4s ease, box-shadow .4s ease;
@@ -186,6 +187,8 @@ onMounted(() => {
 .al-r .lead { margin-left: auto; }
 /* La gouttière est déjà fluide via --pad-x ; on resserre juste le lead en dessous */
 @media (max-width: 760px) {
+  /* Panneau inversé : marges internes réduites pour garder la largeur utile. */
+  .sec.inv .sec-inner { padding: var(--f5) var(--f4); }
   .lead { max-width: 42ch; }
   .title { max-width: 20ch; }
 }
