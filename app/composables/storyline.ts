@@ -22,7 +22,7 @@ export function sectionProgress(y: number, tops: number[]): number {
   return last
 }
 
-// Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 Stack, 5 Journal.
+// Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 Stack (5 : Journal, retiré pour l'instant).
 // Formes du moteur : 0 nuage, 1/3 sphère, 2/3 grille, 1 tore.
 // « Du signal à la structure » : la sphère devient grille PENDANT l'épinglage
 // de la Méthode (s ∈ [3, ~3.64] en desktop), au fil de ses 3 étapes.

@@ -6,7 +6,7 @@ import Lenis from 'lenis'
  * - Lenis pilote le scroll fluide et alimente `progress` (0..1)
  * - <ExperienceCanvas> monte le moteur WebGL (client-only) et lit `progress`
  * - Les sections sont du VRAI DOM (SEO) superposé au canvas ; chaque section
- *   lourde (Méthode, Projets, Journal) porte son JS dans son composant.
+ *   lourde (Méthode, Projets) porte son JS dans son composant.
  *
  * Contenu provisoire : remplacé à l'étape « contenu » (puis CMS si retenu).
  */
@@ -75,7 +75,6 @@ const navLinks = [
   { id: 'projets', label: 'Projets' },
   { id: 'methode', label: 'Méthode' },
   { id: 'stack', label: 'Stack' },
-  { id: 'journal', label: 'Journal' },
 ]
 const active = ref('hero')
 // Menu mobile plein écran (A6)
@@ -346,7 +345,7 @@ provide('smoothScroll', scrollToSection)
         <StackList :items="stack" />
       </SectionBlock>
 
-      <JournalPreview id="journal" title="Notes et retours d'expérience." />
+      <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
     <!-- Ancre « contact » : bas de page (le footer épinglé y est entièrement révélé) -->
     <span id="contact" class="contact-anchor" aria-hidden="true" />
