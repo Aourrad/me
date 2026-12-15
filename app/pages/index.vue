@@ -25,8 +25,17 @@ const debug = useDebugFlag()
 // Thème clair / sombre (état partagé, persistant — voir useTheme)
 const { theme, toggle: toggleTheme } = useTheme()
 
-// Progression de scroll partagée avec le canvas WebGL du layout (état persistant)
+// Progression de scroll brute (0..1) : barre de progression et HUD.
 const progress = useScrollProgress()
+// Progression « storyline » donnée au moteur : calée sur les sections (voir
+// storyline.ts) pour que chaque forme se pose sur la section prévue.
+const storyP = ref(0)
+// Haut de chaque section (px de scroll), mesuré au montage et au redimensionnement.
+let sectionTops: number[] = []
+// Composition (desktop) : la forme se décale du côté opposé au texte.
+const SHIFT: Record<string, number> = { hero: 0.18, about: -0.18, methode: -0.22 }
+const wide = ref(false)
+const shift = computed(() => (wide.value ? SHIFT[active.value] ?? 0 : 0))
 // Hauteur du footer (révélation) : sert de marge basse au bloc .content ET on la
 // retranche du scroll utile pour que progress atteigne 1 à la fin de la dernière
 // section (pas pendant la révélation du footer).
@@ -77,8 +86,15 @@ onMounted(() => {
     const fullMax = document.body.scrollHeight - innerHeight
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
+    storyP.value = storyProgress(sectionProgress(y, sectionTops))
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
   }
+  const mqWide = matchMedia('(min-width: 1024px)')
+  const onWide = () => { wide.value = mqWide.matches }
+  onWide()
+  mqWide.addEventListener('change', onWide)
+  onBeforeUnmount(() => mqWide.removeEventListener('change', onWide))
+
   if (!reduce) {
     lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
     const raf = (t: number) => { lenis?.raf(t); lenisRaf = requestAnimationFrame(raf) }
@@ -98,10 +114,18 @@ onMounted(() => {
     const measure = () => {
       footerH.value = ftrEl.offsetHeight
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
+      const max = document.body.scrollHeight - innerHeight - footerH.value
+      sectionTops = navLinks.map(l => {
+        const el = document.getElementById(l.id)
+        return el ? Math.min(max, Math.max(0, el.getBoundingClientRect().top + scrollY)) : max
+      })
+      onProgress(scrollY)
     }
     measure()
+    // Footer ET contenu : la hauteur des sections bouge (responsive, polices).
     const ro = new ResizeObserver(measure)
     ro.observe(ftrEl)
+    ro.observe(contentEl)
     onBeforeUnmount(() => ro.disconnect())
   }
 
@@ -199,7 +223,7 @@ provide('smoothScroll', scrollToSection)
          les sections transparentes → les particules sont visibles à travers les
          sections (le curseur et le grain, eux, sont dans le layout). -->
     <ClientOnly>
-      <ExperienceCanvas :progress="progress" />
+      <ExperienceCanvas :progress="storyP" :shift="shift" />
     </ClientOnly>
 
     <!-- Voile de fondu en haut : le contenu qui défile s'efface (fondu vers le

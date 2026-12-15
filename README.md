@@ -31,7 +31,8 @@ app/                          # srcDir par défaut, ~ pointe ici
     CustomCursor.vue          # curseur point+anneau+coordonnées, hover via elementFromPoint
     SectionBlock.vue          # bloc de section réutilisable (reveal SplitType) → mappable CMS
   composables/
-    useExperience.ts          # MOTEUR 3D pur (aucune dépendance Vue), retourne { dispose, setMouseScreen }
+    useExperience.ts          # MOTEUR 3D pur (aucune dépendance Vue), retourne { dispose, setMouseScreen, setTheme, setShift }
+    storyline.ts              # scroll → sections → formes (table STORY : quelle forme sur quelle section)
     useCmsContent.ts          # seam vers l'API Laravel (contenu en blocs typés)
   assets/css/main.css         # tokens CSS, curseur, transitions de page
 server/                       # (racine) API Nitro si besoin de BFF
