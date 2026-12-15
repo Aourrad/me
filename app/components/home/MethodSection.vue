@@ -333,6 +333,8 @@ onMounted(() => {
 .plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
 .steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
 .steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
+/* Voile de lisibilité derrière les étapes (la sphère traverse cette colonne). */
+.steps { background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 36px 18px color-mix(in srgb, var(--bg) 78%, transparent); }
 .steps p { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 34ch; }
 .steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
 .steps li:last-child::before { display: none; }

@@ -5,7 +5,7 @@ import Atropos from 'atropos'
  * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
  * Atropos et le ressort sont instanciés dans onMounted (ils touchent `window`).
  */
-defineProps<{ items: { k: string, h: string, p: string, href: string }[] }>()
+defineProps<{ items: { k: string, h: string, p: string, href: string, img?: string }[] }>()
 const root = ref<HTMLElement | null>(null)
 
 onMounted(() => {
@@ -77,6 +77,7 @@ onMounted(() => {
     <div v-for="s in items" :key="s.k" class="atropos" data-atropos>
       <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
         <a class="card" :href="s.href" data-cursor="Ouvrir">
+          <img v-if="s.img" class="thumb" :src="s.img" alt="" loading="lazy" decoding="async" data-atropos-offset="1">
           <span class="k mono">{{ s.k }}</span>
           <h3 data-atropos-offset="4">{{ s.h }}</h3>
           <p data-atropos-offset="2">{{ s.p }}</p>
@@ -90,7 +91,13 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; }
+.cards { display: flex; gap: var(--f5); margin-top: var(--f6); flex-wrap: wrap; justify-content: center; align-items: stretch; }
+/* Hauteurs égales : la carte remplit toute la chaîne de couches Atropos. */
+.atropos, .atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { display: flex; }
+.atropos :deep(.atropos-scale), .atropos :deep(.atropos-rotate), .atropos :deep(.atropos-inner) { flex: 1; }
+.card { flex: 1; }
+/* Vignette du projet (optionnelle) : ratio fixe, recadrée, zéro arrondi. */
+.card .thumb { display: block; width: calc(100% + 2 * var(--f5)); margin: calc(-1 * var(--f5)) calc(-1 * var(--f5)) var(--f4); aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
 .atropos { width: min(300px, 100%); }
 /* Carte en cours de drag : au-dessus de ses voisines (D4) */
 .atropos.dragging { z-index: 5; }

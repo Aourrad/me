@@ -20,16 +20,18 @@ const { theme, persist } = useTheme()
 // ne le réécrive pendant l'hydratation.
 if (import.meta.server) useHead({ htmlAttrs: { 'data-theme': theme.value } })
 
-if (import.meta.client) {
-  // Le script inline a déjà posé data-theme avant le paint (cookie ou préférence
-  // système). On aligne l'état Vue dessus, puis on garde <html> synchro + persiste.
+// Le script inline a déjà posé data-theme avant le paint (cookie ou préférence
+// système). On aligne l'état Vue dessus APRÈS l'hydratation : le faire pendant
+// le setup client créait un écart avec le rendu serveur (bouton de thème figé
+// sur le mauvais état en prod). Puis on garde <html> synchro + persiste.
+onMounted(() => {
   const applied = document.documentElement.dataset.theme
   if (applied === 'light' || applied === 'dark') theme.value = applied
   watch(theme, (t) => {
     document.documentElement.dataset.theme = t
     persist(t)
   }, { immediate: true })
-}
+})
 </script>
 
 <template>

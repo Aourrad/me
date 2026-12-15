@@ -262,16 +262,19 @@ provide('smoothScroll', scrollToSection)
 
     <main>
       <SectionBlock
-        id="hero" kicker="§00 · PROFIL · INGÉNIERIE & DESIGN"
+        id="hero" kicker="§00 · PROFIL"
         title="Amirouche Ourrad."
         lead="J'architecture des plateformes, des infrastructures et des expériences web — du système au dernier pixel. Faites défiler pour traverser la matière."
       >
-        <a class="cta" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">
-          Me contacter
-          <svg class="parrow lg" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
-          </svg>
-        </a>
+        <div class="hero-actions">
+          <a class="cta" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">
+            Me contacter
+            <svg class="parrow lg" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
+            </svg>
+          </a>
+          <a class="link-2 mono" href="#projets" data-cursor="Voir" @click="scrollToSection($event, '#projets')">Voir les projets ↓</a>
+        </div>
       </SectionBlock>
 
       <SectionBlock
@@ -448,8 +451,24 @@ provide('smoothScroll', scrollToSection)
 
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
+/* Actions du hero : rangée alignée sur le texte (le flex colonne de .sec
+   centrerait sinon le CTA via ses marges auto). */
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
+.link-2 {
+  position: relative; padding: 4px 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-dim); text-decoration: none; transition: color .3s;
+  background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 20px 10px color-mix(in srgb, var(--bg) 78%, transparent); /* voile de lisibilité */
+}
+.link-2::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--prime);
+  transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
+}
+.link-2:hover, .link-2:focus-visible { color: var(--ink); }
+.link-2:hover::after, .link-2:focus-visible::after { transform: scaleX(1); }
+.link-2:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .link-2::after { transition: none; } }
 .cta {
-  margin: var(--f6) auto 0; display: inline-flex; align-items: center; gap: 12px;
+  display: inline-flex; align-items: center; gap: 12px;
   background: var(--prime); color: #060810; font-weight: 500; font-size: 15px; padding: 16px 32px;
   text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
   transition: background .2s, transform .25s cubic-bezier(.16,1,.3,1);
