@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 
 test('le texte des sections est rendu (SSR / SEO)', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#plan')).toContainText('MÉTHODE')
-  await expect(page.locator('#s3')).toContainText('SUITE')
+  await expect(page.locator('#methode')).toContainText('MÉTHODE')
+  await expect(page.locator('#projets')).toContainText('PROJETS')
 })
 
 test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
@@ -11,7 +11,7 @@ test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await ctx.newPage()
   await page.goto('/')
-  const studio = page.locator('.nav a', { hasText: 'Studio' })
+  const studio = page.locator('.nav a', { hasText: 'Profil' })
   await expect(studio).toHaveClass(/active/) // actif en haut de page
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(studio).not.toHaveClass(/active/, { timeout: 8000 }) // le spy a suivi

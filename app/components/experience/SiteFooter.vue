@@ -13,7 +13,8 @@ const year = new Date().getFullYear()
 
 // `revealed` passe à true quand le footer commence à se dévoiler (piloté par la
 // page selon le scroll) → déclenche l'animation d'entrée du wordmark UNE fois.
-const props = defineProps<{ revealed?: boolean }>()
+// `nav` : sections de la page (mêmes ids que le menu), fournies par la page.
+const props = defineProps<{ revealed?: boolean, nav: { id: string, label: string }[] }>()
 const shown = ref(false)
 watch(() => props.revealed, (v) => { if (v) shown.value = true })
 
@@ -25,13 +26,6 @@ const letters = ['É', 'P', 'U', 'R', 'E']
 // prefers-reduced-motion), le clic retombe sur l'ancre native.
 const smoothScroll = inject<(e: MouseEvent, target: string) => void>('smoothScroll')
 
-const nav = [
-  { href: '#s0', label: 'Studio' },
-  { href: '#s1', label: 'Fondation' },
-  { href: '#plan', label: 'Méthode' },
-  { href: '#s2', label: 'Preuve' },
-  { href: '#s3', label: 'Suite' },
-]
 const social = [
   { href: '#', label: 'LinkedIn', cur: 'Suivre' },
   { href: '#', label: 'GitHub', cur: 'Voir' },
@@ -69,10 +63,9 @@ const social = [
         <div class="ftr-col">
           <span class="col-h mono">Navigation</span>
           <ul>
-            <li v-for="l in nav" :key="l.href">
-              <a :href="l.href" data-cursor="Aller" @click="smoothScroll?.($event, l.href)">{{ l.label }}</a>
+            <li v-for="l in nav" :key="l.id">
+              <a :href="`#${l.id}`" data-cursor="Aller" @click="smoothScroll?.($event, `#${l.id}`)">{{ l.label }}</a>
             </li>
-            <li><NuxtLink to="/articles" data-cursor="Lire">Journal</NuxtLink></li>
           </ul>
         </div>
         <div class="ftr-col">
