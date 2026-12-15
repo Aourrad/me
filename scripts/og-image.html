@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Geist+Mono:wght@400&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;background:#060810;color:#EAF0F5;font-family:"Space Grotesk",sans-serif;position:relative;overflow:hidden}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(234,240,245,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(234,240,245,.05) 1px,transparent 1px);background-size:40px 40px}
+.glow{position:absolute;inset:0;background:radial-gradient(50% 70% at 82% 40%,rgba(0,229,199,.20),transparent 60%),radial-gradient(45% 60% at 95% 90%,rgba(108,75,255,.25),transparent 65%)}
+.dots{position:absolute;right:60px;top:95px;width:440px;height:440px}
+.wrap{position:absolute;left:80px;top:150px;width:700px}
+.k{font-family:"Geist Mono",monospace;font-size:20px;letter-spacing:.32em;color:#9B84FF;display:flex;align-items:center;gap:18px;margin-bottom:34px}
+.k:before{content:"";width:46px;height:2px;background:#12B8FF}
+h1{font-size:92px;font-weight:600;letter-spacing:-.035em;line-height:1}
+p{margin-top:30px;font-size:32px;color:#BAC2D2;line-height:1.35}
+.mono{position:absolute;left:80px;bottom:60px;font-family:"Geist Mono",monospace;font-size:18px;letter-spacing:.2em;color:#7E8AA0}
+.ao{position:absolute;right:80px;bottom:46px;font-size:54px;font-weight:600;letter-spacing:-.03em;background:linear-gradient(100deg,#00E5C7,#6C4BFF);-webkit-background-clip:text;color:transparent}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div>
+<svg class="dots" viewBox="-1 -1 2 2" id="d"></svg>
+<div class="wrap"><div class="k">PROFIL</div><h1>Amirouche<br>Ourrad.</h1><p>Architecte logiciel,<br>full-stack &amp; DevOps</p></div>
+<div class="mono">PARIS · GITHUB.COM/AOURRAD</div><div class="ao">AO</div>
+<script>
+// Sphère de points (rappel du nuage du site), graine fixe → image reproductible
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const d=document.getElementById('d');let h='';
+for(let i=0;i<900;i++){const u=r()*2-1,t=r()*Math.PI*2,q=Math.sqrt(1-u*u),x=q*Math.cos(t)*.92,y=u*.92,z=q*Math.sin(t);
+const a=(.25+.75*(z+1)/2).toFixed(2),c=r()<.15?'#00E5C7':'#5A6BFF';h+=`<circle cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="${(.004+.004*(z+1)/2).toFixed(4)}" fill="${c}" opacity="${a}"/>`}
+d.innerHTML=h;
+</script></body></html>

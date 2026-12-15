@@ -11,12 +11,36 @@ import Lenis from 'lenis'
  * Contenu provisoire : remplacé à l'étape « contenu » (puis CMS si retenu).
  */
 
-useHead({ title: 'Amirouche Ourrad — Ingénierie & design' })
+const pageTitle = `${profile.name} — ${profile.role}`
+// og:image doit être une URL absolue : on la dérive de l'origine de la requête
+// (aucun domaine à configurer).
+const origin = useRequestURL().origin
+useHead({
+  title: pageTitle,
+  // Données structurées schema.org : carte d'identité lisible par les moteurs.
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: profile.name,
+      jobTitle: profile.role,
+      email: `mailto:${profile.email}`,
+      address: { '@type': 'PostalAddress', addressLocality: profile.location, addressCountry: 'FR' },
+      url: origin,
+      sameAs: [profile.github, profile.linkedin].filter(Boolean),
+    }),
+  }],
+})
 useSeoMeta({
-  description:
-    "Ingénierie et design : plateformes, portails d'authentification, infrastructures GitOps et expériences web sur mesure.",
-  ogTitle: 'Amirouche Ourrad',
+  description: `${profile.role}. ${profile.tagline}`,
+  ogTitle: pageTitle,
+  ogDescription: profile.tagline,
   ogType: 'profile',
+  ogImage: `${origin}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  twitterCard: 'summary_large_image',
 })
 
 // Affichage des HUD de diagnostic réservé à `?debug` dans l'URL
@@ -287,8 +311,8 @@ provide('smoothScroll', scrollToSection)
     <main>
       <SectionBlock
         id="hero" kicker="§00 · PROFIL"
-        title="Amirouche Ourrad."
-        lead="J'architecture des plateformes, des infrastructures et des expériences web — du système au dernier pixel. Faites défiler pour traverser la matière."
+        :title="`${profile.name}.`"
+        :lead="`${profile.role}. ${profile.tagline}`"
       >
         <div class="hero-actions">
           <a class="cta" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">
@@ -297,6 +321,7 @@ provide('smoothScroll', scrollToSection)
               <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
             </svg>
           </a>
+          <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
           <a class="link-2 mono" href="#projets" data-cursor="Voir" @click="scrollToSection($event, '#projets')">Voir les projets ↓</a>
         </div>
       </SectionBlock>
