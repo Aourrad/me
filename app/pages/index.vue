@@ -546,7 +546,7 @@ provide('smoothScroll', scrollToSection)
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
 /* Section IA : tient dans UN écran. Hauteur = viewport, en-tête en haut (sous
-   la nav), la grille (AiCapabilities) prend la hauteur restante. Titre et
+   la nav), la carte (AiOrchestra) prend la hauteur restante. Titre et
    espacements indexés sur la hauteur ; le chapô disparaît si elle manque. */
 #ia {
   height: 100vh; height: 100svh; min-height: 0; justify-content: flex-start;
