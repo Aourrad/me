@@ -225,10 +225,32 @@ onBeforeUnmount(() => { cancelAnimationFrame(lenisRaf); lenis?.destroy(); lenis 
 // easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
+/**
+ * Où atterrir pour une section : son haut, sauf pour une scène épinglée dont le
+ * premier état est incomplet. Méthode : on arrive sur la dernière étape
+ * (blueprint assemblé, fraction de son défilement épinglé) plutôt que sur l'étape 0.
+ */
+const LAND: Record<string, number> = { methode: 0.75 }
+function landY(id: string): number | null {
+  const el = document.getElementById(id)
+  if (!el) return null
+  const top = el.getBoundingClientRect().top + scrollY
+  return top + (LAND[id] ?? 0) * Math.max(0, el.offsetHeight - innerHeight)
+}
+
 function scrollToSection(e: MouseEvent, target: string) {
-  if (!lenis) return
+  const id = target.slice(1)
+  // Chemin reduced-motion (pas de Lenis) : l'ancre native suffit, sauf scène à atterrissage décalé
+  if (!lenis) {
+    if (!LAND[id]) return
+    const y = landY(id)
+    if (y == null) return
+    e.preventDefault()
+    window.scrollTo({ top: y })
+    return
+  }
   e.preventDefault()
-  lenis.scrollTo(target, { duration: 1.5, easing: easeInOutCubic })
+  lenis.scrollTo(landY(id) ?? target, { duration: 1.5, easing: easeInOutCubic })
 }
 
 /**
@@ -239,8 +261,10 @@ function scrollToSection(e: MouseEvent, target: string) {
 function goToIndex(i: number) {
   const idx = Math.max(0, Math.min(navLinks.length - 1, i))
   const id = navLinks[idx].id
-  if (lenis) lenis.scrollTo(`#${id}`, { duration: 1.2, easing: easeInOutCubic })
-  else document.getElementById(id)?.scrollIntoView()
+  const y = landY(id)
+  if (y == null) return
+  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: easeInOutCubic })
+  else window.scrollTo({ top: y })
 }
 
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.

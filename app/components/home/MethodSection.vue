@@ -2,7 +2,7 @@
 /**
  * Section MÉTHODE : scrollytelling épinglé en 3 étapes (C4). Un blueprint
  * d'architecture s'assemble au fil du scroll ; l'étape suit la position dans
- * la section. On écoute le scroll natif (Lenis le déclenche aussi).
+ * la section, via la boucle de scroll partagée (composables/scrollScenes).
  */
 defineProps<{ id: string, kicker: string, title: string, steps: { n: string, b: string, p: string }[] }>()
 
@@ -16,14 +16,8 @@ const revealed = ref(false)
 onMounted(() => {
   const el = root.value
   if (!el) return
-  const update = () => {
-    const total = el.offsetHeight - innerHeight
-    const p = total > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / total)) : 0
-    step.value = Math.min(2, Math.floor(p * 3))
-  }
-  update()
-  window.addEventListener('scroll', update, { passive: true })
-  onBeforeUnmount(() => window.removeEventListener('scroll', update))
+  // Boucle de scroll partagée (scrollScenes) : étape = tiers de la progression
+  onBeforeUnmount(addScrollScene(el, (p) => { step.value = Math.min(2, Math.floor(p * 3)) }))
 
   // Révélation à l'entrée (section haute : 280vh → seuil bas pour déclencher tôt)
   const io = new IntersectionObserver((es, ob) => {

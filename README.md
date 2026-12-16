@@ -33,6 +33,7 @@ app/                          # srcDir par défaut, ~ pointe ici
   composables/
     useExperience.ts          # MOTEUR 3D pur (aucune dépendance Vue), retourne { dispose, setMouseScreen, setTheme, setShift }
     storyline.ts              # scroll → sections → formes (table STORY : quelle forme sur quelle section)
+    scrollScenes.ts           # boucle rAF partagée des scènes au scroll (lectures groupées, dernière mise à jour hors écran)
     useCmsContent.ts          # seam vers l'API Laravel (contenu en blocs typés)
   assets/css/main.css         # tokens CSS, curseur, transitions de page
 server/                       # (racine) API Nitro si besoin de BFF
