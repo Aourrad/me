@@ -39,7 +39,7 @@ const social = [
 
     <div class="ftr-top">
       <div class="ftr-brand">
-        <div class="kicker mono">§05 · CONTACT</div>
+        <div class="kicker mono">§06 · CONTACT</div>
         <h2 class="ftr-word" :class="{ in: shown }" :style="`--n:${letters.length}`" :aria-label="profile.name">
           <span
             v-for="(ch, i) in letters" :key="i"

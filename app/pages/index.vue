@@ -74,6 +74,7 @@ const navLinks = [
   { id: 'about', label: 'À propos' },
   { id: 'projets', label: 'Projets' },
   { id: 'methode', label: 'Méthode' },
+  { id: 'ia', label: 'IA' },
   { id: 'stack', label: 'Stack' },
 ]
 const active = ref('hero')
@@ -90,6 +91,15 @@ const steps = [
   { n: '01', b: 'Cadrage', p: "J'isole le vrai problème métier avant d'écrire une ligne de code." },
   { n: '02', b: 'Architecture', p: 'Systèmes modulaires, testés, documentés — pensés pour évoluer.' },
   { n: '03', b: 'Livraison', p: 'Mise en production, monitoring, transfert de compétences.' },
+]
+// IA : carte d'orchestration — l'orchestrateur au centre, les briques autour.
+const aiHub = { k: 'AGT.00 · ORCHESTRATION', h: 'Orchestrateur d’agents', p: 'Orchestrateur multi-agents : répartition des tâches, supervision, reprise sur erreur et parallélisation. Il coordonne toutes les briques autour de lui.', tags: ['Agent orchestrator', 'Multi-agents'] }
+const aiNodes = [
+  { k: 'AGT.01 · ASSISTANTS', h: 'Assistants IA', p: 'Assistants conversationnels branchés sur vos données et vos outils métier, avec garde-fous et traçabilité.', tags: ['RAG', 'Tool use'] },
+  { k: 'AGT.02 · AGENTIQUE', h: 'Agents autonomes', p: 'Systèmes agentiques qui planifient, appellent des outils, vérifient leur travail et rendent la main quand il le faut.', tags: ['Boucle de contrôle'] },
+  { k: 'AGT.03 · HARNESS', h: 'Harness & studio', p: 'Banc d’essai pour concevoir, outiller et évaluer des agents : prompts, outils, jeux d’évaluation, coûts.', tags: ['Évals'] },
+  { k: 'AGT.04 · PROTOCOLES', h: 'Serveurs MCP', p: 'Serveurs Model Context Protocol qui exposent vos API, vos fichiers et vos bases aux modèles, de façon contrôlée.', tags: ['MCP'] },
+  { k: 'AGT.05 · INFRA IA', h: 'Passerelle & mémoire', p: 'Routage multi-modèles, quotas et suivi des coûts ; recherche par graphe de connaissances pour des réponses sourcées.', tags: ['LiteLLM', 'LightRAG'] },
 ]
 // Stack technique : chaque techno déplie sa description au survol.
 const stack = [
@@ -341,9 +351,17 @@ provide('smoothScroll', scrollToSection)
 
       <MethodSection id="methode" kicker="§03 · MÉTHODE" title="Du signal à la structure." :steps="steps" />
 
+      <SectionBlock
+        id="ia" kicker="§04 · IA"
+        title="Des agents qui travaillent vraiment."
+        lead="Assistants, systèmes agentiques et leur outillage : de l'orchestration à l'infrastructure, conçus pour la production."
+      >
+        <AiOrchestra :hub="aiHub" :nodes="aiNodes" />
+      </SectionBlock>
+
       <!-- Stack épinglée un temps avant la révélation du footer -->
       <div class="hold">
-        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§04 · STACK" title="Mesurable, du concept au pixel.">
+        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§05 · STACK" title="Mesurable, du concept au pixel.">
           <StackList :items="stack" />
         </SectionBlock>
       </div>
@@ -527,6 +545,20 @@ provide('smoothScroll', scrollToSection)
 .cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
+/* Section IA : tient dans UN écran. Hauteur = viewport, en-tête en haut (sous
+   la nav), la carte (AiOrchestra) prend la hauteur restante. Titre et
+   espacements indexés sur la hauteur ; le chapô disparaît si elle manque. */
+#ia {
+  height: 100vh; height: 100svh; min-height: 0; justify-content: flex-start;
+  padding-top: clamp(76px, 12vh, 112px); padding-bottom: clamp(16px, 4vh, 55px);
+}
+#ia :deep(.kicker) { margin-bottom: clamp(8px, 1.6vh, 21px); }
+#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 22ch; }
+#ia :deep(.lead) { margin-top: clamp(8px, 1.4vh, 21px); }
+/* Écran bas ou étroit : l’intro cède sa place au schéma (le panneau décrit déjà le nœud actif). */
+@media (max-height: 760px), (max-width: 760px) { #ia :deep(.lead) { display: none; } }
+/* Écrans très bas (mobile paysage) : on rend la hauteur libre plutôt que d'écraser. */
+@media (max-height: 520px) { #ia { height: auto; } }
 /* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
    affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
 .hold { height: 160vh; height: 160svh; }
