@@ -1,50 +1,104 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution ÉPURE Studio
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. SSR et contenu dans le DOM
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Le SSR Nuxt reste activé. Tout texte de section (titres, leads, items, CTA) DOIT être rendu
+  dans le HTML serveur.
+- Aucun contenu textuel ne DOIT vivre uniquement dans le canvas WebGL.
+- Chaque page DOIT exposer titre, description et métadonnées SEO issues du contenu (CMS ou repli).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Raison : le site est une vitrine ; le référencement et la lisibilité sans JavaScript sont
+non négociables.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Moteur WebGL isolé et client-only
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- `three`, `lenis` et `atropos` (et toute lib touchant `window`) DOIVENT être importés ou
+  instanciés uniquement dans `onMounted` ou sous `<ClientOnly>`, jamais au top-level d'un
+  composant rendu en SSR.
+- `app/composables/useExperience.ts` reste pur : aucune dépendance Vue, Lenis ou SplitType.
+  Il reçoit `getProgress()` et une position souris, et expose `dispose()`.
+- Tout montage du moteur DOIT appeler `dispose()` au démontage.
+- Le bloom reste fait maison ; la lib `postprocessing` est interdite (incompatible three r0.171,
+  casse le SSR).
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Raison : garder le moteur testable, remplaçable et sans fuite mémoire, et le SSR intact.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Accessibilité et mouvement réduit
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Le chemin `prefers-reduced-motion` DOIT rester fonctionnel : scroll natif, titres statiques,
+  pas de curseur custom.
+- Les éléments interactifs DOIVENT être atteignables et utilisables au clavier, avec un focus
+  visible.
+- Contrastes et structure sémantique visent WCAG 2.2 AA, dans les thèmes clair et sombre.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Raison : l'expérience immersive ne doit exclure personne.
+
+### IV. Performance mesurée et dégradation
+
+- `COUNT` (particules) et le nombre de nœuds neuronaux NE DOIVENT PAS augmenter sans mesure
+  FPS avant/après consignée dans la feature.
+- La dégradation automatique (bloom coupé puis neurones si FPS < 45 sur ~1,5 s) et la pause
+  hors viewport DOIVENT rester fonctionnelles.
+- Les écouteurs de scroll passent par la boucle partagée (`scrollScenes.ts`) plutôt que par des
+  listeners par composant.
+
+Raison : le WebGL tourne sur des appareils modestes ; un gain visuel ne justifie pas une page
+saccadée.
+
+### V. Contenu modulaire piloté par le CMS
+
+- Le contenu suit le contrat de blocs typés du README (`GET /api/v1/pages/{slug}`).
+- Chaque type de bloc DOIT correspondre à un composant dédié, rendu via `BlockRenderer`.
+- Le contenu de repli DOIT permettre de développer le front sans backend.
+- Toute évolution du contrat DOIT être reflétée des deux côtés (Laravel `backend/` et types
+  `shared/`) dans la même feature.
+
+Raison : le CMS Laravel/Filament doit pouvoir piloter la page sans toucher au code front.
+
+### VI. Tests et sécurité par conception
+
+- Toute logique non triviale (scroll, storyline, mapping de blocs, API) DOIT avoir un test
+  Vitest ; les parcours critiques (scroll, navigation, reduced-motion) un test Playwright.
+- `npm run typecheck` et `npm test` DOIVENT passer avant toute fusion dans `main`.
+- Toute donnée venant du CMS ou d'un utilisateur est non fiable : validation aux frontières,
+  pas de `v-html` sur du contenu non assaini, aucun secret dans le bundle client ni dans le dépôt.
+
+Raison : la page est publique et branchée sur un back-office ; les régressions et les
+injections doivent être bloquées avant la prod.
+
+## Contraintes techniques et direction artistique
+
+- Stack : Nuxt 4 (structure `app/`, avec `server/`, `public/`, `shared/` à la racine), Vue 3,
+  Tailwind, Three.js r0.171, Lenis, SplitType, Atropos ; backend Laravel + Filament.
+- Zéro `border-radius` sur les cadres. Exception unique : le chanfrein 45° du CTA primaire
+  (`clip-path`).
+- Couleurs et espacements passent par les variables CSS (`main.css`) ou la config Tailwind ;
+  pas de hex en dur dans les composants hors cas existants. Les largeurs de section utilisent
+  le token partagé de gouttière.
+- Aucune nouvelle dépendance pour quelques lignes de code.
+
+## Flux de développement
+
+- Feature non triviale : design validé (EGM) dans `docs/designs/`, puis Spec Kit
+  `specify → clarify → plan → tasks → analyze → implement → converge`.
+  Bug fix ou petite tâche : hors Spec Kit.
+- Spec Kit est la source de vérité. Chaque revue (goldfish, code, sécurité, analyze, converge)
+  est transcrite dans `specs/<feature>/reviews/AAAA-MM-JJ-<type>.md` ; toute correction en
+  découlant devient une tâche de `tasks.md` avant implémentation.
+- Une branche par feature, fusion dans `main` en `--no-ff` après vérifications vertes.
+- Messages de commit en français, style Conventional Commits.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Cette constitution prime sur les autres pratiques du projet ; `CLAUDE.md` en est le guide
+  d'exécution courant et ne doit pas la contredire.
+- Amendement : proposition écrite, approbation de l'utilisateur, mise à jour de ce fichier
+  avec incrément de version et Sync Impact Report.
+- Versionnement sémantique : MAJOR pour retrait ou redéfinition d'un principe, MINOR pour
+  ajout ou extension notable, PATCH pour clarification.
+- `/speckit-plan` et `/speckit-analyze` DOIVENT vérifier la conformité à chaque principe ;
+  toute dérogation est justifiée dans le plan (section complexité).
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
