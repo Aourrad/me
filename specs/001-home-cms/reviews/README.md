@@ -1,0 +1,7 @@
+# Revues — 001-home-cms
+
+| Date | Revue | Rapport | Tâches nées | Commits |
+| --- | --- | --- | --- | --- |
+| 2026-12-17 | Goldfish brainstorm | [2026-12-17-goldfish-brainstorm.md](2026-12-17-goldfish-brainstorm.md) | — (pas encore de `tasks.md`) | — |
+| 2026-12-18 | Revue du design (étapes 5 à 7) | [2026-12-18-design-review.md](2026-12-18-design-review.md) | — (pas encore de `tasks.md`) | — |
+| 2026-12-19 | /speckit-analyze | [2026-12-19-analyze.md](2026-12-19-analyze.md) | aucune (T015 et T027 modifiées) | — |
