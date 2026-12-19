@@ -11,11 +11,14 @@ class Page extends Model
         'title',
         'seo',
         'blocks',
+        'sections',
     ];
 
     protected $casts = [
         'seo' => 'array',
         'blocks' => 'array',
+        // Contenu de la home (slug = home) : voir HomeContentRules.
+        'sections' => 'array',
     ];
 
     public function getRouteKeyName(): string

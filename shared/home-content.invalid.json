@@ -1,0 +1,191 @@
+[
+  {
+    "name": "section manquante",
+    "path": "about",
+    "value": "__delete__"
+  },
+  {
+    "name": "clé requise manquante",
+    "path": "projets.items.0.href",
+    "value": "__delete__"
+  },
+  {
+    "name": "valeur null",
+    "path": "about.lead",
+    "value": null
+  },
+  {
+    "name": "img null",
+    "path": "projets.items.0.img",
+    "value": null
+  },
+  {
+    "name": "type faux",
+    "path": "stack.items",
+    "value": "DOCKER"
+  },
+  {
+    "name": "texte vide",
+    "path": "methode.title",
+    "value": ""
+  },
+  {
+    "name": "title de 121 caractères",
+    "path": "about.title",
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+    "name": "4e étape",
+    "path": "methode.steps.3",
+    "value": {
+      "b": "Suivi",
+      "p": "Une étape de trop."
+    }
+  },
+  {
+    "name": "2 étapes",
+    "path": "methode.steps.2",
+    "value": "__delete__"
+  },
+  {
+    "name": "2 nœuds",
+    "path": "ia.nodes",
+    "value": [
+      {
+        "k": "A",
+        "h": "A",
+        "p": "A",
+        "tags": []
+      },
+      {
+        "k": "B",
+        "h": "B",
+        "p": "B",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "name": "7 nœuds",
+    "path": "ia.nodes",
+    "value": [
+      {
+        "k": "N0",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N1",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N2",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N3",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N4",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N5",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      },
+      {
+        "k": "N6",
+        "h": "N",
+        "p": "N",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "name": "2 items stack",
+    "path": "stack.items",
+    "value": [
+      {
+        "k": "A",
+        "d": "a"
+      },
+      {
+        "k": "B",
+        "d": "b"
+      }
+    ]
+  },
+  {
+    "name": "0 projet",
+    "path": "projets.items",
+    "value": []
+  },
+  {
+    "name": "k en double",
+    "path": "stack.items.1.k",
+    "value": "DOCKER"
+  },
+  {
+    "name": "k stack de 25 caractères",
+    "path": "stack.items.0.k",
+    "value": "KKKKKKKKKKKKKKKKKKKKKKKKK"
+  },
+  {
+    "name": "href javascript:",
+    "path": "projets.items.0.href",
+    "value": "javascript:alert(1)"
+  },
+  {
+    "name": "href http:",
+    "path": "projets.items.0.href",
+    "value": "http://x"
+  },
+  {
+    "name": "href protocole relatif",
+    "path": "projets.items.0.href",
+    "value": "//evil.example"
+  },
+  {
+    "name": "img tierce",
+    "path": "projets.items.0.img",
+    "value": "https://x/a.png"
+  },
+  {
+    "name": "img protocole relatif",
+    "path": "projets.items.0.img",
+    "value": "//x/a.png"
+  },
+  {
+    "name": "tags à 5 éléments",
+    "path": "ia.hub.tags",
+    "value": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ]
+  },
+  {
+    "name": "tag de 31 caractères",
+    "path": "ia.nodes.0.tags.0",
+    "value": "ttttttttttttttttttttttttttttttt"
+  },
+  {
+    "name": "colophon body de 601 caractères",
+    "path": "colophon.body",
+    "value": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+]

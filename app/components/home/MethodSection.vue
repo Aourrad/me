@@ -4,10 +4,11 @@
  * d'architecture s'assemble au fil du scroll ; l'étape suit la position dans
  * la section, via la boucle de scroll partagée (composables/scrollScenes).
  */
-defineProps<{ id: string, kicker: string, title: string, steps: { n: string, b: string, p: string }[] }>()
+const props = defineProps<{ id: string, kicker: string, title: string, steps: { b: string, p: string }[] }>()
 
 // Nom d'étape du HUD, indexé par `step` (3 étapes fixes : le blueprint en dépend).
-const stageNames = ['CADRAGE', 'ARCHITECTURE', 'LIVRAISON']
+// Noms du HUD dérivés des étapes (contenu CMS) ; numéros 01-03 fixés dans le code.
+const stageNames = computed(() => props.steps.map(s => s.b.toUpperCase()))
 const root = ref<HTMLElement | null>(null)
 const visual = ref<HTMLElement | null>(null)
 const step = ref(0)
@@ -128,8 +129,8 @@ onMounted(() => {
           <div class="kicker mono">{{ kicker }} · {{ String(step + 1).padStart(2, '0') }} / 03</div>
           <h2 class="plan-title">{{ title }}</h2>
           <ol class="steps">
-            <li v-for="(s, i) in steps" :key="s.n" :class="{ on: i === step }">
-              <span class="sn mono">{{ s.n }}</span>
+            <li v-for="(s, i) in steps" :key="i" :class="{ on: i === step }">
+              <span class="sn mono">{{ String(i + 1).padStart(2, '0') }}</span>
               <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
             </li>
           </ol>

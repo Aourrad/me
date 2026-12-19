@@ -1,0 +1,66 @@
+/**
+ * Contrat de `GET /api/v1/home` (structure de la home fixée dans le code, contenu
+ * éditable dans Filament). Garde pure, sans dépendance : importable par l'app,
+ * le serveur et Vitest. Règles miroir : backend/app/Support/HomeContentRules.php.
+ * Fixtures de référence : shared/home-content.json (valide) et
+ * shared/home-content.invalid.json (variantes rejetées), copiées dans backend/database/data/.
+ */
+
+export type HomeItem = { k: string, h: string, p: string, tags: string[] }
+export type HomeContent = {
+  about: { title: string, lead: string }
+  projets: { title: string, lead: string, items: { k: string, h: string, p: string, href: string, img?: string }[] }
+  methode: { title: string, steps: { b: string, p: string }[] }
+  ia: { title: string, lead: string, hub: HomeItem, nodes: HomeItem[] }
+  stack: { title: string, items: { k: string, d: string }[] }
+  colophon: { title: string, body: string }
+}
+
+type Obj = Record<string, unknown>
+const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x)
+const str = (x: unknown, max: number) => typeof x === 'string' && x.length >= 1 && x.length <= max
+const list = (x: unknown, min: number, max: number, item: (v: unknown) => boolean): x is unknown[] =>
+  Array.isArray(x) && x.length >= min && x.length <= max && x.every(item)
+const uniqueK = (xs: unknown[]) => new Set(xs.map(x => (x as Obj).k)).size === xs.length
+
+// lien : https://…, chemin local "/x" (pas "//"), ou ancre "#…". chemin : local uniquement.
+const LINK = /^(https:\/\/.+|\/(?!\/).*|#.*)$/
+const PATH = /^\/(?!\/)/
+const link = (x: unknown) => typeof x === 'string' && LINK.test(x)
+const path = (x: unknown) => typeof x === 'string' && PATH.test(x)
+
+const head = (x: Obj, lead: boolean) => str(x.title, 120) && (!lead || str(x.lead, 400))
+const tags = (x: unknown) => list(x, 0, 4, t => str(t, 30))
+const hubItem = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && tags(x.tags)
+const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && link(x.href)
+  && (!('img' in x) || path(x.img))
+const step = (x: unknown) => isObj(x) && str(x.b, 40) && str(x.p, 300)
+const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160)
+
+export function isHomeContent(x: unknown): x is HomeContent {
+  if (!isObj(x)) return false
+  const { about, projets, methode, ia, stack, colophon } = x
+  return isObj(about) && head(about, true)
+    && isObj(projets) && head(projets, true) && list(projets.items, 1, 6, project) && uniqueK(projets.items)
+    && isObj(methode) && head(methode, false) && list(methode.steps, 3, 3, step)
+    && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, hubItem) && uniqueK(ia.nodes)
+    && isObj(stack) && head(stack, false) && list(stack.items, 3, 8, tech) && uniqueK(stack.items)
+    && isObj(colophon) && str(colophon.title, 120) && str(colophon.body, 600)
+}
+
+/** Variante invalide de fixture : `value: "__delete__"` supprime la clé visée. */
+export type InvalidVariant = { name: string, path: string, value: unknown }
+
+/** Applique une variante à une copie profonde (tests front ; même format côté PHPUnit). */
+export function applyVariant<T>(base: T, v: InvalidVariant): T {
+  const copy = structuredClone(base) as Obj
+  const keys = v.path.split('.')
+  const last = keys.pop()!
+  const parent = keys.reduce<Obj>((o, k) => o[k] as Obj, copy)
+  if (v.value === '__delete__') {
+    if (Array.isArray(parent)) parent.splice(Number(last), 1)
+    else delete parent[last]
+  }
+  else parent[last] = v.value
+  return copy as T
+}

@@ -6,14 +6,14 @@ use App\Models\Page;
 use Illuminate\Database\Seeder;
 
 /**
- * Page « home » d'exemple (contrat useCmsContent). La landing peut rester en dur
- * côté frontend ; ce seed montre le mapping blocs → sections pour le futur.
+ * Page d'exemple du chemin à blocs (pages/{slug}, useCmsContent). Ne sert PAS la
+ * home : elle a son propre contrat (GET v1/home, HomeContentSeeder).
  */
 class PageSeeder extends Seeder
 {
     public function run(): void
     {
-        Page::updateOrCreate(['slug' => 'home'], [
+        Page::updateOrCreate(['slug' => 'exemple'], [
             'title' => 'ÉPURE — Studio',
             'seo' => [
                 'title' => 'ÉPURE — Studio · Ingénierie & design',

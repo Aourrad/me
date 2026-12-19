@@ -14,13 +14,23 @@ const year = new Date().getFullYear()
 // `revealed` passe à true quand le footer commence à se dévoiler (piloté par la
 // page selon le scroll) → déclenche l'animation d'entrée du wordmark UNE fois.
 // `nav` : sections de la page (mêmes ids que le menu), fournies par la page.
-const props = defineProps<{ revealed?: boolean, nav: { id: string, label: string }[] }>()
+const props = defineProps<{
+  revealed?: boolean
+  nav: { id: string, label: string }[]
+  // Colophon (contenu CMS) et provenance du contenu affiché (voir useHomeContent).
+  colophon: { title: string, body: string }
+  source: 'cms' | 'fallback' | 'static'
+  reason?: string
+}>()
 const shown = ref(false)
 watch(() => props.revealed, (v) => { if (v) shown.value = true })
 
 // Wordmark éclaté en lettres pour l'animation en cascade (chaque lettre porte
 // son index --i : décalage du dégradé continu + délai d'animation).
 const letters = [...profile.monogram]
+
+const debug = useDebugFlag()
+const sourceLabel = computed(() => props.source === 'cms' ? 'Contenu servi par Laravel + Filament' : 'Contenu embarqué')
 
 // Scroll fluide fourni par la page (Lenis). Optionnel : si absent (SSR ou
 // prefers-reduced-motion), le clic retombe sur l'ancre native.
@@ -76,6 +86,17 @@ const social = [
         </div>
       </nav>
     </div>
+
+    <!-- Colophon : texte interpolé (jamais v-html), source exacte dans data-source -->
+    <section class="ftr-colo" :data-source="source" aria-labelledby="ftr-colo-h">
+      <h3 id="ftr-colo-h" class="col-h mono">{{ colophon.title }}</h3>
+      <p class="ftr-colo-body">{{ colophon.body }}</p>
+      <p class="ftr-colo-meta mono">
+        <span>{{ sourceLabel }}</span>
+        <span v-if="debug && reason" class="ftr-colo-reason">· {{ reason }}</span>
+        <a v-if="profile.repo" :href="profile.repo" target="_blank" rel="noopener" data-cursor="Voir">Code source ↗</a>
+      </p>
+    </section>
 
     <div class="ftr-base mono">
       <span>© {{ year }} {{ profile.name }} · {{ profile.location }}</span>
@@ -209,6 +230,16 @@ const social = [
 }
 .ftr-col a:hover { color: var(--ink); }
 .ftr-col a:hover::after { width: 100%; }
+
+/* --- Colophon --- */
+.ftr-colo { margin-top: var(--f5); max-width: 72ch; }
+.ftr-colo-body { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.ftr-colo-meta {
+  display: flex; flex-wrap: wrap; gap: 8px var(--f4); margin-top: var(--f4);
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim);
+}
+.ftr-colo-meta a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+.ftr-colo-meta a:hover, .ftr-colo-meta a:focus-visible { color: var(--ink); border-color: var(--prime); }
 
 /* --- Ligne de bas de page --- */
 .ftr-base {

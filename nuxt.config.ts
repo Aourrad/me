@@ -25,6 +25,9 @@ export default defineNuxtConfig({
       // Base API côté navigateur. Alimentée par NUXT_PUBLIC_API_BASE.
       // Vide = contenu de repli mock (aucun backend requis).
       apiBase: '',
+      // Home servie par le CMS (NUXT_PUBLIC_CMS_ENABLED). false → contenu embarqué
+      // (`static`) ; un apiBase vide reste valide en prod (même origine).
+      cmsEnabled: false,
     },
   },
 

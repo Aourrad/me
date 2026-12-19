@@ -1,0 +1,46 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { fetchHome } from '../app/composables/useHomeContent'
+import valid from '../shared/home-content.json'
+
+const fetchErr = (props: object) => Object.assign(new Error('fetch failed'), props)
+
+describe('fetchHome', () => {
+  beforeEach(() => { vi.spyOn(console, 'warn').mockImplementation(() => {}) })
+
+  it('static sans appel quand le CMS est désactivé', async () => {
+    const fetch = vi.fn()
+    const r = await fetchHome({ enabled: false, base: 'http://api', fetch })
+    expect(r).toEqual({ content: valid, source: 'static' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('cms via la base fournie (SSR, base interne), timeout 1500 et retry 0', async () => {
+    const fetch = vi.fn().mockResolvedValue(valid)
+    const r = await fetchHome({ enabled: true, base: 'http://api-nginx', fetch })
+    expect(r.source).toBe('cms')
+    expect(fetch).toHaveBeenCalledWith('http://api-nginx/api/v1/home', { timeout: 1500, retry: 0 })
+  })
+
+  it('cms en URL relative quand la base publique est vide (même origine)', async () => {
+    const fetch = vi.fn().mockResolvedValue(valid)
+    const r = await fetchHome({ enabled: true, base: '', fetch })
+    expect(r.source).toBe('cms')
+    expect(fetch.mock.calls[0][0]).toBe('/api/v1/home')
+  })
+
+  it.each([
+    ['timeout', fetchErr({ cause: Object.assign(new Error('t'), { name: 'TimeoutError' }) })],
+    ['http', fetchErr({ statusCode: 500 })],
+    ['network', fetchErr({ cause: new TypeError('fetch failed') })],
+  ])('fallback %s', async (reason, err) => {
+    const r = await fetchHome({ enabled: true, base: '', fetch: vi.fn().mockRejectedValue(err) })
+    expect(r).toEqual({ content: valid, source: 'fallback', reason })
+    expect(console.warn).toHaveBeenCalledWith('[home-content] fallback', expect.objectContaining({ reason }))
+  })
+
+  it('fallback invalid : une seule section invalide → tout le contenu embarqué', async () => {
+    const bad = { ...valid, methode: { ...valid.methode, steps: valid.methode.steps.slice(0, 2) }, about: { title: 'CMS', lead: 'CMS' } }
+    const r = await fetchHome({ enabled: true, base: '', fetch: vi.fn().mockResolvedValue(bad) })
+    expect(r).toEqual({ content: valid, source: 'fallback', reason: 'invalid' })
+  })
+})

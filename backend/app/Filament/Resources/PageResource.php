@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 
 class PageResource extends Resource
 {
@@ -90,6 +91,12 @@ class PageResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /** La ligne `home` s'édite dans la page « Contenu de la home » (structure fixe), pas ici. */
+    public static function getEloquentQuery(): EloquentBuilder
+    {
+        return parent::getEloquentQuery()->where('slug', '!=', 'home');
     }
 
     public static function getPages(): array

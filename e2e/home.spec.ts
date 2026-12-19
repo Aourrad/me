@@ -32,3 +32,14 @@ test('reduced-motion : la navigation clavier fait défiler (scroll natif, A5)', 
   expect(after).toBeGreaterThan(before)
   await ctx.close()
 })
+
+test('home CMS : contenu embarqué sans backend, structure et colophon dans le HTML', async ({ request }) => {
+  // Rendu SSR brut (sans JS) : le texte doit être dans le DOM (constitution I).
+  const html = await (await request.get('/')).text()
+  expect(html).toContain('data-source="static"')
+  const ids = [...html.matchAll(/<section[^>]*\sid="(hero|about|projets|methode|ia|stack)"/g)].map(m => m[1])
+  expect(ids).toEqual(['hero', 'about', 'projets', 'methode', 'ia', 'stack'])
+  expect(html).toContain('Sous le capot')
+  expect(html).toContain('Contenu embarqué')
+  expect(html).toContain('CADRAGE') // HUD Méthode dérivé de steps[i].b
+})
