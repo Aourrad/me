@@ -14,7 +14,7 @@ npm run build        # build prod (validé)
 npm run typecheck    # TS strict, exit 0
 ```
 
-Node 20+ requis. `three`, `lenis`, `atropos`, `split-type` touchent `window` :
+Node 24 requis. `three`, `lenis`, `atropos`, `split-type` touchent `window` :
 ils ne sont importés que dans `onMounted` / sous `<ClientOnly>`. Ne pas casser ça.
 
 ## État actuel (fait)

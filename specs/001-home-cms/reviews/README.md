@@ -8,3 +8,4 @@
 | 2026-12-23 | /speckit-converge | [2026-12-23-converge.md](2026-12-23-converge.md) | T034 à T043 | — |
 | 2026-12-23 | /code-review | [2026-12-23-code-review.md](2026-12-23-code-review.md) | T044, T046, T048 (T045, T047 communes) | — |
 | 2026-12-23 | Revue de sécurité | [2026-12-23-security-review.md](2026-12-23-security-review.md) | T044-T047, T049, T050 | — |
+| 2026-12-23 | Revue finale de la branche | [2026-12-23-final-review.md](2026-12-23-final-review.md) | T054, T055 | — |

@@ -64,6 +64,7 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/articles`            | Liste (cartes, sans blocs) |
 | GET     | `/api/v1/articles/{slug}`     | Article complet (blocs) — 404 si absent/non publié |
 | GET     | `/api/v1/pages/{slug}`        | Page (seo + blocs) |
+| GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
 les interfaces `Article` / `CmsPage` du frontend.
@@ -133,13 +134,17 @@ existante, changer d'abord le mot de passe dans PostgreSQL
 stack de dev.
 
 Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
-`password`, changer ce mot de passe (ou supprimer le compte puis reseeder).
+`password`, changer ce mot de passe.
+
+> **Attention** : ne pas reseeder une base en service. `db:seed` écrase les
+> articles de démo et la page `exemple`, éditions faites dans l'admin comprises.
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 
 Tout passe par l'**edge** (:80). Points de vigilance prod :
 - le code est servi par l'image (`make prod-up` suffit à déployer) ; seuls
   `storage/app` (volume `backend_storage`) et la base persistent ;
-- `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
+- `opcache.validate_timestamps` reste à `1` (`docker/php/php.ini`, commun au dev
+  et à la prod) ;
 - placer un TLS devant l'edge (Traefik/Caddy/hébergeur). Le terminateur doit
   envoyer `X-Forwarded-Proto: https` et conserver `Host` ; l'edge le transmet
   (sinon il annonce son propre schéma) et Laravel génère des URL `https`.
