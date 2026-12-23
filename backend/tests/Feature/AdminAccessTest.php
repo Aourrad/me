@@ -72,4 +72,16 @@ class AdminAccessTest extends TestCase
             $this->actingAs($user($email))->get('/admin')->assertOk();
         }
     }
+
+    public function test_administrator_emails_ignore_case_and_surrounding_spaces(): void
+    {
+        config(['admin.email' => ' Boss@Test.local ', 'admin.emails' => 'SECOND@test.local']);
+        $panel = filament()->getPanel('admin');
+
+        foreach (['boss@test.local', 'Second@Test.local'] as $email) {
+            $this->assertTrue((new User(['email' => $email]))->canAccessPanel($panel), $email);
+        }
+
+        $this->assertFalse((new User(['email' => 'intrus@test.local']))->canAccessPanel($panel));
+    }
 }

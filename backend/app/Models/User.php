@@ -30,11 +30,12 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    /** Accès à l'admin Filament : ADMIN_EMAIL et ADMIN_EMAILS seulement. */
+    /** Accès à l'admin Filament : ADMIN_EMAIL et ADMIN_EMAILS seulement, casse ignorée. */
     public function canAccessPanel(Panel $panel): bool
     {
-        $admins = [config('admin.email'), ...array_map('trim', explode(',', (string) config('admin.emails')))];
+        $admins = [config('admin.email'), ...explode(',', (string) config('admin.emails'))];
+        $admins = array_map(fn ($email) => mb_strtolower(trim((string) $email)), $admins);
 
-        return in_array($this->email, array_filter($admins), true);
+        return in_array(mb_strtolower($this->email), array_filter($admins), true);
     }
 }
