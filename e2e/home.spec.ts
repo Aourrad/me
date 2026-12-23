@@ -45,3 +45,24 @@ test('home CMS : contenu embarqué sans backend, structure et colophon dans le H
   expect(html).toContain('Contenu embarqué')
   expect(html).toContain('CADRAGE') // HUD Méthode dérivé de steps[i].b
 })
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  test(`footer entièrement atteignable à ${viewport.width}x${viewport.height} (colophon de 600 caractères)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport })
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await mounted(page)
+    await page.locator('.ftr-colo-body').evaluate(el => { el.textContent = 'Colophon. '.repeat(60) })
+    for (const sel of ['.ftr-word', '.ftr-mail', '.ftr-colo-body', '.ftr-base']) {
+      const el = page.locator(sel)
+      // Atteignable = amené à l'écran par le scroll, en entier et non recouvert.
+      await expect.poll(() => el.evaluate((n) => {
+        n.scrollIntoView({ block: 'center' })
+        const r = n.getBoundingClientRect()
+        const inside = r.top >= 0 && r.bottom <= innerHeight
+        return inside && n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+      }), { message: sel }).toBe(true)
+    }
+    await ctx.close()
+  })
+}

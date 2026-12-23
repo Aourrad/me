@@ -122,6 +122,10 @@ onMounted(() => {
   if (contentEl && ftrEl) {
     const measure = () => {
       footerH.value = ftrEl.offsetHeight
+      // Plus haut que l'écran : épinglé, son haut serait inatteignable → il repasse dans le flux.
+      const tall = footerH.value > document.documentElement.clientHeight
+      ftrEl.classList.toggle('flow', tall)
+      contentEl.classList.toggle('flow', tall)
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
       const max = document.body.scrollHeight - innerHeight - footerH.value
       sectionTops = navLinks.map(l => {
@@ -135,7 +139,9 @@ onMounted(() => {
     const ro = new ResizeObserver(measure)
     ro.observe(ftrEl)
     ro.observe(contentEl)
-    onBeforeUnmount(() => ro.disconnect())
+    // La hauteur d'écran seule peut changer sans que ces deux blocs bougent.
+    window.addEventListener('resize', measure)
+    onBeforeUnmount(() => { ro.disconnect(); window.removeEventListener('resize', measure) })
   }
 
   // Éléments magnétiques (B3) : le CTA et les liens de nav sont attirés vers le
@@ -385,6 +391,8 @@ provide('smoothScroll', scrollToSection)
   background: var(--bg);
   margin-bottom: var(--footer-h, 0px);
 }
+/* Footer dans le flux : il occupe déjà sa place, pas de marge de révélation. */
+.content.flow { margin-bottom: 0; }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
    contraint par .content et se libère en fin de page pour révéler le footer. */

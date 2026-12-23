@@ -120,6 +120,8 @@ const social = [
   background: var(--bg);
   overflow: hidden;
 }
+/* Plus haut que l'écran (classe posée par la page) : défile avec la page. */
+.ftr.flow { position: relative; }
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";
