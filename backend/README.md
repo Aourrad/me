@@ -98,15 +98,26 @@ make prod-up | prod-down | prod-migrate | prod-seed
 ## Production
 
 ```bash
+export ADMIN_EMAIL=vous@votre-domaine
+read -rs ADMIN_PASSWORD && export ADMIN_PASSWORD   # saisi sans écho ni historique
 APP_URL=https://votre-domaine make prod-up
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api \
   php artisan migrate --seed --force
 ```
 
+| Variable         | Rôle |
+|------------------|------|
+| `ADMIN_EMAIL`    | compte créé au seed, autorisé sur `/admin` (défaut `admin@epure.studio`) |
+| `ADMIN_PASSWORD` | **obligatoire** : le seed échoue s'il est vide ou vaut `password` |
+| `ADMIN_EMAILS`   | autres comptes autorisés sur `/admin`, séparés par des virgules |
+
+Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
+`password`, changer ce mot de passe (ou supprimer le compte puis reseeder).
+Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
+
 Tout passe par l'**edge** (:80). Points de vigilance prod :
-- définir un vrai `APP_KEY` (généré au démarrage) et changer `ADMIN_PASSWORD` ;
+- définir un vrai `APP_KEY` (généré au démarrage) ;
 - `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
-- restreindre `User::canAccessPanel()` (email/rôle) ;
 - placer un TLS devant l'edge (Traefik/Caddy/hébergeur).
 
 ## Notes d'installation

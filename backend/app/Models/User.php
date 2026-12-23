@@ -30,9 +30,11 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    /** Accès à l'admin Filament (à restreindre par email/rôle en prod). */
+    /** Accès à l'admin Filament : ADMIN_EMAIL et ADMIN_EMAILS seulement. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        $admins = [config('admin.email'), ...array_map('trim', explode(',', (string) config('admin.emails')))];
+
+        return in_array($this->email, array_filter($admins), true);
     }
 }
