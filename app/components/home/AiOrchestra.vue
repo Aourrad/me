@@ -189,4 +189,9 @@ onMounted(() => {
   .orc-panel { min-height: 10.5em; }
   .orc-step { margin-top: 10px; }
 }
+/* Très étroit (360 px) : sans ce resserrement, des nœuds se touchent à 3 et 6. */
+@media (max-width: 380px) {
+  .orc-node { padding: 5px 6px; }
+  .orc-node.hub { padding: 6px; max-width: 9ch; }
+}
 </style>

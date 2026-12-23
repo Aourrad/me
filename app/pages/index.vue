@@ -8,7 +8,7 @@ import Lenis from 'lenis'
  * - Les sections sont du VRAI DOM (SEO) superposé au canvas ; chaque section
  *   lourde (Méthode, Projets) porte son JS dans son composant.
  *
- * Contenu provisoire : remplacé à l'étape « contenu » (puis CMS si retenu).
+ * Contenu : useHomeContent (CMS Laravel/Filament, repli embarqué).
  */
 
 const pageTitle = `${profile.name} — ${profile.role}`
@@ -82,34 +82,10 @@ const active = ref('hero')
 const menuOpen = ref(false)
 function navClick(e: MouseEvent, id: string) { scrollToSection(e, `#${id}`); menuOpen.value = false }
 
-const projects = [
-  { k: 'PROJET · 01', h: 'Plateformes', p: 'Portails clients, SSO Keycloak, back-office autonome, API documentée.', href: '#projets' },
-  { k: 'PROJET · 02', h: 'Expériences', p: 'WebGL, motion design, direction artistique. Le sur-mesure premium.', href: '#projets' },
-  { k: 'PROJET · 03', h: 'Infrastructure', p: 'Docker, Kubernetes, GitOps, CI/CD. Robuste, évolutif, monitoré.', href: '#projets' },
-]
-const steps = [
-  { n: '01', b: 'Cadrage', p: "J'isole le vrai problème métier avant d'écrire une ligne de code." },
-  { n: '02', b: 'Architecture', p: 'Systèmes modulaires, testés, documentés — pensés pour évoluer.' },
-  { n: '03', b: 'Livraison', p: 'Mise en production, monitoring, transfert de compétences.' },
-]
-// IA : carte d'orchestration — l'orchestrateur au centre, les briques autour.
-const aiHub = { k: 'AGT.00 · ORCHESTRATION', h: 'Orchestrateur d’agents', p: 'Orchestrateur multi-agents : répartition des tâches, supervision, reprise sur erreur et parallélisation. Il coordonne toutes les briques autour de lui.', tags: ['Agent orchestrator', 'Multi-agents'] }
-const aiNodes = [
-  { k: 'AGT.01 · ASSISTANTS', h: 'Assistants IA', p: 'Assistants conversationnels branchés sur vos données et vos outils métier, avec garde-fous et traçabilité.', tags: ['RAG', 'Tool use'] },
-  { k: 'AGT.02 · AGENTIQUE', h: 'Agents autonomes', p: 'Systèmes agentiques qui planifient, appellent des outils, vérifient leur travail et rendent la main quand il le faut.', tags: ['Boucle de contrôle'] },
-  { k: 'AGT.03 · HARNESS', h: 'Harness & studio', p: 'Banc d’essai pour concevoir, outiller et évaluer des agents : prompts, outils, jeux d’évaluation, coûts.', tags: ['Évals'] },
-  { k: 'AGT.04 · PROTOCOLES', h: 'Serveurs MCP', p: 'Serveurs Model Context Protocol qui exposent vos API, vos fichiers et vos bases aux modèles, de façon contrôlée.', tags: ['MCP'] },
-  { k: 'AGT.05 · INFRA IA', h: 'Passerelle & mémoire', p: 'Routage multi-modèles, quotas et suivi des coûts ; recherche par graphe de connaissances pour des réponses sourcées.', tags: ['LiteLLM', 'LightRAG'] },
-]
-// Stack technique : chaque techno déplie sa description au survol.
-const stack = [
-  { k: 'DOCKER', d: 'Conteneurs reproductibles, du poste à la production.' },
-  { k: 'KUBERNETES', d: 'Orchestration, montée en charge, auto-réparation.' },
-  { k: 'KEYCLOAK', d: 'SSO, OIDC, identités centralisées et sécurisées.' },
-  { k: 'NUXT', d: 'SSR, SEO, front WebGL performant et typé.' },
-  { k: 'LARAVEL', d: 'API robuste, back-office, écosystème mûr.' },
-  { k: 'GITOPS', d: 'Déploiement déclaratif, versionné, auditable.' },
-]
+// Contenu éditorial (titres, cartes, étapes…) : CMS si actif, sinon embarqué
+// (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
+const { data: home } = await useHomeContent()
+const c = computed(() => home.value.content)
 
 let lenis: Lenis | null = null
 let lenisRaf = 0
@@ -146,6 +122,12 @@ onMounted(() => {
   if (contentEl && ftrEl) {
     const measure = () => {
       footerH.value = ftrEl.offsetHeight
+      // Plus haut que l'écran : fixé, son haut serait inatteignable. Il passe en sticky,
+      // épinglé haut en haut le temps de la révélation, puis défile (--ftr-bottom < 0).
+      const overflow = footerH.value - document.documentElement.clientHeight
+      ftrEl.classList.toggle('flow', overflow > 0)
+      contentEl.classList.toggle('flow', overflow > 0)
+      ftrEl.style.setProperty('--ftr-bottom', `${-overflow}px`)
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
       const max = document.body.scrollHeight - innerHeight - footerH.value
       sectionTops = navLinks.map(l => {
@@ -159,7 +141,9 @@ onMounted(() => {
     const ro = new ResizeObserver(measure)
     ro.observe(ftrEl)
     ro.observe(contentEl)
-    onBeforeUnmount(() => ro.disconnect())
+    // La hauteur d'écran seule peut changer sans que ces deux blocs bougent.
+    window.addEventListener('resize', measure)
+    onBeforeUnmount(() => { ro.disconnect(); window.removeEventListener('resize', measure) })
   }
 
   // Éléments magnétiques (B3) : le CTA et les liens de nav sont attirés vers le
@@ -361,42 +345,42 @@ provide('smoothScroll', scrollToSection)
 
       <SectionBlock
         id="about" align="r" kicker="§01 · À PROPOS"
-        title="Pensé pour des workflows exigeants."
-        lead="Plateformes, portails d'authentification centralisée, infrastructures GitOps. Chaque composant est modulaire et conçu pour le contrôle — l'ordre naît de la maîtrise, pas de l'effet."
+        :title="c.about.title" :lead="c.about.lead"
       />
 
       <SectionBlock
         id="projets" align="c" kicker="§02 · PROJETS"
-        title="Des systèmes en production."
-        lead="Une sélection de réalisations, de l'architecture à la mise en ligne."
+        :title="c.projets.title" :lead="c.projets.lead"
       >
-        <ProjectCards :items="projects" />
+        <ProjectCards :items="c.projets.items" />
       </SectionBlock>
 
-      <MethodSection id="methode" kicker="§03 · MÉTHODE" title="Du signal à la structure." :steps="steps" />
+      <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
 
       <SectionBlock
         id="ia" kicker="§04 · IA"
-        title="Des agents qui travaillent vraiment."
-        lead="Assistants, systèmes agentiques et leur outillage : de l'orchestration à l'infrastructure, conçus pour la production."
+        :title="c.ia.title" :lead="c.ia.lead"
       >
-        <AiOrchestra :hub="aiHub" :nodes="aiNodes" />
+        <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
       </SectionBlock>
 
       <!-- Stack épinglée un temps avant la révélation du footer -->
       <div class="hold">
-        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§05 · STACK" title="Mesurable, du concept au pixel.">
-          <StackList :items="stack" />
+        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
+          <StackList :items="c.stack.items" />
         </SectionBlock>
       </div>
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
-    <!-- Ancre « contact » : bas de page (le footer épinglé y est entièrement révélé) -->
+    <!-- Ancre « contact » : là où le haut du footer est révélé (bas de page, sauf footer plus haut que l'écran) -->
     <span id="contact" class="contact-anchor" aria-hidden="true" />
     </div>
 
-    <SiteFooter :revealed="footerRevealed" :nav="navLinks" />
+    <SiteFooter
+      :revealed="footerRevealed" :nav="navLinks"
+      :colophon="c.colophon" :source="home.source" :reason="home.reason"
+    />
   </div>
 </template>
 
@@ -409,6 +393,8 @@ provide('smoothScroll', scrollToSection)
   background: var(--bg);
   margin-bottom: var(--footer-h, 0px);
 }
+/* Footer sticky (dans le flux) : il occupe déjà sa place, pas de marge de révélation. */
+.content.flow { margin-bottom: 0; }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
    contraint par .content et se libère en fin de page pour révéler le footer. */
@@ -590,4 +576,6 @@ provide('smoothScroll', scrollToSection)
 @media (max-width: 760px) { .hold { height: 140vh; height: 140svh; } }
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
+/* Footer plus haut que l'écran : viser sa fin ferait sortir nom et e-mail par le haut. */
+.content.flow .contact-anchor { bottom: 0; }
 </style>

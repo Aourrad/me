@@ -20,6 +20,8 @@ npm run dev               # http://localhost:3000
 
 Build : `npm run build && npm run preview`. Typecheck : `npm run typecheck`.
 
+Production : fournir `APP_URL`, `APP_KEY`, `DB_PASSWORD`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans un `.env` racine non commité (voir `backend/README.md`, « Production »).
+
 ## Structure (Nuxt 4)
 
 ```
@@ -44,25 +46,18 @@ nuxt.config.ts, tailwind.config.ts
 
 Point d'architecture : `useExperience.ts` ne touche jamais au DOM applicatif (pas de Lenis, pas de SplitType dedans). Il reçoit une fonction `getProgress()` et une position souris. Tout le reste (scroll, curseur, cartes) vit dans les composants. Ça garde le moteur testable et remplaçable.
 
-## Contrat CMS (à implémenter côté Laravel)
+## Contrat CMS
 
-`useCmsPage(slug)` attend `GET {NUXT_PUBLIC_API_BASE}/api/v1/pages/{slug}` renvoyant :
+**Home** : structure fixée dans le code (ids, kickers, ordre, storyline), contenu servi par
+`GET /api/v1/home` (Laravel, page Filament « Contenu de la home »). Contrat exécutable :
+`shared/homeContent.ts` (garde `isHomeContent`), fixtures `shared/home-content.json` (valide,
+aussi contenu embarqué) et `shared/home-content.invalid.json` (variantes rejetées), copiées dans
+`backend/database/data/` (test d'égalité). Activé par `NUXT_PUBLIC_CMS_ENABLED=true` ; sinon
+contenu embarqué. Panne, délai > 1500 ms ou contenu invalide → repli complet, raison visible
+avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
 
-```json
-{
-  "slug": "home",
-  "seo": { "title": "...", "description": "...", "ogImage": "..." },
-  "blocks": [
-    { "type": "hero", "id": "s0", "kicker": "§00 · STUDIO", "title": "...", "lead": "..." },
-    { "type": "section", "id": "s1", "align": "r", "kicker": "FONDATION", "title": "...", "lead": "..." },
-    { "type": "steps", "id": "plan", "kicker": "MÉTHODE", "title": "...", "items": [{ "n": "01", "b": "...", "p": "..." }] },
-    { "type": "services", "id": "s3", "kicker": "SUITE", "title": "...", "items": [{ "k": "SRV.01", "h": "...", "p": "..." }] },
-    { "type": "cta", "id": "cta", "title": "Démarrer un projet" }
-  ]
-}
-```
-
-Tant que `NUXT_PUBLIC_API_BASE` est vide, la page utilise le contenu de repli codé en dur dans `index.vue` — aucun backend requis pour développer le front.
+**Pages à blocs** (`useCmsPage(slug)` → `GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
+générique pour les autres pages ; il ne sert pas la home. Exemple semé : slug `exemple`.
 
 ## Reprise sur Claude Code (CLI)
 
@@ -77,12 +72,12 @@ Ce projet est prêt à être repris en CLI. Étapes recommandées :
 2. **Vérifier le front tourne** : `npm install && npm run dev`, valider l'expérience.
 3. **Spec Kit** : `specify init`, rédiger `constitution` (modulaire, SSR/SEO, tests, WCAG, security-by-design), puis `specify → plan → tasks` par module (Content, Personas, Engagement, Leads, Settings).
 4. **Backend Laravel** : implémenter le contrat CMS ci-dessus, blocs JSONB, auth Keycloak (OIDC) sur `/admin`, Filament.
-5. **Brancher le contenu** : remplacer le repli d'`index.vue` par `useCmsPage('home')` et un `<BlockRenderer>` qui mappe `block.type` → composant (`SectionBlock`, cartes, steps…).
+5. **Brancher le contenu** : fait pour la home via `useHomeContent` (contrat à structure fixe, voir « Contrat CMS »).
 
 ### Tâches connues / TODO pour la CLI
 
-- [ ] `BlockRenderer.vue` : composant qui itère `blocks[]` et rend le bon sous-composant selon `type`.
-- [ ] Extraire les cartes Suite et les steps Méthode en composants dédiés (`ServiceCards.vue`, `MethodSteps.vue`) pour le mapping CMS.
+- [x] ~~`BlockRenderer.vue` pour la home~~ : obsolète, la home a un contrat à structure fixe (`specs/001-home-cms/`). `BlockRenderer` reste pour les articles.
+- [x] Cartes et étapes déjà extraites (`ProjectCards`, `MethodSection`, `AiOrchestra`, `StackList`).
 - [ ] HUD optionnel (progress %, phase, FPS) : retiré de la version Nuxt, à réintroduire en composant `<Hud>` si souhaité.
 - [ ] Tests : Vitest sur `useExperience` (morphPos, bornes de progress), Playwright sur le parcours scroll.
 - [ ] Perf mobile : valider la densité adaptative sur appareils réels, ajuster les seuils dans `useExperience.ts`.

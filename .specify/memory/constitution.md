@@ -49,13 +49,19 @@ saccadée.
 
 ### V. Contenu modulaire piloté par le CMS
 
-- Le contenu suit le contrat de blocs typés du README (`GET /api/v1/pages/{slug}`).
-- Chaque type de bloc DOIT correspondre à un composant dédié, rendu via `BlockRenderer`.
+- Pages à blocs libres (articles, chemin générique `GET /api/v1/pages/{slug}`) : le contenu suit
+  le contrat de blocs typés du README, et chaque type de bloc DOIT correspondre à un composant
+  dédié, rendu via `BlockRenderer`.
+- Pages à structure fixe (la home) : l'ordre, les ids et les réglages liés aux sections restent
+  dans le code ; seul le contenu vient du CMS, via un contrat indexé par id de section. Ce contrat
+  DOIT être validé par une garde partagée dans `shared/` et décrit par des fixtures valides et
+  invalides testées des deux côtés.
 - Le contenu de repli DOIT permettre de développer le front sans backend.
-- Toute évolution du contrat DOIT être reflétée des deux côtés (Laravel `backend/` et types
+- Toute évolution d'un contrat DOIT être reflétée des deux côtés (Laravel `backend/` et types
   `shared/`) dans la même feature.
 
-Raison : le CMS Laravel/Filament doit pouvoir piloter la page sans toucher au code front.
+Raison : le CMS Laravel/Filament doit pouvoir piloter le contenu sans toucher au code front, sans
+pouvoir casser une structure couplée au WebGL.
 
 ### VI. Tests et sécurité par conception
 
@@ -81,10 +87,10 @@ injections doivent être bloquées avant la prod.
 
 ## Flux de développement
 
-- Feature non triviale : design validé (EGM) dans `docs/designs/`, puis Spec Kit
-  `specify → clarify → plan → tasks → analyze → implement → converge`.
+- Feature non triviale : Spec Kit `specify → clarify → plan → tasks → analyze → implement →
+  converge`, en partant au besoin d'un design existant dans `docs/designs/`.
   Bug fix ou petite tâche : hors Spec Kit.
-- Spec Kit est la source de vérité. Chaque revue (goldfish, code, sécurité, analyze, converge)
+- Spec Kit est la source de vérité. Chaque revue (code, sécurité, analyze, converge)
   est transcrite dans `specs/<feature>/reviews/AAAA-MM-JJ-<type>.md` ; toute correction en
   découlant devient une tâche de `tasks.md` avant implémentation.
 - Une branche par feature, fusion dans `main` en `--no-ff` après vérifications vertes.
@@ -101,4 +107,4 @@ injections doivent être bloquées avant la prod.
 - `/speckit-plan` et `/speckit-analyze` DOIVENT vérifier la conformité à chaque principe ;
   toute dérogation est justifiée dans le plan (section complexité).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 1.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18

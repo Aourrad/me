@@ -6,7 +6,10 @@ use App\Http\Resources\Concerns\TransformsBlocks;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Page de contenu (landing) : miroir de l'interface CmsPage du frontend. */
+/**
+ * Page à blocs (pages/{slug}) : miroir de l'interface CmsPage du frontend.
+ * Ne sert pas la home (HomeController, contrat shared/homeContent.ts).
+ */
 class PageResource extends JsonResource
 {
     use TransformsBlocks;

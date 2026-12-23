@@ -1,7 +1,7 @@
 # ÉPURE — Backend CMS & environnement Docker
 
 API de contenu + administration **CMS** pour la landing/journal ÉPURE.
-Stack : **Laravel 11**, **Filament 3** (admin), **PostgreSQL 16**, le tout
+Stack : **Laravel 12**, **Filament 3** (admin), **PHP 8.4**, **PostgreSQL 16**, le tout
 **dockerisé** (dev + prod). Le frontend Nuxt consomme l'API et **retombe sur un
 contenu mock** si aucun backend n'est configuré — donc zéro couplage dur.
 
@@ -64,6 +64,7 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/articles`            | Liste (cartes, sans blocs) |
 | GET     | `/api/v1/articles/{slug}`     | Article complet (blocs) — 404 si absent/non publié |
 | GET     | `/api/v1/pages/{slug}`        | Page (seo + blocs) |
+| GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
 les interfaces `Article` / `CmsPage` du frontend.
@@ -97,22 +98,79 @@ make prod-up | prod-down | prod-migrate | prod-seed
 
 ## Production
 
+Les secrets vont dans un fichier `.env` **à la racine du dépôt** (à côté des
+`docker-compose*.yml`), ignoré par git : ne jamais le committer. Compose le lit à
+chaque commande `make prod-*`.
+
 ```bash
-APP_URL=https://votre-domaine make prod-up
+# .env (racine)
+APP_URL=https://votre-domaine
+APP_KEY=base64:…          # une seule fois : echo "base64:$(openssl rand -base64 32)"
+DB_PASSWORD=…             # ex. openssl rand -hex 24
+ADMIN_EMAIL=vous@votre-domaine
+ADMIN_PASSWORD=…          # pour le seed
+ADMIN_EMAILS=             # facultatif
+```
+
+```bash
+chmod 600 .env
+make prod-up
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api \
   php artisan migrate --seed --force
 ```
 
+| Variable         | Rôle |
+|------------------|------|
+| `APP_KEY`        | **obligatoire** : chiffre sessions et cookies ; la garder d'un déploiement à l'autre |
+| `DB_PASSWORD`    | **obligatoire** : mot de passe PostgreSQL |
+| `ADMIN_EMAIL`    | **obligatoire** : compte créé au seed, autorisé sur `/admin` |
+| `ADMIN_PASSWORD` | obligatoire au seed, qui échoue s'il est vide ou vaut `password` |
+| `ADMIN_EMAILS`   | autres comptes autorisés sur `/admin`, séparés par des virgules |
+| `SESSION_SECURE_COOKIE` | `true` par défaut ; `false` seulement pour un essai en HTTP hors `localhost` |
+
+PostgreSQL ne lit `DB_PASSWORD` qu'à la création du volume `pgdata` : sur une base
+existante, changer d'abord le mot de passe dans PostgreSQL
+(`make psql`, puis `\password epure`). Le `.env` racine s'applique aussi à la
+stack de dev.
+
+Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
+`password`, changer ce mot de passe.
+
+> **Attention** : ne pas reseeder une base en service. `db:seed` écrase les
+> articles de démo et la page `exemple`, éditions faites dans l'admin comprises.
+
+Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
+
 Tout passe par l'**edge** (:80). Points de vigilance prod :
-- définir un vrai `APP_KEY` (généré au démarrage) et changer `ADMIN_PASSWORD` ;
-- `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
-- restreindre `User::canAccessPanel()` (email/rôle) ;
-- placer un TLS devant l'edge (Traefik/Caddy/hébergeur).
+- le code est servi par l'image (`make prod-up` suffit à déployer) ; seuls
+  `storage/app` (volume `backend_storage`) et la base persistent ;
+- `opcache.validate_timestamps` reste à `1` (`docker/php/php.ini`, commun au dev
+  et à la prod) ;
+- placer un TLS devant l'edge (Traefik/Caddy/hébergeur). Le terminateur doit
+  envoyer `X-Forwarded-Proto: https` et conserver `Host` ; l'edge le transmet
+  (sinon il annonce son propre schéma) et Laravel génère des URL `https`.
+  Régler aussi `APP_URL=https://…`. L'en-tête étant cru tel quel, ne pas exposer
+  le port de l'edge à côté du terminateur. L'IP d'origine n'est pas encore
+  suivie : à régler dans `docker/edge/` (`real_ip`) au choix de l'hébergement,
+  sinon la limitation de connexion redevient commune à tous les visiteurs.
+
+Ancienne installation avec le volume `backend_code` : copier **avant** de le
+supprimer ses fichiers envoyés vers le nouveau volume, et reprendre son `APP_KEY` :
+
+```bash
+docker run --rm -v epure_backend_code:/old -v epure_backend_storage:/new alpine \
+  cp -a /old/storage/app/. /new/
+docker run --rm -v epure_backend_code:/old alpine grep '^APP_KEY=' /old/.env
+```
 
 ## Notes d'installation
 
-Ce dossier est un **squelette Laravel 11 “slim”** + le code métier. Les vendors
+Ce dossier est un **squelette Laravel 12 “slim”** + le code métier. Les vendors
 sont installés par Composer **au build/au premier démarrage** du conteneur
 (`entrypoint.sh`). Hors Docker : `composer install && php artisan key:generate &&
-php artisan migrate --seed`. Un `composer.lock` sera généré au premier
-`composer update` (à committer ensuite pour des builds reproductibles).
+php artisan migrate --seed`. Le `composer.lock` est versionné.
+
+`openspout/openspout` est aliasé (`5.16.2 as 4.33.0`) : openspout 4, exigé par
+Filament 3, est visé par un avis de sécurité sans correctif. Tant que l'alias est
+là, ne pas ajouter d'export XLSX Filament (il échouerait). À retirer dès que
+Filament accepte openspout 5 (voir `specs/001-home-cms/research.md`, R9).

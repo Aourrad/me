@@ -1,0 +1,137 @@
+{
+  "about": {
+    "title": "Pensé pour des workflows exigeants.",
+    "lead": "Plateformes, portails d'authentification centralisée, infrastructures GitOps. Chaque composant est modulaire et conçu pour le contrôle — l'ordre naît de la maîtrise, pas de l'effet."
+  },
+  "projets": {
+    "title": "Des systèmes en production.",
+    "lead": "Une sélection de réalisations, de l'architecture à la mise en ligne.",
+    "items": [
+      {
+        "k": "PROJET · 01",
+        "h": "Plateformes",
+        "p": "Portails clients, SSO Keycloak, back-office autonome, API documentée.",
+        "href": "#projets"
+      },
+      {
+        "k": "PROJET · 02",
+        "h": "Expériences",
+        "p": "WebGL, motion design, direction artistique. Le sur-mesure premium.",
+        "href": "#projets"
+      },
+      {
+        "k": "PROJET · 03",
+        "h": "Infrastructure",
+        "p": "Docker, Kubernetes, GitOps, CI/CD. Robuste, évolutif, monitoré.",
+        "href": "#projets"
+      }
+    ]
+  },
+  "methode": {
+    "title": "Du signal à la structure.",
+    "steps": [
+      {
+        "b": "Cadrage",
+        "p": "J'isole le vrai problème métier avant d'écrire une ligne de code."
+      },
+      {
+        "b": "Architecture",
+        "p": "Systèmes modulaires, testés, documentés — pensés pour évoluer."
+      },
+      {
+        "b": "Livraison",
+        "p": "Mise en production, monitoring, transfert de compétences."
+      }
+    ]
+  },
+  "ia": {
+    "title": "Des agents qui travaillent vraiment.",
+    "lead": "Assistants, systèmes agentiques et leur outillage : de l'orchestration à l'infrastructure, conçus pour la production.",
+    "hub": {
+      "k": "AGT.00 · ORCHESTRATION",
+      "h": "Orchestrateur d’agents",
+      "p": "Orchestrateur multi-agents : répartition des tâches, supervision, reprise sur erreur et parallélisation. Il coordonne toutes les briques autour de lui.",
+      "tags": [
+        "Agent orchestrator",
+        "Multi-agents"
+      ]
+    },
+    "nodes": [
+      {
+        "k": "AGT.01 · ASSISTANTS",
+        "h": "Assistants IA",
+        "p": "Assistants conversationnels branchés sur vos données et vos outils métier, avec garde-fous et traçabilité.",
+        "tags": [
+          "RAG",
+          "Tool use"
+        ]
+      },
+      {
+        "k": "AGT.02 · AGENTIQUE",
+        "h": "Agents autonomes",
+        "p": "Systèmes agentiques qui planifient, appellent des outils, vérifient leur travail et rendent la main quand il le faut.",
+        "tags": [
+          "Boucle de contrôle"
+        ]
+      },
+      {
+        "k": "AGT.03 · HARNESS",
+        "h": "Harness & studio",
+        "p": "Banc d’essai pour concevoir, outiller et évaluer des agents : prompts, outils, jeux d’évaluation, coûts.",
+        "tags": [
+          "Évals"
+        ]
+      },
+      {
+        "k": "AGT.04 · PROTOCOLES",
+        "h": "Serveurs MCP",
+        "p": "Serveurs Model Context Protocol qui exposent vos API, vos fichiers et vos bases aux modèles, de façon contrôlée.",
+        "tags": [
+          "MCP"
+        ]
+      },
+      {
+        "k": "AGT.05 · INFRA IA",
+        "h": "Passerelle & mémoire",
+        "p": "Routage multi-modèles, quotas et suivi des coûts ; recherche par graphe de connaissances pour des réponses sourcées.",
+        "tags": [
+          "LiteLLM",
+          "LightRAG"
+        ]
+      }
+    ]
+  },
+  "stack": {
+    "title": "Mesurable, du concept au pixel.",
+    "items": [
+      {
+        "k": "DOCKER",
+        "d": "Conteneurs reproductibles, du poste à la production."
+      },
+      {
+        "k": "KUBERNETES",
+        "d": "Orchestration, montée en charge, auto-réparation."
+      },
+      {
+        "k": "KEYCLOAK",
+        "d": "SSO, OIDC, identités centralisées et sécurisées."
+      },
+      {
+        "k": "NUXT",
+        "d": "SSR, SEO, front WebGL performant et typé."
+      },
+      {
+        "k": "LARAVEL",
+        "d": "API robuste, back-office, écosystème mûr."
+      },
+      {
+        "k": "GITOPS",
+        "d": "Déploiement déclaratif, versionné, auditable."
+      }
+    ]
+  },
+  "colophon": {
+    "title": "Sous le capot",
+    "body": "Le texte de cette page est éditable dans un back-office Laravel + Filament et servi par une API JSON. Le front Nuxt le rend côté serveur, valide sa forme, et garde une copie embarquée si l'API ne répond pas."
+  }
+}

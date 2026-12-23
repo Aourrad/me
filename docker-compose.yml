@@ -69,6 +69,7 @@ services:
     environment:
       # Client (navigateur) → API publiée sur :8000
       NUXT_PUBLIC_API_BASE: http://localhost:8000
+      NUXT_PUBLIC_CMS_ENABLED: "true"
       # SSR (conteneur web) → API via le réseau interne
       NUXT_API_INTERNAL_BASE: http://api-nginx
     volumes:

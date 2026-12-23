@@ -7,6 +7,9 @@
  *
  * Ce composable isole cet accès pour que le passage « contenu en dur → API »
  * ne touche qu'un seul endroit. Voir README pour le contrat d'API attendu.
+ *
+ * Ne sert PAS la home : elle a un contrat à structure fixe (useHomeContent,
+ * GET /api/v1/home, shared/homeContent.ts).
  */
 
 export interface CmsBlock {

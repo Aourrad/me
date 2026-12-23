@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\HomeContent;
+use App\Models\Page;
+use App\Models\User;
+use App\Support\HomeContentRules;
+use Database\Seeders\HomeContentSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class HomeContentPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(HomeContentSeeder::class);
+        $this->actingAs(User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => 'secret']));
+    }
+
+    public function test_save_produces_a_contract_valid_response(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.about.title', 'Titre édité')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $json = $this->getJson('/api/v1/home')->assertOk()->json();
+
+        $this->assertSame('Titre édité', $json['about']['title']);
+        $this->assertTrue(array_is_list($json['projets']['items']));
+        $this->assertTrue(array_is_list($json['methode']['steps']));
+        $this->assertStringNotContainsString('null', json_encode($json));
+        $this->assertTrue(Validator::make($json, HomeContentRules::rules())->passes());
+    }
+
+    public function test_fourth_step_is_refused(): void
+    {
+        $steps = HomeContentRules::normalize($this->homeFixture())['methode']['steps'];
+        $steps[] = ['b' => 'Suivi', 'p' => 'Une étape de trop.'];
+
+        Livewire::test(HomeContent::class)
+            ->set('data.methode.steps', $steps)
+            ->call('save')
+            ->assertHasErrors();
+
+        $this->getJson('/api/v1/home')->assertJsonCount(3, 'methode.steps');
+    }
+
+    public function test_javascript_link_is_refused(): void
+    {
+        $items = $this->homeFixture()['projets']['items'];
+        $items[0]['href'] = 'javascript:alert(1)';
+
+        Livewire::test(HomeContent::class)
+            ->set('data.projets.items', $items)
+            ->call('save')
+            ->assertHasErrors();
+    }
+
+    #[DataProvider('duplicatedLists')]
+    public function test_duplicate_label_error_is_attached_to_the_field(string $list): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        [$first, $second] = array_keys($page->get("data.$list"));
+
+        $page->set("data.$list.$second.k", $page->get("data.$list.$first.k"))
+            ->call('save')
+            ->assertHasErrors(["data.$list.$second.k"])
+            ->assertDispatched('form-validation-error', livewireId: $page->instance()->getId());
+    }
+
+    public static function duplicatedLists(): array
+    {
+        return [['projets.items'], ['ia.nodes'], ['stack.items']];
+    }
+
+    public function test_too_long_tag_error_is_attached_to_the_tags_field(): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        $node = array_keys($page->get('data.ia.nodes'))[1];
+        $tags = ['court', str_repeat('x', 31)];
+
+        $page->set("data.ia.nodes.$node.tags", $tags)
+            ->set('data.ia.hub.tags', $tags)
+            ->call('save')
+            ->assertHasErrors(["data.ia.nodes.$node.tags", 'data.ia.hub.tags']);
+    }
+
+    public function test_home_can_be_saved_without_any_stored_content(): void
+    {
+        Page::query()->delete();
+
+        Livewire::test(HomeContent::class)
+            ->assertCount('data.methode.steps', 3)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()->assertExactJson($this->homeFixture());
+    }
+
+    public function test_saving_untouched_form_keeps_stored_content(): void
+    {
+        $sections = $this->homeFixture();
+        $sections['about']['title'] = 'Titre en base';
+        Page::where('slug', 'home')->first()->update(['sections' => $sections]);
+
+        Livewire::test(HomeContent::class)->call('save')->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()->assertJsonPath('about.title', 'Titre en base');
+    }
+}
