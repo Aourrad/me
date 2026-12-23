@@ -105,4 +105,4 @@ MVP = Phases 1–3 (US1) : la home sert le contenu CMS avec repli. Puis US2 (éd
 - [ ] T048 Compléter T039 : toutes les erreurs du second validateur (index numériques contre clés UUID des Repeater, dont tags > 30 caractères) doivent s'afficher ; règles sur les champs ou remappage, test Livewire (revue code 3)
 - [ ] T049 Configurer les proxys de confiance (backend/bootstrap/app.php) et `SESSION_SECURE_COOKIE` en prod : la limitation de connexion est partagée par tous les visiteurs (revue sécurité S6, S5 partiel)
 - [X] T050 CI : `permissions: { contents: read }` et actions tierces épinglées par SHA dans .github/workflows/ci.yml (revue sécurité S8)
-- [ ] T051 Stabiliser e2e « reduced-motion : navigation clavier » (e2e/home.spec.ts), intermittent avant le lot A (17/20 sur c050c5b) ; surveiller aussi « scroll-spy » ; le job e2e de la CI est bloquant per FR-015, SC-005 (rapport lot A)
+- [X] T051 Stabiliser e2e « reduced-motion : navigation clavier » (e2e/home.spec.ts), intermittent avant le lot A (17/20 sur c050c5b) ; surveiller aussi « scroll-spy » ; le job e2e de la CI est bloquant per FR-015, SC-005 (rapport lot A)

@@ -1,4 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+// `.nav a.active` existe dès le HTML SSR : il ne prouve pas que le JS est monté.
+// `--footer-h` n'est posé que par onMounted (listeners clavier et scroll-spy compris).
+const mounted = (page: Page) => expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
 
 test('le texte des sections est rendu (SSR / SEO)', async ({ page }) => {
   await page.goto('/')
@@ -12,9 +16,11 @@ test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
   const page = await ctx.newPage()
   await page.goto('/')
   const studio = page.locator('.nav a', { hasText: 'Profil' })
+  await mounted(page)
   await expect(studio).toHaveClass(/active/) // actif en haut de page
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  await expect(studio).not.toHaveClass(/active/, { timeout: 8000 }) // le spy a suivi
+  // Une section précise, pas le bas de page : là, seul le footer est à l'écran.
+  await page.locator('#about').evaluate(el => el.scrollIntoView())
+  await expect(page.locator('.nav a', { hasText: 'À propos' })).toHaveClass(/active/) // le spy a suivi
   await ctx.close()
 })
 
@@ -22,14 +28,10 @@ test('reduced-motion : la navigation clavier fait défiler (scroll natif, A5)', 
   const ctx = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await ctx.newPage()
   await page.goto('/')
-  // Attendre l'hydratation client : la classe active est posée par le JS monté,
-  // donc le listener clavier (A5) l'est aussi.
-  await expect(page.locator('.nav a.active')).toBeVisible()
+  await mounted(page)
   const before = await page.evaluate(() => window.scrollY)
   await page.keyboard.press('ArrowDown')
-  await page.waitForTimeout(800)
-  const after = await page.evaluate(() => window.scrollY)
-  expect(after).toBeGreaterThan(before)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
   await ctx.close()
 })
 
