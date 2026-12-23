@@ -114,6 +114,9 @@ class HomeContent extends Page implements HasForms
         try {
             Validator::make(['data' => $data], HomeContentRules::rules('data.'))->validate();
         } catch (ValidationException $e) {
+            // Validator::make contourne InteractsWithForms::validate : sans ceci, l'onglet fautif ne s'ouvre pas.
+            $this->dispatch('form-validation-error', livewireId: $this->getId());
+
             throw ValidationException::withMessages(collect($e->errors())
                 ->mapWithKeys(fn (array $messages, string $key) => [$this->formKey($key) => $messages])
                 ->all());

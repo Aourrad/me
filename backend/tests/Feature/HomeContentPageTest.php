@@ -72,7 +72,8 @@ class HomeContentPageTest extends TestCase
 
         $page->set("data.$list.$second.k", $page->get("data.$list.$first.k"))
             ->call('save')
-            ->assertHasErrors(["data.$list.$second.k"]);
+            ->assertHasErrors(["data.$list.$second.k"])
+            ->assertDispatched('form-validation-error', livewireId: $page->instance()->getId());
     }
 
     public static function duplicatedLists(): array
@@ -102,5 +103,16 @@ class HomeContentPageTest extends TestCase
             ->assertHasNoErrors();
 
         $this->getJson('/api/v1/home')->assertOk()->assertExactJson($this->homeFixture());
+    }
+
+    public function test_saving_untouched_form_keeps_stored_content(): void
+    {
+        $sections = $this->homeFixture();
+        $sections['about']['title'] = 'Titre en base';
+        Page::where('slug', 'home')->first()->update(['sections' => $sections]);
+
+        Livewire::test(HomeContent::class)->call('save')->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()->assertJsonPath('about.title', 'Titre en base');
     }
 }
