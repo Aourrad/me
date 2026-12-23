@@ -7,7 +7,7 @@
 ## Summary
 
 La home lit son contenu (à propos, projets, méthode, IA, stack, colophon) depuis `GET /api/v1/home`
-(Laravel 11 + Filament 3.2), validé par une garde TS pure partagée (`shared/homeContent.ts`).
+(Laravel 12 + Filament 3.3), validé par une garde TS pure partagée (`shared/homeContent.ts`).
 Échec, contenu invalide ou plus de 1500 ms : repli global sur `shared/home-content.json`,
 indicateur `cms|fallback|static`. Structure, `profile` et SEO restent dans le code. Un jeu de
 règles Laravel unique (`HomeContentRules`) et une liste de variantes invalides partagée alignent
@@ -15,9 +15,9 @@ Filament et le front. CI GitHub Actions avec Playwright en dernière version.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.6 (Nuxt 4.2, Vue 3.5) ; PHP 8.2 (Laravel 11.9, Filament 3.2)
+**Language/Version**: TypeScript 5.6 (Nuxt 4.2, Vue 3.5) ; PHP 8.4 (Laravel 12, Filament 3.3, openspout 5 par alias Composer, voir research R9)
 
-**Primary Dependencies**: Nuxt (`useAsyncData`, `$fetch`/ofetch), Filament Forms (Tabs, Repeater), PHPUnit 11 ; `@playwright/test` mis à jour en `latest` (1.66.1 au 2026-12-19, FR-017). Aucune nouvelle dépendance runtime.
+**Primary Dependencies**: Nuxt (`useAsyncData`, `$fetch`/ofetch), Filament Forms (Tabs, Repeater), PHPUnit 11 ; `@playwright/test` mis à jour en `latest` (1.66.1 au 2026-12-19, FR-017). T035 : `filament/spatie-laravel-media-library-plugin` (déjà utilisé par `ArticleResource`, jamais déclaré) et alias `openspout/openspout` ; aucune autre nouvelle dépendance runtime.
 
 **Storage**: table `pages` existante, nouvelle colonne JSON nullable `sections` (ligne `slug = home`)
 
