@@ -187,5 +187,70 @@
     "name": "colophon body de 601 caractères",
     "path": "colophon.body",
     "value": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  {
+    "name": "href /\\hôte",
+    "path": "projets.items.0.href",
+    "value": "/\\evil.example"
+  },
+  {
+    "name": "href /<tab>/hôte",
+    "path": "projets.items.0.href",
+    "value": "/\t/evil.example"
+  },
+  {
+    "name": "href /<LF>/hôte",
+    "path": "projets.items.0.href",
+    "value": "/\n/evil.example"
+  },
+  {
+    "name": "href /<CR>/hôte",
+    "path": "projets.items.0.href",
+    "value": "/\r/evil.example"
+  },
+  {
+    "name": "href avec saut de ligne final",
+    "path": "projets.items.0.href",
+    "value": "/contact\n"
+  },
+  {
+    "name": "href https avec espace",
+    "path": "projets.items.0.href",
+    "value": "https://exemple.fr/a b"
+  },
+  {
+    "name": "href ancre avec BOM",
+    "path": "projets.items.0.href",
+    "value": "#a\ufeff"
+  },
+  {
+    "name": "img /\\hôte",
+    "path": "projets.items.0.img",
+    "value": "/\\evil.example/a.png"
+  },
+  {
+    "name": "img /<tab>/hôte",
+    "path": "projets.items.0.img",
+    "value": "/\t/evil.example/a.png"
+  },
+  {
+    "name": "img /<LF>/hôte",
+    "path": "projets.items.0.img",
+    "value": "/\n/evil.example/a.png"
+  },
+  {
+    "name": "img /<CR>/hôte",
+    "path": "projets.items.0.img",
+    "value": "/\r/evil.example/a.png"
+  },
+  {
+    "name": "img avec saut de ligne final",
+    "path": "projets.items.0.img",
+    "value": "/a.png\n"
+  },
+  {
+    "name": "title de 121 caractères avec emoji",
+    "path": "about.title",
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🚀"
   }
 ]

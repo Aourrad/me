@@ -17,6 +17,14 @@ class HomeContentRulesTest extends TestCase
         $this->assertTrue($v->passes(), json_encode($v->errors()->all()));
     }
 
+    #[DataProvider('validVariants')]
+    public function test_accepts_valid_variant(array $variant): void
+    {
+        $data = $this->applyVariant($this->homeFixture(), $variant);
+
+        $this->assertTrue(Validator::make($data, HomeContentRules::rules())->passes(), $variant['name']);
+    }
+
     #[DataProvider('invalidVariants')]
     public function test_rejects_invalid_variant(array $variant): void
     {

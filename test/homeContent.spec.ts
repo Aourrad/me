@@ -3,10 +3,15 @@ import { describe, it, expect } from 'vitest'
 import { isHomeContent, applyVariant, type InvalidVariant } from '../shared/homeContent'
 import valid from '../shared/home-content.json'
 import variants from '../shared/home-content.invalid.json'
+import validVariants from '../shared/home-content.valid.json'
 
 describe('isHomeContent', () => {
   it('accepte la fixture valide', () => {
     expect(isHomeContent(valid)).toBe(true)
+  })
+
+  it.each((validVariants as InvalidVariant[]).map(v => [v.name, v] as const))('accepte : %s', (_, v) => {
+    expect(isHomeContent(applyVariant(valid, v))).toBe(true)
   })
 
   it('ignore les clés inconnues', () => {
@@ -38,7 +43,7 @@ describe('applyVariant', () => {
 
 // Le build API (contexte ./backend) ne voit pas shared/ : les copies doivent rester identiques.
 describe('copies backend', () => {
-  it.each(['home-content.json', 'home-content.invalid.json'])('%s identique', (f) => {
+  it.each(['home-content.json', 'home-content.valid.json', 'home-content.invalid.json'])('%s identique', (f) => {
     expect(readFileSync(`backend/database/data/${f}`, 'utf8')).toBe(readFileSync(`shared/${f}`, 'utf8'))
   })
 })

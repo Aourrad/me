@@ -10,6 +10,6 @@ du [design](../../../docs/designs/home-cms.md#contrat-get-apiv1home).
 | 404 | ligne `home` ou `sections` absente |
 
 Règles (résumé) : `str(1..N)` texte non vide borné ; `lien` = `https://…` | `/` non suivi de `/` | `#…` ;
-`chemin` = `/` non suivi de `/` ; `k` unique par liste ; aucun `null` ; textes rendus sans `v-html`.
+`chemin` = `/` non suivi de `/` ; ni blanc ni `/\` dans un lien ou un chemin ; longueurs en points de code ; `k` unique par liste ; aucun `null` ; textes rendus sans `v-html`.
 
 Le front ajoute `source`/`reason` côté client : ils ne font pas partie de la réponse.

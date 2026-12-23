@@ -9,11 +9,15 @@ namespace App\Support;
  */
 class HomeContentRules
 {
-    /** https://…, chemin local "/x" (pas "//"), ou ancre "#…". */
-    public const LINK = '/^(https:\/\/.+|\/(?!\/).*|#.*)$/';
+    /**
+     * https://…, chemin local "/x" (pas "//"), ou ancre "#…". Aucun blanc, et pas de "/\" :
+     * le navigateur retire tab/LF/CR et lit "\" comme "/", soit "//hôte".
+     * \x{FEFF} : blanc pour JS, pas pour PCRE.
+     */
+    public const LINK = '/^(https:\/\/[^\s\x{FEFF}]+|\/(?![\/\\\\])[^\s\x{FEFF}]*|#[^\s\x{FEFF}]*)$/uD';
 
     /** Chemin local uniquement (aucune image tierce). */
-    public const PATH = '/^\/(?!\/)/';
+    public const PATH = '/^\/(?![\/\\\\])[^\s\x{FEFF}]*$/uD';
 
     /** @param string $prefix préfixe des clés (ex. "data." pour un formulaire Filament) */
     public static function rules(string $prefix = ''): array

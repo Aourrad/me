@@ -20,6 +20,14 @@ abstract class TestCase extends BaseTestCase
         return collect($variants)->mapWithKeys(fn ($v) => [$v['name'] => [$v]])->all();
     }
 
+    /** Variantes valides partagées aux limites du contrat (même format). */
+    public static function validVariants(): array
+    {
+        $variants = json_decode(file_get_contents(__DIR__.'/../database/data/home-content.valid.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        return collect($variants)->mapWithKeys(fn ($v) => [$v['name'] => [$v]])->all();
+    }
+
     /** Même sémantique que applyVariant() de shared/homeContent.ts. */
     protected function applyVariant(array $base, array $variant): array
     {

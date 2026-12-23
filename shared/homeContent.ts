@@ -18,14 +18,16 @@ export type HomeContent = {
 
 type Obj = Record<string, unknown>
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x)
-const str = (x: unknown, max: number) => typeof x === 'string' && x.length >= 1 && x.length <= max
+// longueur en points de code, comme `max:` de Laravel (un emoji compte pour 1, pas 2)
+const str = (x: unknown, max: number) => typeof x === 'string' && x.length >= 1 && [...x].length <= max
 const list = (x: unknown, min: number, max: number, item: (v: unknown) => boolean): x is unknown[] =>
   Array.isArray(x) && x.length >= min && x.length <= max && x.every(item)
 const uniqueK = (xs: unknown[]) => new Set(xs.map(x => (x as Obj).k)).size === xs.length
 
 // lien : https://…, chemin local "/x" (pas "//"), ou ancre "#…". chemin : local uniquement.
-const LINK = /^(https:\/\/.+|\/(?!\/).*|#.*)$/
-const PATH = /^\/(?!\/)/
+// Aucun blanc, et pas de "/\" : le navigateur retire tab/LF/CR et lit "\" comme "/", soit "//hôte".
+const LINK = /^(https:\/\/[^\s]+|\/(?![\/\\])[^\s]*|#[^\s]*)$/
+const PATH = /^\/(?![\/\\])[^\s]*$/
 const link = (x: unknown) => typeof x === 'string' && LINK.test(x)
 const path = (x: unknown) => typeof x === 'string' && PATH.test(x)
 
