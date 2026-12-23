@@ -140,10 +140,13 @@ Tout passe par l'**edge** (:80). Points de vigilance prod :
 - le code est servi par l'image (`make prod-up` suffit à déployer) ; seuls
   `storage/app` (volume `backend_storage`) et la base persistent ;
 - `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
-- placer un TLS devant l'edge (Traefik/Caddy/hébergeur). L'edge ne fait alors
-  pas encore suivre l'IP ni le schéma d'origine de ce terminateur : à régler dans
-  `docker/edge/_proxy.inc` (`real_ip`) au choix de l'hébergement, sinon la
-  limitation de connexion redevient commune à tous les visiteurs.
+- placer un TLS devant l'edge (Traefik/Caddy/hébergeur). Le terminateur doit
+  envoyer `X-Forwarded-Proto: https` et conserver `Host` ; l'edge le transmet
+  (sinon il annonce son propre schéma) et Laravel génère des URL `https`.
+  Régler aussi `APP_URL=https://…`. L'en-tête étant cru tel quel, ne pas exposer
+  le port de l'edge à côté du terminateur. L'IP d'origine n'est pas encore
+  suivie : à régler dans `docker/edge/` (`real_ip`) au choix de l'hébergement,
+  sinon la limitation de connexion redevient commune à tous les visiteurs.
 
 Ancienne installation avec le volume `backend_code` : copier **avant** de le
 supprimer ses fichiers envoyés vers le nouveau volume, et reprendre son `APP_KEY` :

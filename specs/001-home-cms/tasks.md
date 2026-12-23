@@ -106,5 +106,5 @@ MVP = Phases 1–3 (US1) : la home sert le contenu CMS avec repli. Puis US2 (éd
 - [X] T049 Configurer les proxys de confiance (backend/bootstrap/app.php) et `SESSION_SECURE_COOKIE` en prod : la limitation de connexion est partagée par tous les visiteurs (revue sécurité S6, S5 partiel)
 - [X] T050 CI : `permissions: { contents: read }` et actions tierces épinglées par SHA dans .github/workflows/ci.yml (revue sécurité S8)
 - [X] T051 Stabiliser e2e « reduced-motion : navigation clavier » (e2e/home.spec.ts), intermittent avant le lot A (17/20 sur c050c5b) ; surveiller aussi « scroll-spy » ; le job e2e de la CI est bloquant per FR-015, SC-005 (rapport lot A)
-- [ ] T052 Passer la CI en Node 24 (.github/workflows/ci.yml) : `npm ci` échoue avec le lock sous Node 20 et 22 (revue lot F)
-- [ ] T053 Conserver le schéma HTTPS d'un terminateur TLS amont : docker/edge/_proxy.inc écrase `X-Forwarded-Proto` par `http`, l'admin serait bloqué en contenu mixte ; vérifier les URL générées et documenter dans backend/README.md (revue lot F)
+- [X] T052 Passer la CI en Node 24 (.github/workflows/ci.yml) : `npm ci` échoue avec le lock sous Node 20 et 22 (revue lot F)
+- [X] T053 Conserver le schéma HTTPS d'un terminateur TLS amont : docker/edge/_proxy.inc écrase `X-Forwarded-Proto` par `http`, l'admin serait bloqué en contenu mixte ; vérifier les URL générées et documenter dans backend/README.md (revue lot F)
