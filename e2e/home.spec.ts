@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Browser, type Page } from '@playwright/test'
 
 // `.nav a.active` existe dès le HTML SSR : il ne prouve pas que le JS est monté.
 // `--footer-h` n'est posé que par onMounted (listeners clavier et scroll-spy compris).
@@ -46,23 +46,73 @@ test('home CMS : contenu embarqué sans backend, structure et colophon dans le H
   expect(html).toContain('CADRAGE') // HUD Méthode dérivé de steps[i].b
 })
 
+// Ouvre la page montée, avec un colophon de 600 caractères (SC-006) si demandé.
+async function openHome(browser: Browser, viewport: { width: number, height: number }, longColophon = true) {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport })
+  const page = await ctx.newPage()
+  await page.goto('/')
+  await mounted(page)
+  if (longColophon) {
+    await page.locator('.ftr-colo-body').evaluate(el => { el.textContent = 'Colophon. '.repeat(60) })
+    // La page a remesuré le footer agrandi.
+    await expect.poll(() => page.evaluate(() => {
+      const h = document.querySelector<HTMLElement>('.ftr')!.offsetHeight
+      return document.querySelector('.content')!.getAttribute('style')!.includes(`--footer-h: ${h}px`)
+    })).toBe(true)
+  }
+  return { ctx, page }
+}
+
+// En entier à l'écran et non recouvert.
+const visible = (n: Element) => {
+  const r = n.getBoundingClientRect()
+  return r.top >= 0 && r.bottom <= innerHeight
+    && n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+}
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   test(`footer entièrement atteignable à ${viewport.width}x${viewport.height} (colophon de 600 caractères)`, async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport })
-    const page = await ctx.newPage()
-    await page.goto('/')
-    await mounted(page)
-    await page.locator('.ftr-colo-body').evaluate(el => { el.textContent = 'Colophon. '.repeat(60) })
+    const { ctx, page } = await openHome(browser, viewport)
     for (const sel of ['.ftr-word', '.ftr-mail', '.ftr-colo-body', '.ftr-base']) {
-      const el = page.locator(sel)
-      // Atteignable = amené à l'écran par le scroll, en entier et non recouvert.
-      await expect.poll(() => el.evaluate((n) => {
-        n.scrollIntoView({ block: 'center' })
-        const r = n.getBoundingClientRect()
-        const inside = r.top >= 0 && r.bottom <= innerHeight
-        return inside && n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
-      }), { message: sel }).toBe(true)
+      // Atteignable = au moins une position de scroll le montre en entier.
+      const reached = await page.evaluate(([sel, visible]) => {
+        const n = document.querySelector(sel)!
+        const ok = new Function(`return (${visible})`)() as (n: Element) => boolean
+        for (let y = document.documentElement.scrollHeight - innerHeight; y >= 0; y -= 40) {
+          scrollTo({ top: y, behavior: 'instant' })
+          if (ok(n)) return true
+        }
+        return false
+      }, [sel, visible.toString()] as const)
+      expect(reached, sel).toBe(true)
+    }
+    await ctx.close()
+  })
+
+  test(`« Me contacter » montre le nom et l'e-mail à ${viewport.width}x${viewport.height}`, async ({ browser }) => {
+    const { ctx, page } = await openHome(browser, viewport)
+    await page.locator('.cta').click()
+    for (const sel of ['.ftr-word', '.ftr-mail']) {
+      await expect.poll(() => page.locator(sel).evaluate(visible), { message: sel }).toBe(true)
     }
     await ctx.close()
   })
 }
+
+test('footer plus haut que l’écran : révélé sous le contenu, puis le reste défile (1280x720)', async ({ browser }) => {
+  const { ctx, page } = await openHome(browser, { width: 1280, height: 720 })
+  const ftr = () => page.locator('.ftr').evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: r.height }
+  })
+  expect((await ftr()).height).toBeGreaterThan(720)
+  // Mi-révélation : le contenu couvre la moitié haute, le footer est déjà épinglé en haut.
+  await page.evaluate(() => {
+    const c = document.querySelector('.content')!
+    scrollTo({ top: scrollY + c.getBoundingClientRect().bottom - innerHeight / 2, behavior: 'instant' })
+  })
+  expect((await ftr()).top).toBe(0)
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  expect((await ftr()).bottom).toBe(720)
+  await ctx.close()
+})

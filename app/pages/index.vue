@@ -122,10 +122,12 @@ onMounted(() => {
   if (contentEl && ftrEl) {
     const measure = () => {
       footerH.value = ftrEl.offsetHeight
-      // Plus haut que l'écran : épinglé, son haut serait inatteignable → il repasse dans le flux.
-      const tall = footerH.value > document.documentElement.clientHeight
-      ftrEl.classList.toggle('flow', tall)
-      contentEl.classList.toggle('flow', tall)
+      // Plus haut que l'écran : fixé, son haut serait inatteignable. Il passe en sticky,
+      // épinglé haut en haut le temps de la révélation, puis défile (--ftr-bottom < 0).
+      const overflow = footerH.value - document.documentElement.clientHeight
+      ftrEl.classList.toggle('flow', overflow > 0)
+      contentEl.classList.toggle('flow', overflow > 0)
+      ftrEl.style.setProperty('--ftr-bottom', `${-overflow}px`)
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
       const max = document.body.scrollHeight - innerHeight - footerH.value
       sectionTops = navLinks.map(l => {
@@ -371,7 +373,7 @@ provide('smoothScroll', scrollToSection)
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
-    <!-- Ancre « contact » : bas de page (le footer épinglé y est entièrement révélé) -->
+    <!-- Ancre « contact » : là où le haut du footer est révélé (bas de page, sauf footer plus haut que l'écran) -->
     <span id="contact" class="contact-anchor" aria-hidden="true" />
     </div>
 
@@ -391,7 +393,7 @@ provide('smoothScroll', scrollToSection)
   background: var(--bg);
   margin-bottom: var(--footer-h, 0px);
 }
-/* Footer dans le flux : il occupe déjà sa place, pas de marge de révélation. */
+/* Footer sticky (dans le flux) : il occupe déjà sa place, pas de marge de révélation. */
 .content.flow { margin-bottom: 0; }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
@@ -574,4 +576,6 @@ provide('smoothScroll', scrollToSection)
 @media (max-width: 760px) { .hold { height: 140vh; height: 140svh; } }
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
+/* Footer plus haut que l'écran : viser sa fin ferait sortir nom et e-mail par le haut. */
+.content.flow .contact-anchor { bottom: 0; }
 </style>
