@@ -44,6 +44,7 @@ test('home CMS : contenu embarqué sans backend, structure et colophon dans le H
   expect(html).toContain('Sous le capot')
   expect(html).toContain('Contenu embarqué')
   expect(html).toContain('CADRAGE') // HUD Méthode dérivé de steps[i].b
+  expect(html).toContain('href="https://github.com/Aourrad/me"') // FR-011
 })
 
 // Ouvre la page montée, avec un colophon de 600 caractères (SC-006) si demandé.

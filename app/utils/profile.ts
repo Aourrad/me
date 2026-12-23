@@ -10,7 +10,7 @@ export const profile = {
   email: 'aourrad75@gmail.com',
   location: 'Paris',
   github: 'https://github.com/Aourrad',
-  repo: '', // À REMPLIR : URL du dépôt GitHub public du site (lien du colophon)
+  repo: 'https://github.com/Aourrad/me', // Dépôt public du site (lien du colophon)
   linkedin: '', // À REMPLIR : URL du profil LinkedIn
   cv: '', // À REMPLIR : chemin d'un PDF dans public/ (ex. /cv-amirouche-ourrad.pdf)
 } as const
