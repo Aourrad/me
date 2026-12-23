@@ -18,6 +18,8 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Édition du contenu de la home (ligne pages.slug = home, colonne sections).
@@ -40,7 +42,9 @@ class HomeContent extends Page implements HasForms
 
     public function mount(): void
     {
-        $this->form->fill(PageModel::where('slug', 'home')->first()?->sections ?? []);
+        // Sans contenu en base (pas de seed), partir de la fixture : les 3 étapes ne sont pas ajoutables.
+        $this->form->fill(PageModel::where('slug', 'home')->first()?->sections
+            ?: json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR));
     }
 
     public function form(Form $form): Form
@@ -107,11 +111,38 @@ class HomeContent extends Page implements HasForms
         $data = HomeContentRules::normalize($this->form->getState());
 
         // Autorité côté serveur : mêmes règles que la garde du front (distinct sur k, bornes, formats).
-        Validator::make(['data' => $data], HomeContentRules::rules('data.'))->validate();
+        try {
+            Validator::make(['data' => $data], HomeContentRules::rules('data.'))->validate();
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(collect($e->errors())
+                ->mapWithKeys(fn (array $messages, string $key) => [$this->formKey($key) => $messages])
+                ->all());
+        }
 
         PageModel::updateOrCreate(['slug' => 'home'], ['sections' => $data]);
 
         Notification::make()->success()->title('Contenu de la home enregistré')->send();
+    }
+
+    /**
+     * Clé du validateur (listes réindexées) vers clé du champ (UUID des Repeater),
+     * sinon le message ne s'affiche nulle part. Un mot-clé renvoie au champ « tags ».
+     */
+    private function formKey(string $key): string
+    {
+        $node = $this->data;
+        $path = [];
+
+        foreach (explode('.', preg_replace('/(\.tags)\.\d+$/', '$1', Str::after($key, 'data.'))) as $segment) {
+            if (is_numeric($segment)) {
+                $segment = array_keys($node)[$segment];
+            }
+
+            $path[] = $segment;
+            $node = $node[$segment] ?? null;
+        }
+
+        return 'data.'.implode('.', $path);
     }
 
     protected function getFormActions(): array

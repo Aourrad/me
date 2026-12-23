@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\HomeContent;
+use App\Models\Page;
 use App\Models\User;
 use App\Support\HomeContentRules;
 use Database\Seeders\HomeContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class HomeContentPageTest extends TestCase
@@ -60,5 +62,45 @@ class HomeContentPageTest extends TestCase
             ->set('data.projets.items', $items)
             ->call('save')
             ->assertHasErrors();
+    }
+
+    #[DataProvider('duplicatedLists')]
+    public function test_duplicate_label_error_is_attached_to_the_field(string $list): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        [$first, $second] = array_keys($page->get("data.$list"));
+
+        $page->set("data.$list.$second.k", $page->get("data.$list.$first.k"))
+            ->call('save')
+            ->assertHasErrors(["data.$list.$second.k"]);
+    }
+
+    public static function duplicatedLists(): array
+    {
+        return [['projets.items'], ['ia.nodes'], ['stack.items']];
+    }
+
+    public function test_too_long_tag_error_is_attached_to_the_tags_field(): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        $node = array_keys($page->get('data.ia.nodes'))[1];
+        $tags = ['court', str_repeat('x', 31)];
+
+        $page->set("data.ia.nodes.$node.tags", $tags)
+            ->set('data.ia.hub.tags', $tags)
+            ->call('save')
+            ->assertHasErrors(["data.ia.nodes.$node.tags", 'data.ia.hub.tags']);
+    }
+
+    public function test_home_can_be_saved_without_any_stored_content(): void
+    {
+        Page::query()->delete();
+
+        Livewire::test(HomeContent::class)
+            ->assertCount('data.methode.steps', 3)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()->assertExactJson($this->homeFixture());
     }
 }
