@@ -138,6 +138,7 @@ Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
 
 > **Attention** : ne pas reseeder une base en service. `db:seed` écrase les
 > articles de démo et la page `exemple`, éditions faites dans l'admin comprises.
+
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 
 Tout passe par l'**edge** (:80). Points de vigilance prod :
