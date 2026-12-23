@@ -20,7 +20,7 @@ npm run dev               # http://localhost:3000
 
 Build : `npm run build && npm run preview`. Typecheck : `npm run typecheck`.
 
-Production : fournir `APP_URL`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` (voir `backend/README.md`, « Production »).
+Production : fournir `APP_URL`, `APP_KEY`, `DB_PASSWORD`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans un `.env` racine non commité (voir `backend/README.md`, « Production »).
 
 ## Structure (Nuxt 4)
 

@@ -11,12 +11,11 @@ fi
 # Dépendances (dev : le volume ne contient pas vendor au premier run)
 if [ ! -d vendor ]; then
     echo "→ composer install…"
-    composer install --no-interaction --prefer-dist --no-progress \
-        || composer update --no-interaction --prefer-dist --no-progress
+    composer install --no-interaction --prefer-dist --no-progress
 fi
 
 # Clé d'application
-if ! grep -q '^APP_KEY=base64' .env 2>/dev/null; then
+if [ -z "$APP_KEY" ] && ! grep -q '^APP_KEY=base64' .env 2>/dev/null; then
     php artisan key:generate --force || true
 fi
 
@@ -39,6 +38,8 @@ php artisan filament:assets 2>/dev/null || true
 # Optimisations en production
 if [ "$APP_ENV" = "production" ]; then
     php artisan optimize 2>/dev/null || true
+    # Les commandes ci-dessus tournent en root ; php-fpm écrit en www-data.
+    chown -R www-data:www-data storage bootstrap/cache
 fi
 
 exec "$@"

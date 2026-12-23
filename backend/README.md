@@ -97,28 +97,62 @@ make prod-up | prod-down | prod-migrate | prod-seed
 
 ## Production
 
+Les secrets vont dans un fichier `.env` **à la racine du dépôt** (à côté des
+`docker-compose*.yml`), ignoré par git : ne jamais le committer. Compose le lit à
+chaque commande `make prod-*`.
+
 ```bash
-export ADMIN_EMAIL=vous@votre-domaine
-read -rs ADMIN_PASSWORD && export ADMIN_PASSWORD   # saisi sans écho ni historique
-APP_URL=https://votre-domaine make prod-up
+# .env (racine)
+APP_URL=https://votre-domaine
+APP_KEY=base64:…          # une seule fois : echo "base64:$(openssl rand -base64 32)"
+DB_PASSWORD=…             # ex. openssl rand -hex 24
+ADMIN_EMAIL=vous@votre-domaine
+ADMIN_PASSWORD=…          # pour le seed
+ADMIN_EMAILS=             # facultatif
+```
+
+```bash
+chmod 600 .env
+make prod-up
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api \
   php artisan migrate --seed --force
 ```
 
 | Variable         | Rôle |
 |------------------|------|
-| `ADMIN_EMAIL`    | compte créé au seed, autorisé sur `/admin` (défaut `admin@epure.studio`) |
-| `ADMIN_PASSWORD` | **obligatoire** : le seed échoue s'il est vide ou vaut `password` |
+| `APP_KEY`        | **obligatoire** : chiffre sessions et cookies ; la garder d'un déploiement à l'autre |
+| `DB_PASSWORD`    | **obligatoire** : mot de passe PostgreSQL |
+| `ADMIN_EMAIL`    | **obligatoire** : compte créé au seed, autorisé sur `/admin` |
+| `ADMIN_PASSWORD` | obligatoire au seed, qui échoue s'il est vide ou vaut `password` |
 | `ADMIN_EMAILS`   | autres comptes autorisés sur `/admin`, séparés par des virgules |
+| `SESSION_SECURE_COOKIE` | `true` par défaut ; `false` seulement pour un essai en HTTP hors `localhost` |
+
+PostgreSQL ne lit `DB_PASSWORD` qu'à la création du volume `pgdata` : sur une base
+existante, changer d'abord le mot de passe dans PostgreSQL
+(`make psql`, puis `\password epure`). Le `.env` racine s'applique aussi à la
+stack de dev.
 
 Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
 `password`, changer ce mot de passe (ou supprimer le compte puis reseeder).
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 
 Tout passe par l'**edge** (:80). Points de vigilance prod :
-- définir un vrai `APP_KEY` (généré au démarrage) ;
+- le code est servi par l'image (`make prod-up` suffit à déployer) ; seuls
+  `storage/app` (volume `backend_storage`) et la base persistent ;
 - `opcache.validate_timestamps=0` (voir `docker/php/php.ini`) ;
-- placer un TLS devant l'edge (Traefik/Caddy/hébergeur).
+- placer un TLS devant l'edge (Traefik/Caddy/hébergeur). L'edge ne fait alors
+  pas encore suivre l'IP ni le schéma d'origine de ce terminateur : à régler dans
+  `docker/edge/_proxy.inc` (`real_ip`) au choix de l'hébergement, sinon la
+  limitation de connexion redevient commune à tous les visiteurs.
+
+Ancienne installation avec le volume `backend_code` : copier **avant** de le
+supprimer ses fichiers envoyés vers le nouveau volume, et reprendre son `APP_KEY` :
+
+```bash
+docker run --rm -v epure_backend_code:/old -v epure_backend_storage:/new alpine \
+  cp -a /old/storage/app/. /new/
+docker run --rm -v epure_backend_code:/old alpine grep '^APP_KEY=' /old/.env
+```
 
 ## Notes d'installation
 

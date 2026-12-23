@@ -45,6 +45,14 @@ ENV APP_ENV=production
 COPY . /var/www/html
 COPY --from=vendor /var/www/html/vendor ./vendor
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && php artisan filament:assets \
+    && ln -s ../storage/app/public public/storage \
     && chown -R www-data:www-data storage bootstrap/cache
 ENTRYPOINT ["entrypoint"]
 CMD ["php-fpm", "-F"]
+
+# ============================================================
+# nginx de prod : public/ issu de la même image que le code
+# ============================================================
+FROM nginx:1.27-alpine AS static
+COPY --from=prod /var/www/html/public /var/www/html/public
