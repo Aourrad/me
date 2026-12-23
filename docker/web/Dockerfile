@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 
 # ---- Dev : code monté en volume, HMR ----
@@ -11,9 +11,10 @@ CMD ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
 
 # ---- Build : compile le rendu Nuxt (.output) ----
 FROM base AS build
-ENV NODE_ENV=production
 COPY package.json package-lock.json* ./
 RUN npm ci
+# Après npm ci : sinon les devDependencies (modules Nuxt) sont omises.
+ENV NODE_ENV=production
 COPY . .
 RUN npm run build
 
