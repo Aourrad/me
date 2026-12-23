@@ -1,7 +1,7 @@
 # ÉPURE — Backend CMS & environnement Docker
 
 API de contenu + administration **CMS** pour la landing/journal ÉPURE.
-Stack : **Laravel 11**, **Filament 3** (admin), **PostgreSQL 16**, le tout
+Stack : **Laravel 12**, **Filament 3** (admin), **PHP 8.4**, **PostgreSQL 16**, le tout
 **dockerisé** (dev + prod). Le frontend Nuxt consomme l'API et **retombe sur un
 contenu mock** si aucun backend n'est configuré — donc zéro couplage dur.
 
@@ -111,8 +111,12 @@ Tout passe par l'**edge** (:80). Points de vigilance prod :
 
 ## Notes d'installation
 
-Ce dossier est un **squelette Laravel 11 “slim”** + le code métier. Les vendors
+Ce dossier est un **squelette Laravel 12 “slim”** + le code métier. Les vendors
 sont installés par Composer **au build/au premier démarrage** du conteneur
 (`entrypoint.sh`). Hors Docker : `composer install && php artisan key:generate &&
-php artisan migrate --seed`. Un `composer.lock` sera généré au premier
-`composer update` (à committer ensuite pour des builds reproductibles).
+php artisan migrate --seed`. Le `composer.lock` est versionné.
+
+`openspout/openspout` est aliasé (`5.16.2 as 4.33.0`) : openspout 4, exigé par
+Filament 3, est visé par un avis de sécurité sans correctif. Tant que l'alias est
+là, ne pas ajouter d'export XLSX Filament (il échouerait). À retirer dès que
+Filament accepte openspout 5 (voir `specs/001-home-cms/research.md`, R9).

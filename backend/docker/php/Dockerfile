@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # ============================================================
-# Base : PHP 8.3 FPM + extensions Laravel/Filament + Composer
+# Base : PHP 8.4 FPM + extensions Laravel/Filament + Composer
 # ============================================================
-FROM php:8.3-fpm-alpine AS base
+FROM php:8.4-fpm-alpine AS base
 
 RUN apk add --no-cache \
         libpq-dev libzip-dev icu-dev oniguruma-dev \
@@ -11,7 +11,7 @@ RUN apk add --no-cache \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_pgsql pgsql gd zip intl bcmath opcache pcntl \
+        pdo_pgsql pgsql gd zip intl bcmath opcache pcntl exif \
     && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -34,8 +34,8 @@ CMD ["php-fpm", "-F"]
 # Vendor : dépendances de prod figées dans une couche cache
 # ============================================================
 FROM base AS vendor
-COPY composer.json composer.lock* ./
-RUN composer update --no-dev --no-scripts --prefer-dist --no-interaction --no-progress
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-progress
 
 # ============================================================
 # Prod : image immuable (code + vendor optimisé)

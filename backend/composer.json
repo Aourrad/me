@@ -1,13 +1,15 @@
 {
     "name": "epure/backend",
     "type": "project",
-    "description": "API & CMS (Laravel 11 + Filament 3) pour la landing ÉPURE.",
+    "description": "API & CMS (Laravel 12 + Filament 3) pour la landing ÉPURE.",
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "filament/filament": "^3.2",
-        "laravel/framework": "^11.9",
+        "filament/spatie-laravel-media-library-plugin": "^3.2",
+        "laravel/framework": "^12.0",
         "laravel/tinker": "^2.9",
+        "openspout/openspout": "5.16.2 as 4.33.0",
         "spatie/laravel-medialibrary": "^11.9"
     },
     "require-dev": {
