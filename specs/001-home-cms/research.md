@@ -1,8 +1,8 @@
 # Research — 001-home-cms
 
 ## R1. Nouvel essai et délai de `$fetch` (ofetch)
-- **Decision** : `$fetch(url, { timeout: 1500, retry: 0 })`.
-- **Rationale** : ofetch refait 1 essai par défaut sur les GET, ce qui doublerait le délai en panne. `timeout` lève une erreur d'abandon, classée `timeout`.
+- **Decision** : `$fetch(url, { signal: AbortSignal.timeout(1500), retry: 0 })` (T036 : le `timeout` d'ofetch s'arrête aux en-têtes, pas au corps).
+- **Rationale** : ofetch refait 1 essai par défaut sur les GET, ce qui doublerait le délai en panne. Le signal lève une `TimeoutError`, classée `timeout`.
 - **Alternatives** : laisser le défaut (jusqu'à 3 s en panne), rejeté.
 
 ## R2. Règle de base (`static` vs même origine)

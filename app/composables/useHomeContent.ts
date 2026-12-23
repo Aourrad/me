@@ -1,11 +1,11 @@
-import { isHomeContent, type HomeContent } from '../../shared/homeContent'
-import embedded from '../../shared/home-content.json'
+import { isHomeContent, type HomeContent } from '~~/shared/homeContent'
+import embedded from '~~/shared/home-content.json'
 
 export type HomeSource = 'cms' | 'fallback' | 'static'
 export type HomeReason = 'timeout' | 'http' | 'network' | 'invalid'
 export type HomeResult = { content: HomeContent, source: HomeSource, reason?: HomeReason }
 
-type Fetcher = (url: string, opts: { timeout: number, retry: number }) => Promise<unknown>
+type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
 
 const content = embedded as HomeContent
 
@@ -25,7 +25,8 @@ export async function fetchHome(opts: { enabled: boolean, base: string, fetch: F
   const t0 = Date.now()
   let reason: HomeReason
   try {
-    const data = await opts.fetch(`${opts.base}/api/v1/home`, { timeout: 1500, retry: 0 })
+    // `signal` et non `timeout` : ofetch désarme son délai dès les en-têtes, le corps resterait sans limite.
+    const data = await opts.fetch(`${opts.base}/api/v1/home`, { signal: AbortSignal.timeout(1500), retry: 0 })
     if (isHomeContent(data)) return { content: data, source: 'cms' }
     reason = 'invalid'
   }
