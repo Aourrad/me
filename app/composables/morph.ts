@@ -23,3 +23,26 @@ export function morphSegment(p: number, states: number): { i: number; f: number 
   const i = Math.floor(g)
   return { i, f: smoothstep01(g - i) }
 }
+
+/**
+ * Forme « constellations » : amas au-dessus et au-dessous de la bande du titre.
+ * La contrainte porte sur y seul : elle survit à la rotation du nuage autour de y.
+ */
+const CLUSTERS: ReadonlyArray<readonly [x: number, y: number, z: number]> = [
+  [13, -7, 0], [4, -9, 12], [-11, -6, 8], [-10, -9, -9], [6, -6, -12], // derrière les cartes
+  [8, 14, 0], [-8, 13.5, -3], // sous la navigation
+]
+const SPREAD = 2.6
+
+export function constellations(count: number, rnd = Math.random): Float32Array {
+  const out = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) {
+    const c = CLUSTERS[i % CLUSTERS.length]!
+    // Point dans une boule, plus dense au centre.
+    const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, r = SPREAD * rnd(), w = Math.sqrt(1 - u * u)
+    out[i * 3] = c[0] + r * w * Math.cos(th)
+    out[i * 3 + 1] = c[1] + r * u
+    out[i * 3 + 2] = c[2] + r * w * Math.sin(th)
+  }
+  return out
+}

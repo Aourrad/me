@@ -36,13 +36,13 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 **Test indépendant** : captures de chaque section à l'arrêt, identiques par le haut et par le bas.
 
-- [ ] T016 [US2] Jetons CSS dans app/assets/css/main.css et test d'égalité avec app/utils/motion.ts
-- [ ] T017 [US2] Tests rouges test/storyline.spec.ts et test/morph.spec.ts : table STORY à 5 formes (et variante mobile), générateur constellations
-- [ ] T018 [US2] Générateur de constellations dans app/composables/morph.ts ; 5e état, shader et 5 clés caméra dans useExperience.ts ; table et variante mobile dans app/composables/storyline.ts ; recaler le virage chaud sur 5 formes
-- [ ] T019 [US2] Reveals par lignes, seuils `s` du design system via scrollScenes.ts, sortie par le haut et par le bas, recoupe au resize, lift des titres supprimé, test e2e (rotation, titre sur 4 lignes) (SectionBlock.vue, MethodSection.vue)
-- [ ] T035 [US2] Entrées des contenus : cartes en cascade 75 ms, titre puis schéma (IA), panneau puis lignes (Stack) (ProjectCards.vue, AiOrchestra.vue, StackList.vue)
-- [ ] T020 [US2] Extinction au pied et atténuation mobile par l'opacité de `.gl-layer` (app/pages/index.vue)
-- [ ] T021 [US2] Lisibilité : aucune particule de C dans la zone du titre Projets à 1440×900 ; captures aux 5 résolutions ; même progression, caméra et décalage à position égale, par le haut et par le bas
+- [X] T016 [US2] Jetons CSS dans app/assets/css/main.css et test d'égalité avec app/utils/motion.ts
+- [X] T017 [US2] Tests rouges test/storyline.spec.ts et test/morph.spec.ts : table STORY à 5 formes (et variante mobile), générateur constellations
+- [X] T018 [US2] Générateur de constellations dans app/composables/morph.ts ; 5e état, shader et 5 clés caméra dans useExperience.ts ; table et variante mobile dans app/composables/storyline.ts ; recaler le virage chaud sur 5 formes
+- [X] T019 [US2] Reveals par lignes, seuils `s` du design system via scrollScenes.ts, sortie par le haut et par le bas, recoupe au resize, lift des titres supprimé, test e2e (rotation, titre sur 4 lignes) (SectionBlock.vue, MethodSection.vue)
+- [X] T035 [US2] Entrées des contenus : cartes en cascade 75 ms, titre puis schéma (IA), panneau puis lignes (Stack) (ProjectCards.vue, AiOrchestra.vue, StackList.vue)
+- [X] T020 [US2] Extinction au pied et atténuation mobile par l'opacité de `.gl-layer` (app/pages/index.vue)
+- [X] T021 [US2] Lisibilité : aucune particule de C dans la zone du titre Projets à 1440×900 ; captures aux 5 résolutions ; même progression, caméra et décalage à position égale, par le haut et par le bas
 - [ ] T022 [US2] (A-1, séparable, en dernier) `setLinks` et réseau neuronal en section IA, ordinateur seul, thèmes clair et sombre ; ressort amorti critique et courbe sans dépassement, liens statiques sans impulsion en mouvement réduit ; conservé seulement si SC-002 tient, sinon retiré
 
 ## Phase 5 : US3 — interface cohérente et calme (P1, M)

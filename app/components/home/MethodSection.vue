@@ -297,20 +297,6 @@ onMounted(() => {
 .plan-title {
   font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);
   letter-spacing: -.03em; line-height: 1.05; width: max-content; max-width: 100%;
-  position: relative; transition: transform .5s cubic-bezier(.16, 1, .3, 1);
-}
-/* Halo composité (opacity only), même logique + même timing que .title — voir SectionBlock */
-.plan-title::before {
-  content: ""; position: absolute; inset: -16% -8%; z-index: -1; pointer-events: none;
-  background: radial-gradient(58% 120% at 50% 50%, rgba(0,229,199,.16), rgba(108,75,255,.07) 45%, transparent 72%);
-  opacity: 0; transition: opacity .5s cubic-bezier(.16, 1, .3, 1);
-}
-.plan-title:hover { transform: translateY(-5px); }
-.plan-title:hover::before { opacity: 1; }
-.plan-copy:hover .plan-title { will-change: transform; }
-@media (prefers-reduced-motion: reduce) {
-  .plan-title { transition: none; }
-  .plan-title:hover { transform: none; }
 }
 .steps { list-style: none; margin-top: var(--f5); display: flex; flex-direction: column; gap: var(--f4); }
 .steps li { display: flex; gap: var(--f4); align-items: flex-start; position: relative; padding-left: var(--f4); opacity: 0; transform: translateX(-16px); }

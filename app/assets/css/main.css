@@ -19,6 +19,14 @@
   --line: #182238;
   /* Texte de corps « atténué » (leads, descriptions) — thémé */
   --muted: #BAC2D2;
+  /* Mouvement : copie de app/utils/motion.ts (égalité vérifiée par test/motion.spec.ts) */
+  --dur-instant: 0.12s;
+  --dur-fast: 0.2s;
+  --dur-normal: 0.4s;
+  --dur-slow: 0.65s;
+  --dur-cinematic: 1.2s;
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.4,0,1,1);
   --f4: 21px;
   --f5: 34px;
   --f6: 55px;

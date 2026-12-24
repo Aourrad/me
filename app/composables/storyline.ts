@@ -6,7 +6,7 @@
  *    section i vaut exactement i quand son haut atteint le haut du viewport.
  *    Indépendant des hauteurs (Méthode épinglée en desktop, empilée en mobile).
  * 2. `storyProgress` : s → progression moteur p ∈ [0,1]. Le moteur pose une
- *    forme pure (et une position caméra clé) à p = 0, 1/3, 2/3, 1 ; les paliers
+ *    forme pure (et une position caméra clé) à p = 0, .25, .5, .75, 1 ; les paliers
  *    de la table gardent une forme posée le temps d'une ou plusieurs sections.
  */
 
@@ -23,14 +23,23 @@ export function sectionProgress(y: number, tops: number[]): number {
 }
 
 // Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 IA, 5 Stack.
-// Formes du moteur : 0 nuage, 1/3 sphère, 2/3 grille, 1 tore.
-// « Du signal à la structure » : la sphère devient grille PENDANT l'épinglage
-// de la Méthode (s ∈ [3, ~3.64] en desktop), au fil de ses 3 étapes.
+// Formes du moteur : 0 nébuleuse, .25 sphère, .5 constellations, .75 grille, 1 tore.
+// La grille est formée à 3.48 : c'est là qu'atterrit le menu sur la Méthode épinglée.
 export const STORY: ReadonlyArray<readonly [s: number, p: number]> = [
-  [0, 0], [0.3, 0], // Profil : nébuleuse posée
-  [1, 1 / 3], [3.15, 1 / 3], // À propos → début Méthode : sphère
-  [3.55, 2 / 3], [3.65, 2 / 3], // Méthode : sphère → grille
-  [4, 1], [5, 1], // IA (boucle agentique), Stack : tore
+  [0, 0], [0.3, 0],
+  [0.9, 0.25], [1.5, 0.25],
+  [1.95, 0.5], [3, 0.5],
+  [3.48, 0.75], [4.6, 0.75],
+  [5, 1],
+]
+
+// Sans épinglage (≤ 860 px) : la grille est formée dès l'entrée dans Méthode.
+export const STORY_MOBILE: typeof STORY = [
+  [0, 0], [0.3, 0],
+  [0.9, 0.25], [1.5, 0.25],
+  [1.95, 0.5], [2.4, 0.5],
+  [3, 0.75], [4.6, 0.75],
+  [5, 1],
 ]
 
 /** Interpolation linéaire par morceaux sur STORY (bornée aux extrémités). */

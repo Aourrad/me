@@ -47,7 +47,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="root" class="orc" :class="{ in: revealed }">
+  <div ref="root" class="orc" :class="{ in: revealed }" data-enter style="--i: 2">
     <!-- Panneau de détail : toutes les fiches sont rendues (SEO), une seule visible -->
     <div class="orc-panel" aria-live="polite">
       <article

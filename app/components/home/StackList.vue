@@ -5,7 +5,7 @@ defineProps<{ items: { k: string, d: string }[] }>()
 
 <template>
   <div class="trust mono">
-    <button v-for="t in items" :key="t.k" class="trust-i" type="button">
+    <button v-for="(t, i) in items" :key="t.k" class="trust-i" type="button" data-enter :style="{ '--i': i + 1 }">
       <span class="trust-k">{{ t.k }}</span>
       <span class="trust-d">{{ t.d }}</span>
     </button>

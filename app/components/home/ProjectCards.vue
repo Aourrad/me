@@ -82,7 +82,7 @@ onMounted(() => {
 
 <template>
   <div ref="root" class="cards">
-    <div v-for="s in items" :key="s.k" class="atropos" data-atropos>
+    <div v-for="(s, i) in items" :key="s.k" class="atropos" data-atropos data-enter :style="{ '--i': i }">
       <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
         <a class="card" :href="s.href" data-cursor="Ouvrir">
           <img v-if="s.img" class="thumb" :src="s.img" alt="" loading="lazy" decoding="async" data-atropos-offset="1">

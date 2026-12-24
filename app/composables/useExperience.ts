@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { AMPLITUDE, DAMPING, ROTATION, damp, followProgress } from '../utils/motion'
-import { morphSegment } from './morph'
+import { constellations, morphSegment } from './morph'
 
 /**
  * Moteur de l'expérience WebGL.
@@ -39,8 +39,8 @@ export function createExperience(
         ? 1800
         : 2400
 
-  /* ---- États de forme (nuage → sphère → grille → tore) ---- */
-  const STATES = 4
+  /* ---- États de forme (nébuleuse → sphère → constellations → grille → tore) ---- */
+  const STATES = 5
   const targets: Float32Array[] = []
   for (let s = 0; s < STATES; s++) targets.push(new Float32Array(COUNT * 3))
   const rand = (a: number, b: number) => a + Math.random() * (b - a)
@@ -57,14 +57,15 @@ export function createExperience(
     targets[1][i3 + 2] = Math.sin(phi) * rad * 9
     const gx = i % grid, gy = Math.floor(i / grid) % grid, gz = Math.floor(i / (grid * grid))
     const sp = 1.7, off = (grid - 1) * sp / 2
-    targets[2][i3] = gx * sp - off
-    targets[2][i3 + 1] = gy * sp - off
-    targets[2][i3 + 2] = gz * sp - off
+    targets[3][i3] = gx * sp - off
+    targets[3][i3 + 1] = gy * sp - off
+    targets[3][i3 + 2] = gz * sp - off
     const u = Math.random() * Math.PI * 2, v = Math.random() * Math.PI * 2, R = 9, rr = 3.4
-    targets[3][i3] = (R + rr * Math.cos(v)) * Math.cos(u)
-    targets[3][i3 + 1] = (R + rr * Math.cos(v)) * Math.sin(u)
-    targets[3][i3 + 2] = rr * Math.sin(v)
+    targets[4][i3] = (R + rr * Math.cos(v)) * Math.cos(u)
+    targets[4][i3 + 1] = (R + rr * Math.cos(v)) * Math.sin(u)
+    targets[4][i3 + 2] = rr * Math.sin(v)
   }
+  targets[2] = constellations(COUNT)
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -79,7 +80,7 @@ export function createExperience(
   geo.index = base.index
   geo.attributes.position = base.attributes.position
   geo.attributes.uv = base.attributes.uv
-  const names = ['t0', 't1', 't2', 't3']
+  const names = ['t0', 't1', 't2', 't3', 't4']
   for (let s = 0; s < STATES; s++)
     geo.setAttribute(names[s], new THREE.InstancedBufferAttribute(targets[s], 3))
   const seed = new Float32Array(COUNT)
@@ -103,11 +104,11 @@ export function createExperience(
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      attribute vec3 t0,t1,t2,t3;attribute float seed;
+      attribute vec3 t0,t1,t2,t3,t4;attribute float seed;
       uniform float uProg,uTime,uTurb;uniform vec2 uMouse;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
-      vec3 statePos(float p){float g=p*3.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
-        vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else{a=t2;b=t3;}return mix(a,b,f);}
+      vec3 statePos(float p){float g=p*4.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
+        vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else if(i==2){a=t2;b=t3;}else{a=t3;b=t4;}return mix(a,b,f);}
       void main(){
         vUvq=uv;
         vec3 ip=statePos(clamp(uProg,0.0,0.999));
@@ -168,7 +169,7 @@ export function createExperience(
   const NODES = Math.min(140, Math.floor(COUNT * 0.03))
   const nodeIdx: number[] = []
   for (let i = 0; i < NODES; i++) nodeIdx.push(Math.floor(Math.random() * COUNT))
-  const st = [targets[0], targets[1], targets[2], targets[3]]
+  const st = targets
   const nodePos = new Float32Array(NODES * 3)
   // Jitter par nœud (ressort amorti). Un pulse qui arrive donne une impulsion au
   // nœud ; il oscille brièvement puis se stabilise. Ce décalage s'ajoute aux
@@ -473,8 +474,9 @@ export function createExperience(
   interface CamKey { p: number; pos: [number, number, number]; look: [number, number, number] }
   const keys: CamKey[] = [
     { p: 0, pos: [0, 0, 34], look: [0, 0, 0] },
-    { p: 0.33, pos: [13, 4, 26], look: [0, 0, 0] },
-    { p: 0.66, pos: [0, 2, 28], look: [0, 0, 0] },
+    { p: 0.25, pos: [13, 4, 26], look: [0, 0, 0] },
+    { p: 0.5, pos: [0, 2, 32], look: [0, 0, 0] },
+    { p: 0.75, pos: [0, 2, 28], look: [0, 0, 0] },
     { p: 1, pos: [9, 6, 22], look: [0, 0, 0] },
   ]
   const tP = new THREE.Vector3(), tL = new THREE.Vector3(), _dir = new THREE.Vector3()
@@ -548,8 +550,8 @@ export function createExperience(
     }
     // Climat (C1) : turbulence maximale au cœur des transitions de forme (calme
     // quand la forme est posée) ; virage chaud qui monte dans le dernier tiers.
-    const seg = gp * 3, trans = Math.abs(Math.sin(seg * Math.PI))
-    const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.5) * 2)
+    const seg = gp * 4, trans = Math.abs(Math.sin(seg * Math.PI))
+    const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.625) / 0.375)
     uniforms.uTurb.value = damp(uniforms.uTurb.value, turbTarget, DAMPING.climate, dt)
     uniforms.uWarm.value = damp(uniforms.uWarm.value, warmTarget, DAMPING.climate, dt)
     mesh.rotation.y += ROTATION * dt

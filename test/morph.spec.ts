@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { morphSegment, smoothstep01 } from '../app/composables/morph'
+import { constellations, morphSegment, smoothstep01 } from '../app/composables/morph'
 
 describe('smoothstep01', () => {
   it('borne les entrées hors [0,1]', () => {
@@ -39,5 +39,24 @@ describe('morphSegment (4 états, miroir du shader)', () => {
       expect(f).toBeGreaterThanOrEqual(0)
       expect(f).toBeLessThanOrEqual(1)
     }
+  })
+})
+
+describe('constellations (section Projets)', () => {
+  const pts = constellations(2400)
+  const at = (i: number) => [pts[i * 3]!, pts[i * 3 + 1]!, pts[i * 3 + 2]!] as const
+  it('place chaque particule, sans NaN', () => {
+    expect(pts.length).toBe(7200)
+    expect(pts.every(Number.isFinite)).toBe(true)
+  })
+  it('laisse libre la bande du titre, quelle que soit la rotation autour de y', () => {
+    for (let i = 0; i < 2400; i++) {
+      const [, y] = at(i)
+      expect(y < -1.5 || y > 10.5).toBe(true)
+    }
+  })
+  it('forme des amas distincts', () => {
+    const centres = new Set(Array.from({ length: 2400 }, (_, i) => at(i).map(v => Math.round(v / 8)).join()))
+    expect(centres.size).toBeGreaterThanOrEqual(6)
   })
 })

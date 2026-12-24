@@ -57,6 +57,10 @@ const progress = useScrollProgress()
 const storyP = ref(0)
 // Haut de chaque section (px de scroll), mesuré au montage et au redimensionnement.
 let sectionTops: number[] = []
+const sectionS = ref(0)
+provide('sectionS', sectionS)
+// Opacité de la scène : 1, puis 0,25 une fois le pied de page révélé.
+const glDim = ref(1)
 // Composition (desktop) : la forme se décale du côté opposé au texte.
 const SHIFT: Record<string, number> = { hero: 0.18, about: -0.18, methode: -0.22 }
 const wide = ref(false)
@@ -96,10 +100,14 @@ onMounted(() => {
   const onProgress = (y: number) => {
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
-    storyP.value = storyProgress(sectionProgress(y, sectionTops))
+    sectionS.value = sectionProgress(y, sectionTops)
+    storyP.value = storyProgress(sectionS.value, mqPinned.matches ? STORY : STORY_MOBILE)
+    const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
+    glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
   }
   const mqWide = matchMedia('(min-width: 1024px)')
+  const mqPinned = matchMedia('(min-width: 861px)') // Méthode épinglée (MethodSection)
   const onWide = () => { wide.value = mqWide.matches }
   onWide()
   mqWide.addEventListener('change', onWide)
@@ -301,7 +309,7 @@ provide('smoothScroll', scrollToSection)
          les sections transparentes → les particules sont visibles à travers les
          sections (le curseur et le grain, eux, sont dans le layout). -->
     <!-- Calque rendu au SSR : il réserve les 100vh que <main> reprend (CLS). -->
-    <div class="gl-layer">
+    <div class="gl-layer" :data-story="storyP.toFixed(3)" :style="{ '--gl-dim': glDim }">
       <ClientOnly>
         <ExperienceCanvas :progress="storyP" :shift="shift" />
       </ClientOnly>
@@ -384,12 +392,12 @@ provide('smoothScroll', scrollToSection)
       </SectionBlock>
 
       <SectionBlock
-        id="about" align="r" kicker="§01 · À PROPOS"
+        id="about" align="r" :reveal-at="0.85" kicker="§01 · À PROPOS"
         :title="c.about.title" :lead="c.about.lead"
       />
 
       <SectionBlock
-        id="projets" align="c" kicker="§02 · PROJETS"
+        id="projets" align="c" :reveal-at="1.9" kicker="§02 · PROJETS"
         :title="c.projets.title" :lead="c.projets.lead"
       >
         <ProjectCards :items="c.projets.items" />
@@ -398,7 +406,7 @@ provide('smoothScroll', scrollToSection)
       <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
 
       <SectionBlock
-        id="ia" kicker="§04 · IA"
+        id="ia" :reveal-at="3.8" kicker="§04 · IA"
         :title="c.ia.title" :lead="c.ia.lead"
       >
         <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
@@ -406,7 +414,7 @@ provide('smoothScroll', scrollToSection)
 
       <!-- Stack épinglée un temps avant la révélation du footer -->
       <div class="hold">
-        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
+        <SectionBlock id="stack" align="c" invert :reveal-at="4.9" cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
           <StackList :items="c.stack.items" />
         </SectionBlock>
       </div>
@@ -438,7 +446,9 @@ provide('smoothScroll', scrollToSection)
 /* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
    un fixed), mais contraint par .content → il se libère en fin de page pour
    dévoiler le footer. Sticky ici et pas sur le canvas, borné sinon par ce parent. */
-.gl-layer { position: sticky; top: 0; height: 100vh; z-index: 0; }
+.gl-layer { position: sticky; top: 0; height: 100vh; z-index: 0; opacity: calc(var(--gl-base, 1) * var(--gl-dim, 1)); }
+/* Mobile : la forme passe derrière le texte, atténuée. */
+@media (max-width: 760px) { .gl-layer { --gl-base: .65; } }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
    contraint par .content et se libère en fin de page pour révéler le footer. */

@@ -216,3 +216,52 @@ test('retour depuis un article : la position est restaurée, sans erreur', async
   await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(target)
   expect(errors).toEqual([])
 })
+
+/* ---- US2 : narration (T019-T021, T035) ---- */
+const jump = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+const wordOpacity = (page: Page, id: string) =>
+  page.locator(`#${id} .title .word`).first().evaluate((w) => getComputedStyle(w).opacity)
+
+test('un titre se cache aussi quand on remonte au-dessus de son seuil', async ({ page }) => {
+  await open(page)
+  await jump(page, 'about')
+  await expect.poll(() => wordOpacity(page, 'about')).toBe('1')
+  await jump(page, 'hero')
+  await expect.poll(() => wordOpacity(page, 'about')).toBe('0')
+})
+
+test('les lignes d’un titre sont recoupées au redimensionnement (jusqu’à 4 lignes et plus)', async ({ page }) => {
+  await open(page)
+  await jump(page, 'about')
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect.poll(() => page.locator('#about .title .line').evaluateAll((lines) =>
+    lines.every((l) => l.getBoundingClientRect().height < parseFloat(getComputedStyle(l).fontSize) * 1.6))).toBe(true)
+  await jump(page, 'about')
+  await expect.poll(() => wordOpacity(page, 'about')).toBe('1')
+})
+
+test('les cartes entrent en cascade de 75 ms', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  const delays = await page.locator('#projets [data-enter]').evaluateAll((els) =>
+    els.map((e) => parseFloat(getComputedStyle(e).transitionDelay)))
+  expect(delays).toEqual([0, 0.075, 0.15])
+  await expect(page.locator('#projets [data-enter]').last()).toHaveCSS('opacity', '1')
+})
+
+test('même état de scène à la même position, par le haut et par le bas', async ({ page }) => {
+  await open(page)
+  const story = () => page.locator('.gl-layer').getAttribute('data-story')
+  const at: Record<string, string | null> = {}
+  for (const id of ['hero', 'about', 'projets', 'methode', 'ia', 'stack']) { await jump(page, id); await page.waitForTimeout(150); at[id] = await story() }
+  expect([at.hero, at.about, at.projets, at.ia, at.stack]).toEqual(['0.000', '0.250', '0.500', '0.750', '1.000'])
+  for (const id of ['ia', 'methode', 'projets', 'about', 'hero']) { await jump(page, id); await expect.poll(story).toBe(at[id]) }
+})
+
+test('la scène s’éteint sur la révélation du pied de page', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('.gl-layer')).toHaveCSS('opacity', '1')
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect.poll(async () => Number(await page.locator('.gl-layer').evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(0.3)
+})

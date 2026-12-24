@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { DAMPING, JUMP, LENIS, SNAP_WINDOW, damp, followProgress, jumpDuration } from '../app/utils/motion'
+import { DAMPING, DURATION, EASING, JUMP, LENIS, SNAP_WINDOW, damp, followProgress, jumpDuration } from '../app/utils/motion'
 
 const RATES = [30, 60, 90, 120, 144]
 
@@ -54,5 +55,14 @@ describe('followProgress (retour d’article)', () => {
   })
   it('amortit ensuite', () => {
     expect(followProgress(0, 0.8, SNAP_WINDOW + 0.1, 1 / 60)).toBe(damp(0, 0.8, DAMPING.scene, 1 / 60))
+  })
+})
+
+describe('jetons CSS', () => {
+  it('recopient les valeurs de motion.ts', () => {
+    const css = readFileSync(new URL('../app/assets/css/main.css', import.meta.url), 'utf8')
+    for (const [name, v] of Object.entries(DURATION)) expect(css).toContain(`--dur-${name}: ${v}s;`)
+    expect(css).toContain(`--ease-out: ${EASING.out};`)
+    expect(css).toContain(`--ease-in: ${EASING.in};`)
   })
 })
