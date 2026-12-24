@@ -23,15 +23,25 @@ for (const [width, height] of VIEWPORTS) {
   test(`CLS < 0,1 au chargement à ${width}×${height}`, async ({ page }) => {
     await page.addInitScript(() => {
       (window as any).__cls = 0
+      ;(window as any).__shifts = []
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as any[]) if (!e.hadRecentInput) (window as any).__cls += e.value
+        for (const e of list.getEntries() as any[]) {
+          if (e.hadRecentInput) continue
+          ;(window as any).__cls += e.value
+          // Nomme les éléments déplacés : sans eux, un échec en CI ne dit rien.
+          for (const s of e.sources) {
+            const n = s.node?.nodeType === 3 ? s.node.parentElement : s.node
+            ;(window as any).__shifts.push(`${e.value.toFixed(3)} ${n?.tagName}.${n?.getAttribute?.('class')} y${s.previousRect.y}h${s.previousRect.height} → y${s.currentRect.y}h${s.currentRect.height}`)
+          }
+        }
       }).observe({ type: 'layout-shift', buffered: true })
     })
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
     await page.waitForTimeout(1500)
-    expect(await page.evaluate(() => (window as any).__cls)).toBeLessThan(0.1)
+    const { cls, shifts } = await page.evaluate(() => ({ cls: (window as any).__cls, shifts: (window as any).__shifts.join('\n') }))
+    expect(cls, shifts).toBeLessThan(0.1)
   })
 }
 
@@ -348,8 +358,15 @@ test('la lecture automatique IA est suspendue au survol', async ({ page }) => {
 test('au clavier, la carte projet prend zoom, bordure et flèche', async ({ page }) => {
   await open(page)
   await jump(page, 'projets')
-  const card = page.locator('#projets .card').first()
-  await page.locator('#projets .card').first().focus()
+  // Les cartes embarquées sont en lecture seule : on donne une destination à la première.
+  await page.evaluate(() => {
+    const data = (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$nuxt._asyncData.home.data
+    const store = data.value
+    const items = store.content.projets.items.map((it: object, i: number) => i ? it : { ...it, href: 'https://example.org' })
+    data.value = { ...store, content: { ...store.content, projets: { ...store.content.projets, items } } }
+  })
+  const card = page.locator('#projets a.card')
+  await card.focus()
   await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab')
   await expect(card).toBeFocused()
   await expect(card).toHaveCSS('scale', '1.035')
@@ -498,10 +515,14 @@ test('cadence bridée : le palier baisse la résolution, puis est annulé faute 
     const raf = window.requestAnimationFrame.bind(window)
     window.requestAnimationFrame = (f) => raf(() => setTimeout(() => f(performance.now()), 40))
   })
+  // Le moteur décide en images (dt plafonné à 0,05 s), pas en secondes : sur une machine sans
+  // GPU, un palier prend bien plus de 1,5 s. Petit écran et attente large.
+  test.slow()
+  await page.setViewportSize({ width: 360, height: 640 })
   await open(page)
   const ratio = () => page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => +(c.width / innerWidth / Math.min(devicePixelRatio, 2)).toFixed(2))
-  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(0.75)
-  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(1)
+  await expect.poll(ratio, { timeout: 40000, intervals: [100] }).toBe(0.75)
+  await expect.poll(ratio, { timeout: 40000, intervals: [100] }).toBe(1)
 })
 
 /* ---- Revue de code (T046, T047) ---- */
@@ -521,4 +542,84 @@ test('changer la préférence à chaud conserve la position de défilement', asy
     await page.waitForTimeout(1000)
     expect(Math.abs((await scrollY(page)) - at)).toBeLessThan(50)
   }
+})
+
+test('carte sans destination : ni lien, ni curseur « ouvrir », ni zoom', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  const cards = page.locator('#projets .card')
+  await expect(cards).toHaveCount(3)
+  await expect(page.locator('#projets a, #projets .card[href], #projets .card[tabindex], #projets [data-cursor], #projets .card .parrow')).toHaveCount(0)
+  await cards.first().hover()
+  await page.waitForTimeout(600)
+  await expect(cards.first()).toHaveCSS('scale', 'none')
+  await expect(page.locator('.cur-coord .act')).not.toContainText(/ouvrir/i)
+})
+
+/** Les cartes embarquées sont en lecture seule : donne une destination à la première. */
+const linkFirstCard = async (page: Page, href: string) => {
+  await page.evaluate((href) => {
+    const data = (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$nuxt._asyncData.home.data
+    const { content } = data.value
+    const items = content.projets.items.map((it: object, i: number) => i ? it : { ...it, href })
+    data.value = { ...data.value, content: { ...content, projets: { ...content.projets, items } } }
+  }, href)
+  await expect(page.locator('#projets a.card')).toHaveAttribute('href', href)
+  await page.waitForTimeout(1500) // entrée en cascade terminée
+}
+
+test('navigateur sans :has() : le curseur fonctionne toujours', async ({ page }) => {
+  await page.addInitScript(() => {
+    const closest = Element.prototype.closest
+    Element.prototype.closest = function (this: Element, s: string) {
+      if (s.includes(':has(')) throw new SyntaxError('sélecteur non pris en charge')
+      return closest.call(this, s)
+    } as typeof closest
+  })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await open(page)
+  await jump(page, 'projets')
+  await page.waitForTimeout(800)
+  await page.locator('#projets .card').first().hover()
+  await page.waitForTimeout(300)
+  expect(errors).toEqual([])
+})
+
+test('carte liée : le clic souris suit le lien', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  await linkFirstCard(page, '/parcours')
+  await page.locator('#projets a.card').click()
+  await expect(page).toHaveURL(/\/parcours$/)
+})
+
+test('carte liée : la lancer ne suit pas le lien', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  await linkFirstCard(page, '/parcours')
+  const box = (await page.locator('#projets a.card').boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 120, y + 40, { steps: 8 })
+  await expect.poll(() => page.locator('#projets .atropos').first().evaluate(el => (el as HTMLElement).style.transform)).toContain('translate')
+  await page.mouse.up()
+  await page.waitForTimeout(800)
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('carte liée : relâchée hors de la carte avant le seuil, elle ne suit pas la souris', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  await linkFirstCard(page, '/parcours')
+  const card = page.locator('#projets .atropos').first()
+  const box = (await card.boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  // Appui sur la carte, relâchement ailleurs, sans avoir atteint le seuil de capture.
+  await card.dispatchEvent('pointerdown', { clientX: x, clientY: y, pointerId: 1 })
+  await page.locator('body').dispatchEvent('pointerup', { pointerId: 1 })
+  await page.mouse.move(x + 100, y + 40, { steps: 5 }) // survol, bouton relâché
+  await page.waitForTimeout(1500)
+  expect(await page.locator('#projets .atropos').first().evaluate(el => (el as HTMLElement).style.transform)).toBe('')
 })

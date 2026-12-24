@@ -153,7 +153,7 @@ onMounted(() => {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: flex; align-items: center; padding: var(--f6) var(--gutter);
 }
-.plan-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--f6); width: 100%; }
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--f6); width: 100%; }
 /* --- Blueprint système (visuel MÉTHODE) ---
    Panneau « écran » toujours sombre (indépendant du thème, comme un moniteur
    technique) : un schéma d'architecture s'assemble au fil des 3 étapes.
@@ -328,11 +328,16 @@ onMounted(() => {
 @media (scripting: none) {
   .steps li { opacity: 1; transform: none; }
 }
+/* Écran bas, section épinglée : des lignes plus longues pour rester sous le menu. */
+@media (min-width: 861px) and (max-height: 800px) {
+  .steps { margin-top: var(--f4); }
+  .steps p { max-width: 52ch; }
+}
 @media (max-width: 860px) {
   /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
   .plan-sec { height: auto; }
   .plan-sticky { position: static; height: auto; padding: var(--f6) var(--gutter); }
-  .plan-grid { grid-template-columns: 1fr; gap: var(--f5); }
+  .plan-grid { grid-template-columns: minmax(0, 1fr); gap: var(--f5); }
   .plan-visual { height: 34vh; }
 }
 </style>

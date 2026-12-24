@@ -1,137 +1,135 @@
 {
   "about": {
-    "title": "Pensé pour des workflows exigeants.",
-    "lead": "Plateformes, portails d'authentification centralisée, infrastructures GitOps. Chaque composant est modulaire et conçu pour le contrôle — l'ordre naît de la maîtrise, pas de l'effet."
+    "title": "Onze ans à gérer une équipe, puis le choix du code.",
+    "lead": "Avant de développer des applications, j’ai dirigé un centre de profit. Je gérais une équipe, les stocks et les commandes. J’en ai gardé une question pour chaque projet logiciel : quand un outil change, qu’est-ce qui devient plus simple pour la personne qui l’utilise ?"
   },
   "projets": {
-    "title": "Des systèmes en production.",
-    "lead": "Une sélection de réalisations, de l'architecture à la mise en ligne.",
+    "title": "Trois problèmes que j’ai eu à résoudre.",
+    "lead": "Du premier écran au déploiement, voici trois décisions techniques et les contraintes qui les ont guidées.",
     "items": [
       {
         "k": "PROJET · 01",
-        "h": "Plateformes",
-        "p": "Portails clients, SSO Keycloak, back-office autonome, API documentée.",
+        "h": "Un accès pour plusieurs applications",
+        "p": "J’ai intégré Keycloak à des applications métiers pour que les utilisateurs retrouvent leurs services avec une seule connexion.",
         "href": "#projets"
       },
       {
         "k": "PROJET · 02",
-        "h": "Expériences",
-        "p": "WebGL, motion design, direction artistique. Le sur-mesure premium.",
+        "h": "Du code à la production",
+        "p": "J’ai mis en place des pipelines GitLab CI/CD et automatisé la configuration des environnements avec Docker, Ansible et Terraform.",
         "href": "#projets"
       },
       {
         "k": "PROJET · 03",
-        "h": "Infrastructure",
-        "p": "Docker, Kubernetes, GitOps, CI/CD. Robuste, évolutif, monitoré.",
+        "h": "Un assistant qui cite ses sources",
+        "p": "Comment retrouver les documents utiles à une question métier et permettre au lecteur de vérifier la réponse ?",
         "href": "#projets"
       }
     ]
   },
   "methode": {
-    "title": "Du signal à la structure.",
+    "title": "Comment je passe du besoin à la mise en service.",
     "steps": [
       {
         "b": "Cadrage",
-        "p": "J'isole le vrai problème métier avant d'écrire une ligne de code."
+        "p": "Je pars d’un geste concret. Qui ouvre le portail ? À quelle information doit-il accéder ? Qu’est-ce qui le bloque aujourd’hui ?"
       },
       {
         "b": "Architecture",
-        "p": "Systèmes modulaires, testés, documentés — pensés pour évoluer."
+        "p": "Je dessine le chemin d’une requête, du navigateur aux données. Je précise où vérifier les droits et ce qui se passe si un service tombe."
       },
       {
         "b": "Livraison",
-        "p": "Mise en production, monitoring, transfert de compétences."
+        "p": "J’automatise les vérifications et le déploiement. Je prépare aussi les moyens de détecter un incident et de revenir en arrière."
       }
     ]
   },
   "ia": {
-    "title": "Des agents qui travaillent vraiment.",
-    "lead": "Assistants, systèmes agentiques et leur outillage : de l'orchestration à l'infrastructure, conçus pour la production.",
+    "title": "Comment vérifier la réponse d’un assistant ?",
+    "lead": "Je travaille sur des assistants reliés à des bases documentaires. Je m’intéresse autant aux passages retrouvés et aux sources citées qu’au temps de réponse et au coût de chaque requête.",
     "hub": {
-      "k": "AGT.00 · ORCHESTRATION",
-      "h": "Orchestrateur d’agents",
-      "p": "Orchestrateur multi-agents : répartition des tâches, supervision, reprise sur erreur et parallélisation. Il coordonne toutes les briques autour de lui.",
+      "k": "IA.00 · QUESTION",
+      "h": "Une question métier",
+      "p": "Partir d’une demande réelle, retrouver les passages pertinents et rendre la réponse vérifiable.",
       "tags": [
-        "Agent orchestrator",
-        "Multi-agents"
+        "RAG",
+        "sources"
       ]
     },
     "nodes": [
       {
-        "k": "AGT.01 · ASSISTANTS",
-        "h": "Assistants IA",
-        "p": "Assistants conversationnels branchés sur vos données et vos outils métier, avec garde-fous et traçabilité.",
+        "k": "IA.01",
+        "h": "Chercher",
+        "p": "Retrouver les passages qui parlent du sujet dans plusieurs bases documentaires.",
         "tags": [
-          "RAG",
-          "Tool use"
-        ]
-      },
-      {
-        "k": "AGT.02 · AGENTIQUE",
-        "h": "Agents autonomes",
-        "p": "Systèmes agentiques qui planifient, appellent des outils, vérifient leur travail et rendent la main quand il le faut.",
-        "tags": [
-          "Boucle de contrôle"
-        ]
-      },
-      {
-        "k": "AGT.03 · HARNESS",
-        "h": "Harness & studio",
-        "p": "Banc d’essai pour concevoir, outiller et évaluer des agents : prompts, outils, jeux d’évaluation, coûts.",
-        "tags": [
-          "Évals"
-        ]
-      },
-      {
-        "k": "AGT.04 · PROTOCOLES",
-        "h": "Serveurs MCP",
-        "p": "Serveurs Model Context Protocol qui exposent vos API, vos fichiers et vos bases aux modèles, de façon contrôlée.",
-        "tags": [
-          "MCP"
-        ]
-      },
-      {
-        "k": "AGT.05 · INFRA IA",
-        "h": "Passerelle & mémoire",
-        "p": "Routage multi-modèles, quotas et suivi des coûts ; recherche par graphe de connaissances pour des réponses sourcées.",
-        "tags": [
-          "LiteLLM",
           "LightRAG"
+        ]
+      },
+      {
+        "k": "IA.02",
+        "h": "Générer",
+        "p": "Transmettre au modèle la question et les extraits retenus.",
+        "tags": [
+          "LLM"
+        ]
+      },
+      {
+        "k": "IA.03",
+        "h": "Citer",
+        "p": "Relier la réponse aux documents pour permettre au lecteur de la contrôler.",
+        "tags": [
+          "Références"
+        ]
+      },
+      {
+        "k": "IA.04",
+        "h": "Mesurer",
+        "p": "Suivre la latence et le coût par requête pour comparer les configurations.",
+        "tags": [
+          "LiteLLM"
+        ]
+      },
+      {
+        "k": "IA.05",
+        "h": "Expérimenter",
+        "p": "J’explore aussi les agents de développement et la génération de spécifications à partir du code.",
+        "tags": [
+          "PEO"
         ]
       }
     ]
   },
   "stack": {
-    "title": "Mesurable, du concept au pixel.",
+    "title": "Les outils derrière mes projets.",
     "items": [
       {
-        "k": "DOCKER",
-        "d": "Conteneurs reproductibles, du poste à la production."
+        "k": "VUE / NUXT",
+        "d": "Interfaces de portails clients et rendu serveur de ce portfolio."
       },
       {
-        "k": "KUBERNETES",
-        "d": "Orchestration, montée en charge, auto-réparation."
+        "k": "LARAVEL / NODE.JS",
+        "d": "Applications métiers et API."
       },
       {
         "k": "KEYCLOAK",
-        "d": "SSO, OIDC, identités centralisées et sécurisées."
+        "d": "Authentification commune à plusieurs services."
       },
       {
-        "k": "NUXT",
-        "d": "SSR, SEO, front WebGL performant et typé."
+        "k": "DOCKER / KUBERNETES",
+        "d": "Conteneurisation et déploiement avec Rancher."
       },
       {
-        "k": "LARAVEL",
-        "d": "API robuste, back-office, écosystème mûr."
+        "k": "GITLAB CI/CD",
+        "d": "Vérifications et déploiements automatisés."
       },
       {
-        "k": "GITOPS",
-        "d": "Déploiement déclaratif, versionné, auditable."
+        "k": "ANSIBLE / TERRAFORM",
+        "d": "Configuration et provisionnement des environnements."
       }
     ]
   },
   "colophon": {
     "title": "Sous le capot",
-    "body": "Le texte de cette page est éditable dans un back-office Laravel + Filament et servi par une API JSON. Le front Nuxt le rend côté serveur, valide sa forme, et garde une copie embarquée si l'API ne répond pas."
+    "body": "En 2020, j’ai présenté mon CV sous la forme d’un jeu de ping-pong. Sur ÉPURE, c’est le défilement qui guide la découverte de mon parcours. Nuxt sert le texte et Three.js anime les particules. Si le CMS ne répond pas, une copie embarquée prend le relais."
   }
 }
