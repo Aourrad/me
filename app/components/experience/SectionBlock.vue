@@ -29,11 +29,19 @@ onMounted(() => {
   const words = split.words ?? []
   if (reduce) { words.forEach(w => (w.style.opacity = '1')); return }
 
-  words.forEach(w => (w.style.opacity = '0'))
-  const animate = (out: boolean) =>
+  // Titre déjà à l'écran (rendu SSR) : le masquer le ferait clignoter → son
+  // premier reveal est une translation seule.
+  const r = titleEl.value.getBoundingClientRect()
+  let onScreen = r.top < innerHeight && r.bottom > 0
+  if (!onScreen) words.forEach(w => (w.style.opacity = '0'))
+  const animate = (out: boolean) => {
+    const shift = !out && onScreen
+    onScreen = false
     words.forEach((w, i) =>
       w.animate(
-        out
+        shift
+          ? [{ transform: 'translateY(16px)' }, { transform: 'translateY(0)' }]
+          : out
           ? [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-45%)', opacity: 0 }]
           : [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
         {
@@ -44,6 +52,7 @@ onMounted(() => {
         },
       ),
     )
+  }
 
   let shown = false
   const io = new IntersectionObserver((entries) => {

@@ -333,6 +333,10 @@ onMounted(() => {
 .steps p { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 34ch; }
 .steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
 .steps li:last-child::before { display: none; }
+/* Sans JS, `.in` n'arrive jamais : les étapes restent lisibles. */
+@media (scripting: none) {
+  .steps li { opacity: 1; transform: none; }
+}
 @media (max-width: 860px) {
   /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
   .plan-sec { height: auto; }

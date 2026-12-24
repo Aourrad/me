@@ -263,9 +263,12 @@ provide('smoothScroll', scrollToSection)
     <!-- Le canvas WebGL vit DANS .content : au-dessus de son fond opaque, sous
          les sections transparentes → les particules sont visibles à travers les
          sections (le curseur et le grain, eux, sont dans le layout). -->
-    <ClientOnly>
-      <ExperienceCanvas :progress="storyP" :shift="shift" />
-    </ClientOnly>
+    <!-- Calque rendu au SSR : il réserve les 100vh que <main> reprend (CLS). -->
+    <div class="gl-layer">
+      <ClientOnly>
+        <ExperienceCanvas :progress="storyP" :shift="shift" />
+      </ClientOnly>
+    </div>
 
     <!-- Voile de fondu en haut : le contenu qui défile s'efface (fondu vers le
          fond) avant de passer derrière le header → plus de chevauchement, nav et
@@ -395,6 +398,10 @@ provide('smoothScroll', scrollToSection)
 }
 /* Footer sticky (dans le flux) : il occupe déjà sa place, pas de marge de révélation. */
 .content.flow { margin-bottom: 0; }
+/* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
+   un fixed), mais contraint par .content → il se libère en fin de page pour
+   dévoiler le footer. Sticky ici et pas sur le canvas, borné sinon par ce parent. */
+.gl-layer { position: sticky; top: 0; height: 100vh; z-index: 0; }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
    contraint par .content et se libère en fin de page pour révéler le footer. */

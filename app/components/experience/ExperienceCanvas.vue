@@ -44,22 +44,18 @@ onBeforeUnmount(() => handle?.dispose())
 
 <template>
   <canvas ref="canvas" class="gl" aria-hidden="true" />
-  <!-- HUD debug : FPS mesuré dans la boucle du moteur (visible avec ?debug) -->
-  <div v-if="debug" class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+  <!-- HUD debug : FPS mesuré dans la boucle du moteur (visible avec ?debug).
+       Téléporté : le calque sticky l'enfermerait sous les sections. -->
+  <Teleport to="body">
+    <div v-if="debug" class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+  </Teleport>
 </template>
 
 <style scoped>
-/* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
-   un fixed), mais reste contraint par .content → il se libère et remonte en fin
-   de page pour dévoiler le footer dessous. Il occupe 100vh de flux en haut ;
-   <main> est remonté de -100vh (voir index.vue) pour venir le chevaucher. */
+/* Remplit .gl-layer (index.vue), qui porte le sticky. */
 .gl {
-  position: sticky;
-  top: 0;
-  left: 0;
   width: 100vw;
-  height: 100vh;
-  z-index: 0;
+  height: 100%;
   display: block;
 }
 .hud-fps {

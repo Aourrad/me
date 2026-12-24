@@ -119,6 +119,9 @@ const social = [
   border-top: 1px solid var(--line);
   background: var(--bg);
   overflow: hidden;
+  /* Passage fixed → sticky (.flow) à l'hydratation, caché derrière .content :
+     sans confinement, Chrome compte le halo comme un décalage (CLS ~1 en mobile). */
+  contain: paint;
 }
 /* Plus haut que l'écran (classe et --ftr-bottom posés par la page). */
 .ftr.flow { position: sticky; bottom: var(--ftr-bottom); }
@@ -257,6 +260,12 @@ const social = [
 @media (max-width: 520px) {
   .ftr-cols { grid-template-columns: 1fr 1fr; }
   .ftr-coord { margin-left: 0; width: 100%; }
+}
+/* Sans JS : pas de marge de révélation (--footer-h) → footer dans le flux,
+   wordmark statique. */
+@media (scripting: none) {
+  .ftr { position: relative; }
+  .ltr .g { opacity: 1; filter: none; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ftr-mail::after, .ftr-col a::after, .parrow { transition: none; }

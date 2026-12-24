@@ -15,10 +15,10 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 ## Phase 2 : Fondation — CLS et rendu serveur (P0, S, bloque les stories)
 
-- [ ] T005 Tests rouges dans e2e/motion.spec.ts : CLS < 0,1 ; sans JS, titre du hero à l'écran, étapes de Méthode et footer visibles
-- [ ] T006 Ajouter le conteneur `.gl-layer` rendu au SSR dans app/pages/index.vue et adapter app/components/experience/ExperienceCanvas.vue
-- [ ] T007 Animer en translation seule un titre déjà visible au montage (app/components/experience/SectionBlock.vue)
-- [ ] T008 [P] Chemin `scripting: none` dans app/components/home/MethodSection.vue et app/components/experience/SiteFooter.vue
+- [X] T005 Tests rouges dans e2e/motion.spec.ts : CLS < 0,1 ; sans JS, titre du hero à l'écran, étapes de Méthode et footer visibles
+- [X] T006 Ajouter le conteneur `.gl-layer` rendu au SSR dans app/pages/index.vue et adapter app/components/experience/ExperienceCanvas.vue
+- [X] T007 Animer en translation seule un titre déjà visible au montage (app/components/experience/SectionBlock.vue)
+- [X] T008 [P] Chemin `scripting: none` dans app/components/home/MethodSection.vue et app/components/experience/SiteFooter.vue
 
 ## Phase 3 : US1 — défilement fluide et identique (P0, M) 🎯 MVP
 
