@@ -37,3 +37,35 @@ export function jumpDuration(distance: number, viewport: number): number {
   const d = JUMP.min + Math.sqrt(Math.abs(distance) / viewport) * JUMP.perScreen
   return Math.min(JUMP.max, d)
 }
+
+/* ---- Paliers de qualité par résolution (D1) ---- */
+export const TIERS = [1, 0.75, 0.5]
+
+export interface Quality {
+  tier: number
+  /** Palier le plus bas autorisé : réduit quand un palier s'avère sans effet. */
+  max: number
+  low: number
+  high: number
+  /** Cadence d'avant la descente en cours d'essai, sinon null. */
+  from: number | null
+  after: number
+}
+export const initialQuality: Quality = { tier: 0, max: TIERS.length - 1, low: 0, high: 0, from: null, after: 0 }
+
+/** Décision pour une fenêtre de mesure (0,5 s) : sous 45 img/s on descend, au-dessus de 55 on remonte. */
+export function nextQuality(q: Quality, fps: number): Quality {
+  if (q.from !== null) {
+    const after = q.after + 1
+    if (after < 3) return { ...q, after }
+    // Aucun gain : la résolution n'était pas la cause, on revient et on n'y retourne pas.
+    return fps > q.from * 1.1
+      ? { ...q, from: null, after: 0 }
+      : { ...q, from: null, after: 0, tier: q.tier - 1, max: q.tier - 1 }
+  }
+  const low = fps < 45 ? q.low + 1 : 0
+  const high = fps > 55 ? q.high + 1 : 0
+  if (low >= 3 && q.tier < q.max) return { ...q, tier: q.tier + 1, low: 0, high: 0, from: fps, after: 0 }
+  if (high >= 6 && q.tier > 0) return { ...q, tier: q.tier - 1, low: 0, high: 0 }
+  return { ...q, low, high }
+}

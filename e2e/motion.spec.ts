@@ -355,3 +355,83 @@ test('au clavier, la carte projet prend zoom, bordure et flèche', async ({ page
   await expect(card).toHaveCSS('scale', '1.035')
   await expect(card.locator('.parrow')).toHaveCSS('opacity', '1')
 })
+
+/* ---- US4 : accessible et robuste (T028-T031) ---- */
+const watchConsole = (page: Page) => {
+  const seen: string[] = []
+  page.on('console', (m) => { if (m.type() === 'error' || /Too many active WebGL/i.test(m.text())) seen.push(m.text()) })
+  page.on('pageerror', (e) => seen.push(e.message))
+  return seen
+}
+
+test('sans WebGL : la page reste lisible, sans erreur console', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith('webgl') ? null : (get as any).call(this, type, ...rest)
+    } as typeof get
+  })
+  const errors = watchConsole(page)
+  await open(page)
+  await jump(page, 'about')
+  await expect.poll(() => wordOpacity(page, 'about')).toBe('1')
+  expect(errors).toEqual([])
+})
+
+test('contexte WebGL perdu puis restauré : aucune erreur, la scène revient', async ({ page }) => {
+  const errors = watchConsole(page)
+  await open(page)
+  await page.locator('canvas.gl').evaluate(async (c: HTMLCanvasElement) => {
+    const ext = c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!
+    ext.loseContext()
+    await new Promise(r => setTimeout(r, 300))
+    ext.restoreContext()
+    await new Promise(r => setTimeout(r, 500))
+  })
+  expect(await page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.isContextLost())).toBe(false)
+  expect(errors).toEqual([])
+})
+
+test('préférence « moins d’animations » changée à chaud, dans les deux sens', async ({ page }) => {
+  const errors = watchConsole(page)
+  await open(page)
+  await expect(page.locator('#about .title .word').first()).toBeAttached()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('#about .title .word')).toHaveCount(0)
+  await expect(page.locator('canvas.gl')).toHaveCount(1)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('#about .title .word').first()).toBeAttached()
+  await expect(page.locator('canvas.gl')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
+test('mouvement réduit : la scène est immobile hors défilement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await page.mouse.move(100, 100)
+  await page.waitForTimeout(1000)
+  const a = await page.screenshot()
+  await page.mouse.move(900, 500)
+  await page.waitForTimeout(1000)
+  const b = await page.screenshot()
+  expect(b.equals(a)).toBe(true)
+})
+
+test('dix allers-retours : un seul canvas, aucun contexte accumulé', async ({ page }) => {
+  test.slow()
+  const errors = watchConsole(page)
+  await open(page)
+  const push = (path: string) => page.evaluate((p) => (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$router.push(p), path)
+  for (let i = 0; i < 10; i++) {
+    // Laisse la View Transition se finir : l'enchaîner la ferait rejeter (bruit hors sujet).
+    await push('/articles'); await expect(page.locator('canvas.gl')).toHaveCount(0); await page.waitForTimeout(1500)
+    await push('/'); await expect(page.locator('canvas.gl')).toHaveCount(1); await page.waitForTimeout(1500)
+  }
+  expect(errors).toEqual([])
+})
+
+test('le tampon du canvas suit la taille de la fenêtre', async ({ page }) => {
+  await open(page)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect.poll(() => page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => c.width / innerWidth)).toBeCloseTo(Math.min(await page.evaluate(() => devicePixelRatio), 2), 1)
+})

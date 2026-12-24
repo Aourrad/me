@@ -1,7 +1,11 @@
+<script setup lang="ts">
+const motionKey = useReducedMotionKey()
+</script>
+
 <template>
   <div>
     <NuxtRouteAnnouncer />
-    <NuxtLayout>
+    <NuxtLayout :key="motionKey">
       <NuxtPage />
     </NuxtLayout>
   </div>

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { AMPLITUDE, DAMPING, ROTATION, damp, followProgress } from '../utils/motion'
+import { AMPLITUDE, DAMPING, ROTATION, TIERS, damp, followProgress, initialQuality, nextQuality } from '../utils/motion'
 import { constellations, morphSegment } from './morph'
 
 /**
@@ -507,17 +507,25 @@ export function createExperience(
   const onVisibility = () => { docHidden = document.hidden; updatePause() }
   document.addEventListener('visibilitychange', onVisibility)
 
+  // Mouvement réduit : dernière image dessinée ; on ne redessine que si elle change.
+  let drawn = ''
+  const onRestored = () => { drawn = '' }
+  canvas.addEventListener('webglcontextrestored', onRestored)
   let gp = 0, time = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
   let raf = 0
-  // Qualité adaptative RÉVERSIBLE : 0 = plein (bloom + neurones), 1 = sans bloom,
-  // 2 = sans bloom ni neurones. On rétrograde sous 45 fps soutenu (1.5 s) et on
-  // remonte au-dessus de 55 fps soutenu (3 s) — l'écart 45–55 (hystérésis) et la
-  // remontée plus lente évitent les oscillations à la frontière.
-  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = false
+  // Qualité adaptative réversible : paliers de résolution (nextQuality), le réseau
+  // neuronal est coupé au dernier.
+  let quality = initialQuality, neuralOn = false
+  const pixelRatio = () => Math.min(devicePixelRatio, 2) * TIERS[quality.tier]!
+  function applyResolution() {
+    renderer.setPixelRatio(pixelRatio())
+    renderer.setSize(innerWidth, innerHeight)
+    haloUniforms.uPix.value = pixelRatio()
+  }
   function applyQuality() {
-    bloomOn = BLOOM_DEFAULT && quality < 1
+    bloomOn = BLOOM_DEFAULT && quality.tier < 1
     const wasOff = !neuralOn
-    neuralOn = linksX > 0 && quality < 2
+    neuralOn = linksX > 0 && quality.tier < 2
     links.visible = neuralOn
     pulsePts.visible = neuralOn && !reduce
     if (!neuralOn) haloPts.visible = false
@@ -530,13 +538,13 @@ export function createExperience(
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (paused) return
     // Temps cumulé des seules images rendues : pas de saut de dérive au retour.
-    time += dt
-    gp = followProgress(gp, getProgress(), time, dt)
+    // Mouvement réduit : pas de dérive ni de lissage, la scène ne suit que le défilement.
+    if (!reduce) time += dt
+    gp = reduce ? getProgress() : followProgress(gp, getProgress(), time, dt)
     uniforms.uProg.value = gp
     uniforms.uTime.value = time
     const pointer = uniforms.uMouse.value
-    if (reduce) pointer.copy(mouseN)
-    else {
+    if (!reduce) {
       pointer.x = damp(pointer.x, mouseN.x, DAMPING.pointer, dt)
       pointer.y = damp(pointer.y, mouseN.y, DAMPING.pointer, dt)
       stars.position.set(pointer.x, pointer.y, 0).multiplyScalar(AMPLITUDE.pointer * AMPLITUDE.stars)
@@ -545,9 +553,9 @@ export function createExperience(
     // quand la forme est posée) ; virage chaud qui monte dans le dernier tiers.
     const seg = gp * 4, trans = Math.abs(Math.sin(seg * Math.PI))
     const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.625) / 0.375)
-    uniforms.uTurb.value = damp(uniforms.uTurb.value, turbTarget, DAMPING.climate, dt)
-    uniforms.uWarm.value = damp(uniforms.uWarm.value, warmTarget, DAMPING.climate, dt)
-    mesh.rotation.y += ROTATION * dt
+    uniforms.uTurb.value = reduce ? turbTarget : damp(uniforms.uTurb.value, turbTarget, DAMPING.climate, dt)
+    uniforms.uWarm.value = reduce ? warmTarget : damp(uniforms.uWarm.value, warmTarget, DAMPING.climate, dt)
+    if (!reduce) mesh.rotation.y += ROTATION * dt
     rigCamera(gp)
     if (shift !== shiftTarget) {
       shift = reduce ? shiftTarget : damp(shift, shiftTarget, DAMPING.shift, dt)
@@ -559,7 +567,7 @@ export function createExperience(
       if (Math.abs(linksTarget - linksX) < 0.01) linksX = linksTarget
       linkMat.opacity = 0.32 * linksX
       pulseMat.opacity = 0.98 * linksX
-      if ((linksX > 0 && quality < 2) !== neuralOn) applyQuality()
+      if ((linksX > 0 && quality.tier < 2) !== neuralOn) applyQuality()
     }
     if (neuralOn) {
       linkTimer += dt
@@ -582,16 +590,19 @@ export function createExperience(
         haloGeo.attributes.position.needsUpdate = true
       }
     }
+    if (reduce) {
+      const state = `${gp}|${shift}|${linksX}`
+      if (state === drawn) return // rien n'a bougé : image conservée, pas de mesure de cadence
+      drawn = state
+    }
     renderFrame()
     facc += dt; frames++
     if (facc >= 0.5) {
       const f = Math.round(frames / facc)
       opts.onFps?.(f)
-      if (f < 45) { lowStreak++; highStreak = 0 }
-      else if (f > 55) { highStreak++; lowStreak = 0 }
-      else { lowStreak = 0; highStreak = 0 } // zone neutre 45–55 : on garde le niveau
-      if (lowStreak >= 3 && quality < 2) { quality++; lowStreak = 0; applyQuality() }
-      else if (highStreak >= 6 && quality > 0) { quality--; highStreak = 0; applyQuality() }
+      const was = quality.tier
+      quality = nextQuality(quality, f)
+      if (quality.tier !== was) { applyResolution(); applyQuality() }
       frames = 0; facc = 0
     }
   }
@@ -608,7 +619,8 @@ export function createExperience(
   function setShift(x: number) { shiftTarget = x }
 
   function onResize() {
-    renderer.setSize(innerWidth, innerHeight)
+    applyResolution() // taille et densité relues (changement d'écran compris)
+    drawn = ''
     bloomRT.setSize(innerWidth * RT_SCALE, innerHeight * RT_SCALE)
     bloomMat.uniforms.uTexel!.value.set(1 / (innerWidth * RT_SCALE), 1 / (innerHeight * RT_SCALE))
     camera.aspect = innerWidth / innerHeight
@@ -624,6 +636,7 @@ export function createExperience(
      teinte (uDark=0) et on ajuste le brouillard + le champ d'étoiles. */
   function setTheme(theme: 'dark' | 'light') {
     const dark = theme !== 'light'
+    drawn = ''
     uniforms.uDark.value = dark ? 1 : 0
     mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
     mat.needsUpdate = true
@@ -643,6 +656,7 @@ export function createExperience(
   function dispose() {
     cancelAnimationFrame(raf)
     removeEventListener('resize', onResize)
+    canvas.removeEventListener('webglcontextrestored', onRestored)
     document.removeEventListener('visibilitychange', onVisibility)
     io.disconnect()
     geo.dispose(); base.dispose(); mat.dispose()
@@ -652,6 +666,7 @@ export function createExperience(
     haloGeo.dispose(); haloMat.dispose()
     bloomRT.dispose(); bloomMat.dispose(); bloomQuad.geometry.dispose()
     renderer.dispose()
+    renderer.forceContextLoss() // libère le contexte sans attendre le ramasse-miettes
   }
 
   return { dispose, setMouseScreen, setTheme, setShift, setLinks }

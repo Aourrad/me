@@ -55,11 +55,11 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 ## Phase 6 : US4 — accessible et robuste (P2, M)
 
-- [ ] T028 [US4] Tests rouges e2e/motion.spec.ts : sans WebGL, contexte WebGL perdu puis restauré, préférence changée à chaud, scène immobile hors scroll en mouvement réduit, 10 allers-retours sans accumulation
-- [ ] T029 [US4] app/composables/useReducedMotion.ts ; scène sans dérive, rotation, parallaxe ni lissage ; remontage par `:key` ; Lenis créé/détruit ; lecteurs de la préférence : SectionBlock, CustomCursor, ProjectCards, MethodSection, AiOrchestra, aimants d'index.vue ; inventaire des transitions CSS sans variante réduite (dont `.nav a`)
-- [ ] T030 [US4] WebGL absent ou perdu, `forceContextLoss()` au `dispose()`, taille et densité relues au resize (useExperience.ts, ExperienceCanvas.vue)
-- [ ] T036 [US4] Test Vitest rouge test/quality.spec.ts : décision de palier en fonction pure (seuils, hystérésis, remontée, palier sans effet annulé)
-- [ ] T031 [US4] (D1, approuvée le 2026-12-23) paliers de qualité par résolution ×1 / ×0,75 / ×0,5 (réseau coupé au deuxième, palier sans effet annulé) via la fonction pure dans app/utils/motion.ts, taille du tampon vérifiée, dans useExperience.ts (constitution 2.0.0)
+- [X] T028 [US4] Tests rouges e2e/motion.spec.ts : sans WebGL, contexte WebGL perdu puis restauré, préférence changée à chaud, scène immobile hors scroll en mouvement réduit, 10 allers-retours sans accumulation
+- [X] T029 [US4] app/composables/useReducedMotion.ts ; scène sans dérive, rotation, parallaxe ni lissage ; remontage par `:key` ; Lenis créé/détruit ; lecteurs de la préférence : SectionBlock, CustomCursor, ProjectCards, MethodSection, AiOrchestra, aimants d'index.vue ; inventaire des transitions CSS sans variante réduite (dont `.nav a`)
+- [X] T030 [US4] WebGL absent ou perdu, `forceContextLoss()` au `dispose()`, taille et densité relues au resize (useExperience.ts, ExperienceCanvas.vue)
+- [X] T036 [US4] Test Vitest rouge test/quality.spec.ts : décision de palier en fonction pure (seuils, hystérésis, remontée, palier sans effet annulé)
+- [X] T031 [US4] (D1, approuvée le 2026-12-23) paliers de qualité par résolution ×1 / ×0,75 / ×0,5 (réseau coupé au deuxième, palier sans effet annulé) via la fonction pure dans app/utils/motion.ts, taille du tampon vérifiée, dans useExperience.ts (constitution 2.0.0)
 
 ## Phase 7 : Clôture (S)
 

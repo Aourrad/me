@@ -126,7 +126,11 @@ body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-active, .page-leave-active { transition-duration: .01ms; }
+  /* Filet global : couvre toute transition ou animation CSS sans variante dédiée. */
+  *, *::before, *::after {
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  }
   /* Neutralise les animations de l'API View Transitions (A2) */
   ::view-transition-group(*),
   ::view-transition-old(*),
