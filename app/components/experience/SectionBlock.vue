@@ -48,7 +48,8 @@ onMounted(() => {
           duration: out ? 380 : 700,
           delay: i * (out ? 20 : 55),
           easing: out ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.16,1,.3,1)',
-          fill: 'forwards',
+          // `both` : sinon le mot reste à 0 puis saute à +16px à la fin de son délai.
+          fill: shift ? 'both' : 'forwards',
         },
       ),
     )

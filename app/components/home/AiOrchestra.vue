@@ -170,6 +170,11 @@ onMounted(() => {
   .orc.in .orc-node:not(.hub) { transition-delay: calc(.5s + var(--i) * .1s), 0s, 0s; }
   .orc.in .pulse.on { animation: orcPulse 1.8s cubic-bezier(.5,0,.5,1) infinite; }
 }
+/* Sans JS, `.in` n'arrive jamais : nœuds et liens restent visibles. */
+@media (scripting: none) {
+  .orc .orc-node { opacity: 1; }
+  .orc .lnk { stroke-dashoffset: 0; }
+}
 @keyframes orcPulse { 0% { stroke-dashoffset: 100; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: 6; opacity: 0; } }
 
 /* Tablette : panneau au-dessus, schéma dessous */

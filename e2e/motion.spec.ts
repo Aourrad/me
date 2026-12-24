@@ -51,6 +51,24 @@ test('le titre du hero, déjà à l’écran, ne clignote pas à l’hydratation
   expect(await page.evaluate(() => (window as any).__dimmed)).toBe(false)
 })
 
+test('les mots du hero partent ensemble du décalage, sans saut différé', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sample = () => {
+      const ys = [...document.querySelectorAll('#hero .title .word')]
+        .map((w) => new DOMMatrix(getComputedStyle(w).transform).m42)
+      // Première image où un mot est décalé : tous doivent l'être.
+      if (ys.some((y) => y > 1)) (window as any).__first ??= ys
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.goto('/')
+  await page.waitForFunction(() => (window as any).__first)
+  const first: number[] = await page.evaluate(() => (window as any).__first)
+  expect(first.length).toBeGreaterThan(1)
+  for (const y of first) expect(y).toBeGreaterThan(1)
+})
+
 test('le HUD ?debug n’est pas enfermé dans le calque de fond', async ({ page }) => {
   await page.goto('/?debug')
   await expect(page.locator('.hud-fps')).toBeAttached()
@@ -61,13 +79,16 @@ test('le HUD ?debug n’est pas enfermé dans le calque de fond', async ({ page 
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   for (const [width, height] of VIEWPORTS) {
-    test(`hero, Méthode et footer lisibles à ${width}×${height}`, async ({ page }) => {
+    test(`hero, Méthode, IA et footer lisibles à ${width}×${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
       await expect(page.locator('#hero .title')).toBeInViewport({ ratio: 1 })
       const steps = page.locator('#methode .steps li')
       await expect(steps).toHaveCount(3)
       for (const li of await steps.all()) await expect(li).toHaveCSS('opacity', '1')
+      const nodes = page.locator('#ia .orc-node')
+      expect(await nodes.count()).toBeGreaterThan(1)
+      for (const n of await nodes.all()) await expect(n).toHaveCSS('opacity', '1')
       await page.locator('.ftr-mail').scrollIntoViewIfNeeded()
       // toBeInViewport ignore le recouvrement : le footer doit aussi être au premier plan.
       expect(await page.locator('.ftr-mail').evaluate((el) => {
