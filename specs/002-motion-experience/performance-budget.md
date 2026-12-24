@@ -77,3 +77,27 @@ Médiane de 3 passes, `e2e/perf.mjs` (défilement de toute la page), Intel Iris 
 | 1920×1080 | 59,3 img/s (p95 16,8 ms) | 58,9 img/s (p95 16,8 ms, écart 5 %) |
 
 SC-002 (≥ 58) tient : réseau conservé (`NEURAL = true`).
+
+## T033 : après (2026-12-24)
+
+`e2e/perf.mjs`, 3 passes, Intel Iris Plus 655, build de production.
+
+| Résolution | img/s défilement (p95) | LCP | CLS | INP labo | recalc/s au repos |
+|---|---|---|---|---|---|
+| 360×640 | 59,3 (16,8 ms) | 180 ms | 0,005 | 32 ms | 0 |
+| 390×844 | 59,4 (16,8 ms) | 348 ms | 0,012 | 32 ms | 0 |
+| 768×1024 | 59,3 (16,8 ms) | 312 ms | 0,000 | 32 ms | 0 |
+| 1440×900 | 59,4 (16,8 ms) | 324 ms | 0,001 | 32 ms | 0 |
+| 1920×1080 | 59,4 (16,7 ms) | 344 ms | 0,000 | 32 ms | 0 |
+
+Avant : CLS 0,56 à 1,02, INP 48 à 80 ms, LCP 170 à 200 ms (le LCP monte mais reste loin de 2,5 s).
+JS client total, gzip : 231 902 o (`main`) → 234 672 o, soit +1,2 % (budget +5 %).
+
+**Non fait** : essais sur téléphone réel et écran 120 Hz (matériel requis) ; mesures de terrain.
+
+## T037 : contrastes
+
+| Texte | Sombre | Clair avant | Clair après |
+|---|---|---|---|
+| Accent `--prime` en texte | 12,4 | 2,65 | 4,97 (`--prime-ink` #007565) |
+| Étapes de Méthode inactives | 1,6 à 3,2 | 1,7 à 2,4 | 4,6 / 5,6 (`--ink-dim`, plus d'opacité) |

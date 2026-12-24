@@ -36,7 +36,7 @@ const { data: journal } = useAsyncData('home-journal', async () => (await fetchA
   font-size: clamp(28px, 4vw, 46px); line-height: 1.05; color: var(--ink); margin-top: 4px;
 }
 .jr-all {
-  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--prime);
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--prime-ink);
   text-decoration: none; white-space: nowrap; transition: color .3s ease, letter-spacing .3s ease;
 }
 .jr-all:hover { letter-spacing: .22em; }

@@ -54,7 +54,7 @@ useSeoMeta({
   padding: var(--f4) var(--pad-x);
 }
 .brand { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color .3s; }
-.brand:hover { color: var(--prime); }
+.brand:hover { color: var(--prime-ink); }
 .bar-kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-dim); }
 
 .wrap { max-width: min(1080px, 92vw); margin: 0 auto; padding: 150px 0 var(--f7); }

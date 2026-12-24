@@ -214,10 +214,10 @@ onMounted(() => {
   color: var(--bp-dim); pointer-events: none; transition: color .4s ease;
 }
 .bp-hud { top: 0; } .bp-foot { bottom: 0; }
-.bp-stage-name { color: var(--prime); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
+.bp-stage-name { color: var(--prime-ink); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
 .plan-visual.ge2 .bp-stage-name { color: var(--amber); }
 .bp-live { width: 5px; height: 5px; background: currentColor; box-shadow: 0 0 7px currentColor; }
-.plan-visual.ge2 .bp-foot-r { color: var(--prime); }
+.plan-visual.ge2 .bp-foot-r { color: var(--prime-ink); }
 
 /* SVG : parallaxe curseur douce */
 .bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out, filter .5s ease; }
@@ -305,12 +305,13 @@ onMounted(() => {
 /* Mise en avant de l'étape active (C4) : les autres s'estompent */
 .steps li { transition: opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1); }
 .plan-sec.in .steps li.on { opacity: 1; }
-.plan-sec.in .steps li:not(.on) { opacity: .38; }
-.steps li.on .sn { color: var(--prime); text-shadow: 0 0 10px rgba(0,229,199,.6); }
+/* Estompées par la couleur, pas par l’opacité : contraste AA conservé. */
+.plan-sec.in .steps li:not(.on) :is(b, p, .sn) { color: var(--ink-dim); }
+.steps li.on .sn { color: var(--prime-ink); text-shadow: 0 0 10px rgba(0,229,199,.6); }
 .steps li.on b { color: var(--ink); }
 /* Le visuel avance légèrement au fil des étapes */
 .plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
-.steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
+.steps .sn { flex: none; font-size: 13px; color: var(--prime-ink); padding-top: 3px; width: 24px; }
 .steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
 /* Voile de lisibilité derrière les étapes (la sphère traverse cette colonne). */
 .steps { background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 36px 18px color-mix(in srgb, var(--bg) 78%, transparent); }

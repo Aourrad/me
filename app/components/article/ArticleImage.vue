@@ -23,5 +23,5 @@ defineProps<{
   margin-top: 12px; font-size: 12px; letter-spacing: .04em; color: var(--ink-dim);
   display: flex; align-items: baseline; gap: 10px;
 }
-.cap::before { content: "→"; color: var(--prime); }
+.cap::before { content: "→"; color: var(--prime-ink); }
 </style>

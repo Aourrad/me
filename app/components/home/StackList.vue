@@ -46,7 +46,7 @@ defineProps<{ items: { k: string, d: string }[] }>()
   color: var(--muted); text-wrap: balance;
   transition: opacity .4s ease, transform .45s cubic-bezier(.16,1,.3,1);
 }
-.trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime); }
+.trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime-ink); }
 .trust-i:hover .trust-k::after, .trust-i:focus-visible .trust-k::after { width: 100%; }
 .trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { opacity: 1; transform: translateX(-50%) translateY(0); }
 .trust-i:focus-visible { outline: none; }

@@ -63,9 +63,9 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 ## Phase 7 : Clôture (S)
 
-- [ ] T037 Contrastes WCAG des textes atténués dans les deux thèmes, mesurés et corrigés (main.css)
-- [ ] T032 [P] Mettre à jour README.md, HANDOFF.md et les commentaires périmés (C13, C18)
-- [ ] T033 Mesures avant/après dans performance-budget.md (JS ≤ +5 % gzip) ; essais manuels sur téléphone réel et écran 120 Hz
+- [X] T037 Contrastes WCAG des textes atténués dans les deux thèmes, mesurés et corrigés (main.css)
+- [X] T032 [P] Mettre à jour README.md, HANDOFF.md et les commentaires périmés (C13, C18)
+- [ ] T033 Mesures avant/après dans performance-budget.md (JS ≤ +5 % gzip) ; essais manuels sur téléphone réel et écran 120 Hz (mesures faites ; essais manuels restants, à faire par l’utilisateur)
 
 ## Dépendances et livraison
 

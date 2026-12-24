@@ -36,7 +36,7 @@ onMounted(() => {
   // Bascule sombre ↔ clair pilotée par l'état de thème.
   watch(theme, (t) => handle?.setTheme(t))
 
-  // Relaye la position souris écran au moteur (neurones réactifs)
+  // Relaye la position souris écran au moteur
   const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
   window.addEventListener('pointermove', onMove)
   onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))

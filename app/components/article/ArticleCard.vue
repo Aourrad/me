@@ -37,7 +37,7 @@ defineProps<{ article: Article }>()
 .excerpt { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .meta { margin-top: auto; padding-top: 8px; font-size: 11px; letter-spacing: .08em; color: var(--ink-dim); }
 .arrow {
-  position: absolute; top: var(--f4); right: var(--f4); color: var(--prime);
+  position: absolute; top: var(--f4); right: var(--f4); color: var(--prime-ink);
   font-size: 16px; opacity: 0; transform: translate(-4px, 4px); transition: opacity .3s ease, transform .35s cubic-bezier(.16,1,.3,1);
 }
 .acard:hover .arrow { opacity: 1; transform: none; }

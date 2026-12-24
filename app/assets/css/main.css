@@ -11,6 +11,7 @@
   --ink: #EAF0F5;
   --ink-dim: #6E7A94;
   --prime: #00E5C7;
+  --prime-ink: #00E5C7; /* prime en texte : contraste AA dans chaque thème */
   --prime-2: #12B8FF;
   --iris: #6C4BFF;
   --iris-soft: #9B84FF;
@@ -50,6 +51,7 @@
   --ink: #0C1220;
   --ink-dim: #55607A;
   --prime: #00A88F;
+  --prime-ink: #007565;
   --prime-2: #0A8FD1;
   --iris: #5A38F0;
   --iris-soft: #6E50F2;
@@ -111,9 +113,9 @@ body { overflow-x: hidden; }
     transform: translate(20px, 10px); white-space: nowrap; opacity: 0;
     transition: opacity .3s, color .3s;
   }
-  .cur-coord b { color: var(--prime); font-weight: 500; }
+  .cur-coord b { color: var(--prime-ink); font-weight: 500; }
   .cursor.hover .cur-coord { opacity: 1; color: var(--iris-soft); }
-  .cur-coord .act { display: block; color: var(--prime); opacity: 0; transition: opacity .25s; }
+  .cur-coord .act { display: block; color: var(--prime-ink); opacity: 0; transition: opacity .25s; }
   .cursor.labelled .cur-coord .act { opacity: 1; }
   /* Accent de section : le curseur adopte la couleur du [data-cursor-color]
      survolé (--cur-accent posé en JS). Transition douce du changement de teinte. */

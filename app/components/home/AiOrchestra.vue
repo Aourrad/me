@@ -129,7 +129,7 @@ onMounted(() => {
 }
 .orc-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .orc-tags li {
-  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--prime);
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--prime-ink);
   border: 1px solid color-mix(in srgb, var(--prime) 35%, transparent); padding: 3px 7px;
 }
 .orc-step { margin-top: var(--f4); font-size: 11px; letter-spacing: .2em; color: var(--ink-dim); }
@@ -161,7 +161,7 @@ onMounted(() => {
 .orc-node .nl { font-family: "Space Grotesk", sans-serif; font-size: clamp(13px, 1.8vh, 15px); font-weight: 600; line-height: 1.2; }
 .orc-node .ns { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
 .orc-node:hover, .orc-node.on { border-color: var(--prime); box-shadow: 0 0 0 1px var(--prime), 0 0 24px color-mix(in srgb, var(--prime) 25%, transparent); }
-.orc-node.on .ns { color: var(--prime); }
+.orc-node.on .ns { color: var(--prime-ink); }
 .orc-node:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
 /* Centre : l'orchestrateur, plus marqué (carré d'accent, zéro arrondi) */
 .orc-node.hub { padding: 14px 18px; border-color: color-mix(in srgb, var(--iris-soft) 60%, transparent); }

@@ -120,7 +120,7 @@ onMounted(() => {
 .card:hover, .card:focus-visible { border-color: var(--prime-2); scale: 1.035; }
 .card:focus-visible { outline: 1px solid var(--prime); outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover, .card:focus-visible { scale: 1; } }
-.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
+.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime-ink); font-family: "Geist Mono", monospace; }
 .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
 /* Thème clair : la carte passe en « verre » clair (le dégradé sombre par défaut
@@ -128,7 +128,7 @@ onMounted(() => {
 :root[data-theme="light"] .card {
   background: linear-gradient(160deg, rgba(10, 143, 209, .10), rgba(255, 255, 255, .66));
 }
-.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime); display: block; margin-bottom: var(--f4); }
+.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime-ink); display: block; margin-bottom: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
 .card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
