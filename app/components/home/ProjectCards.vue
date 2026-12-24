@@ -68,16 +68,17 @@ onMounted(() => {
     // Empêche la navigation de l'ancre si la carte a été déplacée (pas un clic).
     const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation() } }
     el.addEventListener('pointerdown', onDown)
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerup', onUp)
-    el.addEventListener('pointercancel', onUp)
+    // Sur window : avant la capture, le geste peut se terminer hors de la carte.
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
     el.addEventListener('click', onClick, true)
     cleanups.push(() => {
       cancelAnimationFrame(raf)
       el.removeEventListener('pointerdown', onDown)
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerup', onUp)
-      el.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
       el.removeEventListener('click', onClick, true)
     })
   })

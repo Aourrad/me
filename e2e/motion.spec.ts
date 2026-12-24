@@ -539,7 +539,7 @@ test('carte sans destination : ni lien, ni curseur « ouvrir », ni zoom', async
   await cards.first().hover()
   await page.waitForTimeout(600)
   await expect(cards.first()).toHaveCSS('scale', 'none')
-  await expect(page.locator('.cur-ring')).not.toContainText(/ouvrir/i)
+  await expect(page.locator('.cur-coord .act')).not.toContainText(/ouvrir/i)
 })
 
 /** Les cartes embarquées sont en lecture seule : donne une destination à la première. */
@@ -593,4 +593,19 @@ test('carte liée : la lancer ne suit pas le lien', async ({ page }) => {
   await page.mouse.up()
   await page.waitForTimeout(800)
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('carte liée : relâchée hors de la carte avant le seuil, elle ne suit pas la souris', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  await linkFirstCard(page, '/parcours')
+  const card = page.locator('#projets .atropos').first()
+  const box = (await card.boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  // Appui sur la carte, relâchement ailleurs, sans avoir atteint le seuil de capture.
+  await card.dispatchEvent('pointerdown', { clientX: x, clientY: y, pointerId: 1 })
+  await page.locator('body').dispatchEvent('pointerup', { pointerId: 1 })
+  await page.mouse.move(x + 100, y + 40, { steps: 5 }) // survol, bouton relâché
+  await page.waitForTimeout(1500)
+  expect(await page.locator('#projets .atropos').first().evaluate(el => (el as HTMLElement).style.transform)).toBe('')
 })

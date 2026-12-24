@@ -75,3 +75,8 @@ MVP : phases 1, 2, 4 et 3. Puis parcours, guide. Chaque phase finit vérificatio
 
 - [X] T024 [US3] Curseur sans `:has()` (Firefox < 121) : app/components/experience/CustomCursor.vue écarte un `.atropos` sans lien par script ; test rouge dans e2e/motion.spec.ts
 - [X] T025 [US3] Clic souris sur une carte liée : app/components/home/ProjectCards.vue ne capture le pointeur qu'après le seuil de déplacement, lien non glissable ; tests rouges (clic navigue, lancer ne navigue pas)
+
+## Phase 10 : Revue Copilot (PR #2)
+
+- [X] T026 [US3] app/components/home/ProjectCards.vue : déplacements et relâchement écoutés sur `window`, le geste se termine hors de la carte ; test dans e2e/motion.spec.ts
+- [X] T027 [US3] e2e/motion.spec.ts : le libellé « ouvrir » se vérifie sur `.cur-coord .act`
