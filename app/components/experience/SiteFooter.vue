@@ -119,9 +119,16 @@ const social = [
   border-top: 1px solid var(--line);
   background: var(--bg);
   overflow: hidden;
+  /* Passage fixed → sticky (.flow) à l'hydratation, caché derrière .content :
+     sans confinement, Chrome compte le halo comme un décalage (CLS ~1 en mobile). */
+  contain: paint;
 }
 /* Plus haut que l'écran (classe et --ftr-bottom posés par la page). */
 .ftr.flow { position: sticky; bottom: var(--ftr-bottom); }
+/* Fixe ou sticky, on ne le sait qu'après mesure : non peint d'ici là, sinon le saut compte en CLS. */
+/* Masqué le temps de la mesure ; réapparaît seul après 4 s si le script ne démarre jamais. */
+@keyframes ftr-show { to { visibility: visible; } }
+@media (scripting: enabled) { .ftr:not(.measured) { visibility: hidden; animation: ftr-show 0s 4s forwards !important; animation-delay: 4s !important; } }
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";
@@ -151,7 +158,7 @@ const social = [
    Wordmark (monogramme du profil) — animation « poussée » :
    - dégradé continu tranché par lettre (--i)
    - entrée en cascade : chaque lettre bascule en 3D à la révélation
-   - flottement continu décalé + halo pulsant cyan↔iris
+   - immobile après son entrée
    - survol : écartement des lettres + éclat
    ============================================================ */
 .ftr-word {
@@ -163,12 +170,7 @@ const social = [
   gap: 0;
   transition: gap .5s cubic-bezier(.16, 1, .3, 1);
 }
-.ftr-word.in { animation: wordGlow 5s ease-in-out infinite 1.1s; }
-.ltr { display: inline-block; will-change: transform; }
-.ftr-word.in .ltr {
-  animation: ltrFloat 5.5s ease-in-out infinite;
-  animation-delay: calc(var(--i) * .22s);
-}
+.ltr { display: inline-block; }
 .ltr .g {
   display: inline-block;
   background: linear-gradient(100deg, var(--ink), var(--prime) 55%, var(--iris-soft));
@@ -187,11 +189,6 @@ const social = [
   animation-delay: calc(var(--i) * 95ms);
 }
 @keyframes ltrIn { to { opacity: 1; filter: blur(0); transform: none; } }
-@keyframes ltrFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.05em); } }
-@keyframes wordGlow {
-  0%, 100% { filter: drop-shadow(0 8px 30px rgba(0, 229, 199, .10)); }
-  50%      { filter: drop-shadow(0 12px 52px rgba(108, 75, 255, .24)); }
-}
 .ftr-word:hover { gap: .05em; }
 .ftr-word:hover .ltr .g { filter: brightness(1.18) saturate(1.15); }
 .ftr-tag {
@@ -257,6 +254,12 @@ const social = [
 @media (max-width: 520px) {
   .ftr-cols { grid-template-columns: 1fr 1fr; }
   .ftr-coord { margin-left: 0; width: 100%; }
+}
+/* Sans JS : pas de marge de révélation (--footer-h) → footer dans le flux,
+   wordmark statique. */
+@media (scripting: none) {
+  .ftr { position: relative; }
+  .ltr .g { opacity: 1; filter: none; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ftr-mail::after, .ftr-col a::after, .parrow { transition: none; }

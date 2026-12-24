@@ -138,7 +138,7 @@ const fmtDate = (iso: string) => {
   padding: var(--f4) var(--pad-x);
 }
 .brand { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color .3s; }
-.brand:hover { color: var(--prime); }
+.brand:hover { color: var(--prime-ink); }
 .bar-kicker {
   font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-dim);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -181,7 +181,7 @@ const fmtDate = (iso: string) => {
 
 .foot { margin-top: var(--f6); padding-top: var(--f5); border-top: 1px solid var(--line); }
 .back { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; transition: color .3s; }
-.back:hover { color: var(--prime); }
+.back:hover { color: var(--prime-ink); }
 
 @media (prefers-reduced-motion: reduce) { .reading-bar span { transition: none; } }
 </style>

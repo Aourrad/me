@@ -11,6 +11,7 @@
   --ink: #EAF0F5;
   --ink-dim: #6E7A94;
   --prime: #00E5C7;
+  --prime-ink: #00E5C7; /* prime en texte : contraste AA dans chaque thème */
   --prime-2: #12B8FF;
   --iris: #6C4BFF;
   --iris-soft: #9B84FF;
@@ -19,6 +20,15 @@
   --line: #182238;
   /* Texte de corps « atténué » (leads, descriptions) — thémé */
   --muted: #BAC2D2;
+  /* Mouvement : copie de app/utils/motion.ts (égalité vérifiée par test/motion.spec.ts) */
+  --dur-instant: 0.12s;
+  --dur-fast: 0.2s;
+  --dur-normal: 0.4s;
+  --dur-slow: 0.65s;
+  --dur-cinematic: 1.2s;
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.4,0,1,1);
+  --stagger-cards: 0.075s; --zoom: 1.035;
   --f4: 21px;
   --f5: 34px;
   --f6: 55px;
@@ -42,6 +52,7 @@
   --ink: #0C1220;
   --ink-dim: #55607A;
   --prime: #00A88F;
+  --prime-ink: #007565;
   --prime-2: #0A8FD1;
   --iris: #5A38F0;
   --iris-soft: #6E50F2;
@@ -65,8 +76,8 @@ body { overflow-x: hidden; }
    Transition de page — rideau vertical (View Transitions / Nuxt)
    ============================================================ */
 .page-enter-active, .page-leave-active {
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--dur-normal) var(--ease-out),
+              transform var(--dur-normal) var(--ease-out);
 }
 .page-enter-from { opacity: 0; transform: translateY(16px); }
 .page-leave-to { opacity: 0; transform: translateY(-12px); }
@@ -100,12 +111,12 @@ body { overflow-x: hidden; }
     position: fixed; top: 0; left: 0; z-index: 61; pointer-events: none;
     font-family: "Geist Mono", monospace; font-size: 9.5px; line-height: 1.35;
     letter-spacing: .08em; color: var(--ink-dim);
-    transform: translate(20px, 10px); white-space: nowrap; opacity: .55;
+    transform: translate(20px, 10px); white-space: nowrap; opacity: 0;
     transition: opacity .3s, color .3s;
   }
-  .cur-coord b { color: var(--prime); font-weight: 500; }
+  .cur-coord b { color: var(--prime-ink); font-weight: 500; }
   .cursor.hover .cur-coord { opacity: 1; color: var(--iris-soft); }
-  .cur-coord .act { display: block; color: var(--prime); opacity: 0; transition: opacity .25s; }
+  .cur-coord .act { display: block; color: var(--prime-ink); opacity: 0; transition: opacity .25s; }
   .cursor.labelled .cur-coord .act { opacity: 1; }
   /* Accent de section : le curseur adopte la couleur du [data-cursor-color]
      survolé (--cur-accent posé en JS). Transition douce du changement de teinte. */
@@ -118,7 +129,12 @@ body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-active, .page-leave-active { transition-duration: .01ms; }
+  /* Filet global : couvre toute transition ou animation CSS sans variante dédiée. */
+  *, *::before, *::after {
+    /* 0s et non .01ms : sinon toute propriété transitionne et change une image en retard. */
+    transition-duration: 0s !important; transition-delay: 0s !important;
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  }
   /* Neutralise les animations de l'API View Transitions (A2) */
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -133,6 +149,6 @@ body { overflow-x: hidden; }
    ============================================================ */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.45s;
+  animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }

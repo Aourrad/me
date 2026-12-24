@@ -33,6 +33,12 @@ onMounted(() => {
   if (!root.value) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   let inView = false
+  // Suspendue au survol et au focus ; définitivement après un choix (pick).
+  const el = root.value
+  let hover = false
+  const over = () => { hover = true }, out = () => { hover = false }
+  el.addEventListener('pointerenter', over)
+  el.addEventListener('pointerleave', out)
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => {
       inView = e.isIntersecting
@@ -41,13 +47,16 @@ onMounted(() => {
   }, { threshold: 0.3 })
   io.observe(root.value)
   // Autoplay : avance d'un nœud toutes les 4 s quand la section est visible.
-  if (!reduce) timer = setInterval(() => { if (inView) active.value = (active.value + 1) % all.value.length }, 4000)
-  onBeforeUnmount(() => { io.disconnect(); stopAuto() })
+  if (!reduce) timer = setInterval(() => { if (inView && !hover && !el.contains(document.activeElement)) active.value = (active.value + 1) % all.value.length }, 4000)
+  onBeforeUnmount(() => {
+    io.disconnect(); stopAuto()
+    el.removeEventListener('pointerenter', over); el.removeEventListener('pointerleave', out)
+  })
 })
 </script>
 
 <template>
-  <div ref="root" class="orc" :class="{ in: revealed }">
+  <div ref="root" class="orc" :class="{ in: revealed }" data-enter style="--i: 2">
     <!-- Panneau de détail : toutes les fiches sont rendues (SEO), une seule visible -->
     <div class="orc-panel" aria-live="polite">
       <article
@@ -120,7 +129,7 @@ onMounted(() => {
 }
 .orc-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .orc-tags li {
-  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--prime);
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--prime-ink);
   border: 1px solid color-mix(in srgb, var(--prime) 35%, transparent); padding: 3px 7px;
 }
 .orc-step { margin-top: var(--f4); font-size: 11px; letter-spacing: .2em; color: var(--ink-dim); }
@@ -152,7 +161,7 @@ onMounted(() => {
 .orc-node .nl { font-family: "Space Grotesk", sans-serif; font-size: clamp(13px, 1.8vh, 15px); font-weight: 600; line-height: 1.2; }
 .orc-node .ns { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
 .orc-node:hover, .orc-node.on { border-color: var(--prime); box-shadow: 0 0 0 1px var(--prime), 0 0 24px color-mix(in srgb, var(--prime) 25%, transparent); }
-.orc-node.on .ns { color: var(--prime); }
+.orc-node.on .ns { color: var(--prime-ink); }
 .orc-node:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
 /* Centre : l'orchestrateur, plus marqué (carré d'accent, zéro arrondi) */
 .orc-node.hub { padding: 14px 18px; border-color: color-mix(in srgb, var(--iris-soft) 60%, transparent); }
@@ -169,6 +178,11 @@ onMounted(() => {
   .orc.in .orc-node { opacity: 1; }
   .orc.in .orc-node:not(.hub) { transition-delay: calc(.5s + var(--i) * .1s), 0s, 0s; }
   .orc.in .pulse.on { animation: orcPulse 1.8s cubic-bezier(.5,0,.5,1) infinite; }
+}
+/* Sans JS, `.in` n'arrive jamais : nœuds et liens restent visibles. */
+@media (scripting: none) {
+  .orc .orc-node { opacity: 1; }
+  .orc .lnk { stroke-dashoffset: 0; }
 }
 @keyframes orcPulse { 0% { stroke-dashoffset: 100; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: 6; opacity: 0; } }
 

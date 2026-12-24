@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { morphSegment } from './morph'
+import { AMPLITUDE, DAMPING, ROTATION, TIERS, damp, followProgress, initialQuality, nextQuality } from '../utils/motion'
+import { constellations, morphSegment } from './morph'
 
 /**
  * Moteur de l'expérience WebGL.
@@ -16,6 +17,8 @@ export interface ExperienceHandle {
   setTheme: (theme: 'dark' | 'light') => void
   /** Décale la scène à l'écran (fraction de largeur, négatif = gauche), lissé. */
   setShift: (x: number) => void
+  /** Intensité du réseau neuronal (0..1), section IA. */
+  setLinks: (x: number) => void
 }
 
 export function createExperience(
@@ -24,9 +27,9 @@ export function createExperience(
   opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
-  // Réseau neuronal (connexions + pulses lumineux + halo) désactivé : on ne
-  // garde que le nuage de particules. Passer à true pour le réintroduire.
-  const NEURAL = false
+  // Réseau neuronal (liens + pulses + halo) : visible seulement quand la page
+  // le demande par setLinks (section IA, ordinateur). false le retire partout.
+  const NEURAL = true
 
   // Densité adaptative (mémoire / type de pointeur) — format allégé : ~1500
   // particules par défaut (au lieu de 5000), moins sur mobile / peu de RAM.
@@ -38,8 +41,8 @@ export function createExperience(
         ? 1800
         : 2400
 
-  /* ---- États de forme (nuage → sphère → grille → tore) ---- */
-  const STATES = 4
+  /* ---- États de forme (nébuleuse → sphère → constellations → grille → tore) ---- */
+  const STATES = 5
   const targets: Float32Array[] = []
   for (let s = 0; s < STATES; s++) targets.push(new Float32Array(COUNT * 3))
   const rand = (a: number, b: number) => a + Math.random() * (b - a)
@@ -56,14 +59,15 @@ export function createExperience(
     targets[1][i3 + 2] = Math.sin(phi) * rad * 9
     const gx = i % grid, gy = Math.floor(i / grid) % grid, gz = Math.floor(i / (grid * grid))
     const sp = 1.7, off = (grid - 1) * sp / 2
-    targets[2][i3] = gx * sp - off
-    targets[2][i3 + 1] = gy * sp - off
-    targets[2][i3 + 2] = gz * sp - off
+    targets[3][i3] = gx * sp - off
+    targets[3][i3 + 1] = gy * sp - off
+    targets[3][i3 + 2] = gz * sp - off
     const u = Math.random() * Math.PI * 2, v = Math.random() * Math.PI * 2, R = 9, rr = 3.4
-    targets[3][i3] = (R + rr * Math.cos(v)) * Math.cos(u)
-    targets[3][i3 + 1] = (R + rr * Math.cos(v)) * Math.sin(u)
-    targets[3][i3 + 2] = rr * Math.sin(v)
+    targets[4][i3] = (R + rr * Math.cos(v)) * Math.cos(u)
+    targets[4][i3 + 1] = (R + rr * Math.cos(v)) * Math.sin(u)
+    targets[4][i3 + 2] = rr * Math.sin(v)
   }
+  targets[2] = constellations(COUNT)
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -78,7 +82,7 @@ export function createExperience(
   geo.index = base.index
   geo.attributes.position = base.attributes.position
   geo.attributes.uv = base.attributes.uv
-  const names = ['t0', 't1', 't2', 't3']
+  const names = ['t0', 't1', 't2', 't3', 't4']
   for (let s = 0; s < STATES; s++)
     geo.setAttribute(names[s], new THREE.InstancedBufferAttribute(targets[s], 3))
   const seed = new Float32Array(COUNT)
@@ -102,17 +106,17 @@ export function createExperience(
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      attribute vec3 t0,t1,t2,t3;attribute float seed;
+      attribute vec3 t0,t1,t2,t3,t4;attribute float seed;
       uniform float uProg,uTime,uTurb;uniform vec2 uMouse;
       varying float vDepth,vSeed,vGlow;varying vec2 vUvq;
-      vec3 statePos(float p){float g=p*3.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
-        vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else{a=t2;b=t3;}return mix(a,b,f);}
+      vec3 statePos(float p){float g=p*4.0;int i=int(floor(g));float f=fract(g);f=f*f*(3.0-2.0*f);
+        vec3 a,b;if(i==0){a=t0;b=t1;}else if(i==1){a=t1;b=t2;}else if(i==2){a=t2;b=t3;}else{a=t3;b=t4;}return mix(a,b,f);}
       void main(){
         vUvq=uv;
         vec3 ip=statePos(clamp(uProg,0.0,0.999));
         float turb=0.6+uTurb*1.8;
         ip.x+=sin(uTime*0.5+seed*6.28)*0.12*turb;ip.y+=cos(uTime*0.4+seed*6.28)*0.12*turb;
-        ip.xy+=uMouse*2.0*(0.4+seed*0.6);
+        ip.xy+=uMouse*${AMPLITUDE.pointer.toFixed(2)}*(0.4+seed*0.6);
         vec4 mv=modelViewMatrix*vec4(ip,1.0);vDepth=-mv.z;vSeed=seed;
         float far=smoothstep(20.0,70.0,vDepth);vGlow=far;
         float scale=(1.0+seed*0.6)*(1.0+far*0.8);
@@ -167,7 +171,7 @@ export function createExperience(
   const NODES = Math.min(140, Math.floor(COUNT * 0.03))
   const nodeIdx: number[] = []
   for (let i = 0; i < NODES; i++) nodeIdx.push(Math.floor(Math.random() * COUNT))
-  const st = [targets[0], targets[1], targets[2], targets[3]]
+  const st = targets
   const nodePos = new Float32Array(NODES * 3)
   // Jitter par nœud (ressort amorti). Un pulse qui arrive donne une impulsion au
   // nœud ; il oscille brièvement puis se stabilise. Ce décalage s'ajoute aux
@@ -175,7 +179,7 @@ export function createExperience(
   const nodeJit = new Float32Array(NODES * 3)
   const nodeVel = new Float32Array(NODES * 3)
   function springNodes(dt: number) {
-    const k = 120, c = 14 // sous-amorti (c < 2√k) → petit rebond avant retour au repos
+    const k = 120, c = 22 // amorti critique (c ≥ 2√k) : retour au repos sans rebond
     for (let i = 0; i < NODES * 3; i++) {
       nodeVel[i] += (-k * nodeJit[i] - c * nodeVel[i]) * dt
       nodeJit[i] += nodeVel[i] * dt
@@ -187,11 +191,8 @@ export function createExperience(
     nodeVel[o + 1] += (Math.random() * 2 - 1) * amp
     nodeVel[o + 2] += (Math.random() * 2 - 1) * amp
   }
-  // easeOutBack : léger dépassement avant de se caler sur le nœud d'arrivée.
-  const easeOutBack = (x: number) => {
-    const c1 = 1.70158, c3 = c1 + 1
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
-  }
+  // Courbe « out » sans dépassement.
+  const easeOut = (x: number) => 1 - Math.pow(1 - x, 3)
   function morphPos(idx: number, p: number, out: Float32Array, o: number) {
     const { i, f } = morphSegment(p, STATES)
     const a = st[i], b = st[i + 1], k = idx * 3
@@ -273,13 +274,6 @@ export function createExperience(
     linkGeo.attributes.position.needsUpdate = true
     hlHover = -1            // force la ré-application du surlignage sur le nouveau buffer
     applyHoverHighlight()
-    if (pulses.length < 8) {
-      for (let i = 0; i < NODES; i++)
-        if (adjacency[i].length && Math.random() < 0.04) {
-          pulses.push({ a: i, b: adjacency[i][0], t: 0, sp: 0.5 + Math.random() * 0.5, hot: 0 })
-          if (pulses.length >= 8) break
-        }
-    }
   }
   // Repositionne les liens chaque frame à partir de nodePos + nodeJit (jitter D2
   // + répulsion curseur D1) sans reconstruire la topologie. O(linkCount).
@@ -348,8 +342,9 @@ export function createExperience(
   haloPts.visible = false
   mesh.add(haloPts)
 
-  // Réseau neuronal masqué si désactivé (NEURAL=false) : le nuage reste seul.
-  if (!NEURAL) { links.visible = false; pulsePts.visible = false }
+  links.visible = false; pulsePts.visible = false
+  let linksTarget = 0, linksX = 0
+  function setLinks(x: number) { linksTarget = NEURAL ? x : 0 }
 
   function updatePulses(dt: number) {
     for (let k = 0; k < MAXPULSE; k++) {
@@ -362,8 +357,8 @@ export function createExperience(
         if (p.hot > 0.35 && Math.random() < 0.5) fireFrom(p.b, p.hot * 0.6)
         pulses.splice(k, 1); k--; continue
       }
-      // Position spatiale avec léger dépassement (easeOutBack) + jitter des nœuds
-      const ai = p.a * 3, bi = p.b * 3, tt = easeOutBack(p.t)
+      // Position spatiale sans dépassement + jitter des nœuds
+      const ai = p.a * 3, bi = p.b * 3, tt = easeOut(p.t)
       const ax = nodePos[ai] + nodeJit[ai], ay = nodePos[ai + 1] + nodeJit[ai + 1], az = nodePos[ai + 2] + nodeJit[ai + 2]
       const bx = nodePos[bi] + nodeJit[bi], by = nodePos[bi + 1] + nodeJit[bi + 1], bz = nodePos[bi + 2] + nodeJit[bi + 2]
       pulseArr[k * 3] = ax + (bx - ax) * tt
@@ -456,7 +451,7 @@ export function createExperience(
   bloomScene.add(bloomQuad)
   // Bloom désactivé par défaut (format allégé) : il double le rendu de scène par
   // frame. Peut être réactivé en passant BLOOM_DEFAULT à true. La dégradation FPS
-  // ne gère alors plus que le réseau neuronal.
+  // passe par les paliers de résolution (nextQuality).
   const BLOOM_DEFAULT = false
   let bloomOn = BLOOM_DEFAULT
   function renderFrame() {
@@ -472,8 +467,9 @@ export function createExperience(
   interface CamKey { p: number; pos: [number, number, number]; look: [number, number, number] }
   const keys: CamKey[] = [
     { p: 0, pos: [0, 0, 34], look: [0, 0, 0] },
-    { p: 0.33, pos: [13, 4, 26], look: [0, 0, 0] },
-    { p: 0.66, pos: [0, 2, 28], look: [0, 0, 0] },
+    { p: 0.25, pos: [13, 4, 26], look: [0, 0, 0] },
+    { p: 0.5, pos: [0, 2, 32], look: [0, 0, 0] },
+    { p: 0.75, pos: [0, 2, 28], look: [0, 0, 0] },
     { p: 1, pos: [9, 6, 22], look: [0, 0, 0] },
   ]
   const tP = new THREE.Vector3(), tL = new THREE.Vector3(), _dir = new THREE.Vector3()
@@ -489,16 +485,16 @@ export function createExperience(
     if (!reduce) {
       const t = uniforms.uTime.value
       // Caméra à l'épaule : micro-oscillation basse fréquence (deux harmoniques)
-      tP.x += Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.06
-      tP.y += Math.cos(t * 0.9) * 0.15 + Math.cos(t * 2.3) * 0.05
+      const a1 = AMPLITUDE.shoulder, a2 = a1 / 3
+      tP.x += Math.sin(t * 0.7) * a1 + Math.sin(t * 1.9) * a2
+      tP.y += Math.cos(t * 0.9) * a1 + Math.cos(t * 2.3) * a2
       // Dolly punch-in à l'approche du CTA (fin de page) : la caméra se rapproche
       _dir.copy(tL).sub(tP).normalize()
       tP.addScaledVector(_dir, smooth01(0.85, 1, p) * 2.2)
     }
-    camera.position.lerp(tP, 0.08)
+    // Pas de second lissage : la caméra suit la progression déjà amortie.
+    camera.position.copy(tP)
     camera.lookAt(tL)
-    // Roll léger après lookAt (rotation autour de l'axe de visée)
-    if (!reduce) camera.rotateZ(Math.sin(uniforms.uTime.value * 0.5) * 0.01)
   }
 
   /* ---- Boucle + pause hors viewport / onglet caché ---- */
@@ -511,19 +507,27 @@ export function createExperience(
   const onVisibility = () => { docHidden = document.hidden; updatePause() }
   document.addEventListener('visibilitychange', onVisibility)
 
-  let gp = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
+  // Mouvement réduit : dernière image dessinée ; on ne redessine que si elle change.
+  let drawn = ''
+  const onRestored = () => { drawn = '' }
+  canvas.addEventListener('webglcontextrestored', onRestored)
+  let gp = 0, time = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
   let raf = 0
-  // Qualité adaptative RÉVERSIBLE : 0 = plein (bloom + neurones), 1 = sans bloom,
-  // 2 = sans bloom ni neurones. On rétrograde sous 45 fps soutenu (1.5 s) et on
-  // remonte au-dessus de 55 fps soutenu (3 s) — l'écart 45–55 (hystérésis) et la
-  // remontée plus lente évitent les oscillations à la frontière.
-  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = NEURAL
+  // Qualité adaptative réversible : paliers de résolution (nextQuality), le réseau
+  // neuronal est coupé au dernier.
+  let quality = initialQuality, neuralOn = false
+  const pixelRatio = () => Math.min(devicePixelRatio, 2) * TIERS[quality.tier]!
+  function applyResolution() {
+    renderer.setPixelRatio(pixelRatio())
+    renderer.setSize(innerWidth, innerHeight)
+    haloUniforms.uPix.value = pixelRatio()
+  }
   function applyQuality() {
-    bloomOn = BLOOM_DEFAULT && quality < 1
+    bloomOn = BLOOM_DEFAULT && quality.tier < 1
     const wasOff = !neuralOn
-    neuralOn = NEURAL && quality < 2
+    neuralOn = linksX > 0 && quality.tier < 2 && !quality.lite
     links.visible = neuralOn
-    pulsePts.visible = neuralOn
+    pulsePts.visible = neuralOn && !reduce
     if (!neuralOn) haloPts.visible = false
     if (neuralOn && wasOff) rebuildLinks(gp) // resynchronise les lignes à la reprise
   }
@@ -533,28 +537,44 @@ export function createExperience(
     // → on plafonne pour éviter un saut de simulation à la reprise.
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (paused) return
-    gp += (getProgress() - gp) * 0.09
+    // Temps cumulé des seules images rendues : pas de saut de dérive au retour.
+    // Mouvement réduit : pas de dérive ni de lissage, la scène ne suit que le défilement.
+    if (!reduce) time += dt
+    gp = reduce ? getProgress() : followProgress(gp, getProgress(), time, dt)
     uniforms.uProg.value = gp
-    uniforms.uTime.value = now / 1000
-    uniforms.uMouse.value.copy(mouseN)
+    uniforms.uTime.value = time
+    const pointer = uniforms.uMouse.value
+    if (!reduce) {
+      pointer.x = damp(pointer.x, mouseN.x, DAMPING.pointer, dt)
+      pointer.y = damp(pointer.y, mouseN.y, DAMPING.pointer, dt)
+      stars.position.set(pointer.x, pointer.y, 0).multiplyScalar(AMPLITUDE.pointer * AMPLITUDE.stars)
+    }
     // Climat (C1) : turbulence maximale au cœur des transitions de forme (calme
     // quand la forme est posée) ; virage chaud qui monte dans le dernier tiers.
-    const seg = gp * 3, trans = Math.abs(Math.sin(seg * Math.PI))
-    const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.5) * 2)
-    uniforms.uTurb.value += (turbTarget - uniforms.uTurb.value) * 0.05
-    uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.05
-    mesh.rotation.y += 0.0006
+    const seg = gp * 4, trans = Math.abs(Math.sin(seg * Math.PI))
+    const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.625) / 0.375)
+    uniforms.uTurb.value = reduce ? turbTarget : damp(uniforms.uTurb.value, turbTarget, DAMPING.climate, dt)
+    uniforms.uWarm.value = reduce ? warmTarget : damp(uniforms.uWarm.value, warmTarget, DAMPING.climate, dt)
+    if (!reduce) mesh.rotation.y += ROTATION * dt
     rigCamera(gp)
     if (shift !== shiftTarget) {
-      // Lissage en temps (≈0.6 s) et non par image : même durée quel que soit le FPS.
-      shift += (shiftTarget - shift) * (reduce ? 1 : Math.min(1, dt * 5))
+      shift = reduce ? shiftTarget : damp(shift, shiftTarget, DAMPING.shift, dt)
       if (Math.abs(shiftTarget - shift) < 1e-4) shift = shiftTarget
       applyShift()
+    }
+    if (linksX !== linksTarget) {
+      linksX = reduce ? linksTarget : damp(linksX, linksTarget, DAMPING.climate, dt)
+      if (Math.abs(linksTarget - linksX) < 0.01) linksX = linksTarget
+      linkMat.opacity = 0.32 * linksX
+      pulseMat.opacity = 0.98 * linksX
+      if ((linksX > 0 && quality.tier < 2 && !quality.lite) !== neuralOn) applyQuality()
     }
     if (neuralOn) {
       linkTimer += dt
       if (linkTimer >= 0.125) { linkTimer = 0; rebuildLinks(gp) }
-      neuralMouse(dt); springNodes(dt); refreshLinkPositions(); updatePulses(dt)
+      // Mouvement réduit : liens statiques, sans impulsion ni réaction au curseur.
+      if (!reduce) { neuralMouse(dt); springNodes(dt); updatePulses(dt) }
+      refreshLinkPositions()
       // Surlignage des liens du nœud survolé (uniquement au changement).
       if (hoverNode !== hlHover) applyHoverHighlight()
       // Halo lissé qui suit le nœud actif.
@@ -570,20 +590,22 @@ export function createExperience(
         haloGeo.attributes.position.needsUpdate = true
       }
     }
+    if (reduce) {
+      const state = `${gp}|${shift}|${linksX}`
+      if (state === drawn) return // rien n'a bougé : image conservée, pas de mesure de cadence
+      drawn = state
+    }
     renderFrame()
     facc += dt; frames++
     if (facc >= 0.5) {
       const f = Math.round(frames / facc)
       opts.onFps?.(f)
-      if (f < 45) { lowStreak++; highStreak = 0 }
-      else if (f > 55) { highStreak++; lowStreak = 0 }
-      else { lowStreak = 0; highStreak = 0 } // zone neutre 45–55 : on garde le niveau
-      if (lowStreak >= 3 && quality < 2) { quality++; lowStreak = 0; applyQuality() }
-      else if (highStreak >= 6 && quality > 0) { quality--; highStreak = 0; applyQuality() }
+      const was = quality
+      quality = nextQuality(quality, f)
+      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality() }
       frames = 0; facc = 0
     }
   }
-  if (NEURAL) rebuildLinks(0)
   raf = requestAnimationFrame(loop)
 
   /* ---- Décentrage optique (lens shift) ----
@@ -597,7 +619,8 @@ export function createExperience(
   function setShift(x: number) { shiftTarget = x }
 
   function onResize() {
-    renderer.setSize(innerWidth, innerHeight)
+    applyResolution() // taille et densité relues (changement d'écran compris)
+    drawn = ''
     bloomRT.setSize(innerWidth * RT_SCALE, innerHeight * RT_SCALE)
     bloomMat.uniforms.uTexel!.value.set(1 / (innerWidth * RT_SCALE), 1 / (innerHeight * RT_SCALE))
     camera.aspect = innerWidth / innerHeight
@@ -613,9 +636,14 @@ export function createExperience(
      teinte (uDark=0) et on ajuste le brouillard + le champ d'étoiles. */
   function setTheme(theme: 'dark' | 'light') {
     const dark = theme !== 'light'
+    drawn = ''
     uniforms.uDark.value = dark ? 1 : 0
     mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
     mat.needsUpdate = true
+    for (const m of [linkMat, pulseMat]) {
+      m.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
+      m.needsUpdate = true
+    }
     ;(scene.fog as THREE.FogExp2).color.setHex(dark ? 0x060810 : 0xeef1f6)
     starMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
     starMat.color.setHex(dark ? 0x2a4a7a : 0x9aa7bf)
@@ -628,6 +656,7 @@ export function createExperience(
   function dispose() {
     cancelAnimationFrame(raf)
     removeEventListener('resize', onResize)
+    canvas.removeEventListener('webglcontextrestored', onRestored)
     document.removeEventListener('visibilitychange', onVisibility)
     io.disconnect()
     geo.dispose(); base.dispose(); mat.dispose()
@@ -637,7 +666,8 @@ export function createExperience(
     haloGeo.dispose(); haloMat.dispose()
     bloomRT.dispose(); bloomMat.dispose(); bloomQuad.geometry.dispose()
     renderer.dispose()
+    renderer.forceContextLoss() // libère le contexte sans attendre le ramasse-miettes
   }
 
-  return { dispose, setMouseScreen, setTheme, setShift }
+  return { dispose, setMouseScreen, setTheme, setShift, setLinks }
 }

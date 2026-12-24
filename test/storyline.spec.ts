@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sectionProgress, storyProgress, STORY } from '../app/composables/storyline'
+import { sectionProgress, storyProgress, linksAmount, STORY, STORY_MOBILE } from '../app/composables/storyline'
 
 describe('sectionProgress', () => {
   const tops = [0, 900, 1800, 2700, 5220, 6000]
@@ -21,12 +21,18 @@ describe('sectionProgress', () => {
 })
 
 describe('storyProgress', () => {
-  it('pose les formes aux sections prévues', () => {
-    expect(storyProgress(0)).toBe(0) // nuage
-    expect(storyProgress(1)).toBeCloseTo(1 / 3) // sphère (À propos)
-    expect(storyProgress(2)).toBeCloseTo(1 / 3) // sphère (Projets)
-    expect(storyProgress(3.6)).toBeCloseTo(2 / 3) // grille (fin de Méthode)
-    expect(storyProgress(4)).toBe(1) // tore (Stack)
+  it('pose les cinq formes aux sections prévues', () => {
+    expect(storyProgress(0)).toBe(0) // nébuleuse
+    expect(storyProgress(1)).toBeCloseTo(0.25) // sphère (À propos)
+    expect(storyProgress(2)).toBeCloseTo(0.5) // constellations (Projets)
+    expect(storyProgress(3.48)).toBeCloseTo(0.75) // grille formée à l’atterrissage du menu
+    expect(storyProgress(4)).toBeCloseTo(0.75) // IA : grille
+    expect(storyProgress(5)).toBe(1) // tore (Stack)
+  })
+  it('sur mobile, la grille est formée à l’entrée de Méthode', () => {
+    expect(storyProgress(3, STORY_MOBILE)).toBeCloseTo(0.75)
+    expect(storyProgress(2, STORY_MOBILE)).toBeCloseTo(0.5)
+    for (let i = 1; i < STORY_MOBILE.length; i++) expect(STORY_MOBILE[i]![0]).toBeGreaterThan(STORY_MOBILE[i - 1]![0])
   })
   it('reste dans [0,1], monotone, et borné hors table', () => {
     let prev = -1
@@ -40,5 +46,11 @@ describe('storyProgress', () => {
   })
   it('la table est triée par s croissant', () => {
     for (let i = 1; i < STORY.length; i++) expect(STORY[i]![0]).toBeGreaterThan(STORY[i - 1]![0])
+  })
+})
+
+describe('linksAmount (réseau, section IA seule)', () => {
+  it('monte à 3,8, tient, puis est éteint à 4,6', () => {
+    expect([3.5, 3.8, 3.9, 4, 4.3, 4.5, 4.6, 5].map(s => +linksAmount(s).toFixed(2))).toEqual([0, 0, 0.5, 1, 1, 0.5, 0, 0])
   })
 })

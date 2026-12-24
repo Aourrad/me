@@ -7,7 +7,7 @@ import { createExperience, type ExperienceHandle } from '~/composables/useExperi
  * Ce composant est destiné à être enveloppé dans <ClientOnly>.
  */
 // `shift` : décalage horizontal de la scène (fraction de largeur), lissé par le moteur.
-const props = defineProps<{ progress: number, shift?: number }>()
+const props = defineProps<{ progress: number, shift?: number, links?: number }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const fps = ref(0)
@@ -18,7 +18,10 @@ const { theme } = useTheme()
 let handle: ExperienceHandle | null = null
 
 onMounted(() => {
-  if (!canvas.value) return
+  // Sans WebGL : la page se suffit, on ne crée pas le moteur (three journaliserait une erreur).
+  const probe = document.createElement('canvas').getContext('webgl2')
+  probe?.getExtension('WEBGL_lose_context')?.loseContext() // contexte jetable : libéré tout de suite
+  if (!canvas.value || !probe) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Le moteur lit la progression via un getter → toujours la valeur courante
   // de la prop réactive, sans coupler le moteur à Vue.
@@ -30,10 +33,12 @@ onMounted(() => {
 
   watch(() => props.shift ?? 0, (x) => handle?.setShift(x), { immediate: true })
 
+  watch(() => props.links ?? 0, (x) => handle?.setLinks(x), { immediate: true })
+
   // Bascule sombre ↔ clair pilotée par l'état de thème.
   watch(theme, (t) => handle?.setTheme(t))
 
-  // Relaye la position souris écran au moteur (neurones réactifs)
+  // Relaye la position souris écran au moteur
   const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
   window.addEventListener('pointermove', onMove)
   onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
@@ -44,22 +49,18 @@ onBeforeUnmount(() => handle?.dispose())
 
 <template>
   <canvas ref="canvas" class="gl" aria-hidden="true" />
-  <!-- HUD debug : FPS mesuré dans la boucle du moteur (visible avec ?debug) -->
-  <div v-if="debug" class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+  <!-- HUD debug : FPS mesuré dans la boucle du moteur (visible avec ?debug).
+       Téléporté : le calque sticky l'enfermerait sous les sections. -->
+  <Teleport to="body">
+    <div v-if="debug" class="hud-fps mono" aria-hidden="true">{{ fps }} FPS</div>
+  </Teleport>
 </template>
 
 <style scoped>
-/* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
-   un fixed), mais reste contraint par .content → il se libère et remonte en fin
-   de page pour dévoiler le footer dessous. Il occupe 100vh de flux en haut ;
-   <main> est remonté de -100vh (voir index.vue) pour venir le chevaucher. */
+/* Remplit .gl-layer (index.vue), qui porte le sticky. */
 .gl {
-  position: sticky;
-  top: 0;
-  left: 0;
   width: 100vw;
-  height: 100vh;
-  z-index: 0;
+  height: 100%;
   display: block;
 }
 .hud-fps {

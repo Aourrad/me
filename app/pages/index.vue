@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Lenis from 'lenis'
+import { EASING, LENIS, jumpDuration } from '~/utils/motion'
 
 /**
  * Page d'accueil = la carte de visite one-page.
@@ -56,6 +57,12 @@ const progress = useScrollProgress()
 const storyP = ref(0)
 // Haut de chaque section (px de scroll), mesuré au montage et au redimensionnement.
 let sectionTops: number[] = []
+const sectionS = ref(0)
+// Réseau neuronal : ordinateur seulement (grille seule sur mobile et tactile).
+const links = ref(0)
+provide('sectionS', sectionS)
+// Opacité de la scène : 1, puis 0,25 une fois le pied de page révélé.
+const glDim = ref(1)
 // Composition (desktop) : la forme se décale du côté opposé au texte.
 const SHIFT: Record<string, number> = { hero: 0.18, about: -0.18, methode: -0.22 }
 const wide = ref(false)
@@ -80,7 +87,29 @@ const navLinks = [
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
-function navClick(e: MouseEvent, id: string) { scrollToSection(e, `#${id}`); menuOpen.value = false }
+const sheetEl = ref<HTMLElement | null>(null)
+const toggleEl = ref<HTMLButtonElement | null>(null)
+// Menu ouvert : seuls le burger et le volet restent atteignables, la page ne défile pas.
+watch(menuOpen, (open) => {
+  const sheet = sheetEl.value
+  if (!sheet) return
+  for (let node: HTMLElement = sheet; node.parentElement && node !== document.body; node = node.parentElement)
+    for (const el of node.parentElement.children as HTMLCollectionOf<HTMLElement>)
+      if (el !== node && el !== toggleEl.value) el.inert = open
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (open) {
+    lenis?.stop()
+  } else {
+    lenis?.start()
+    if (sheet.contains(document.activeElement)) toggleEl.value?.focus()
+  }
+}, { flush: 'sync' })
+// Après le rendu : le volet n'est plus `inert`, ses liens peuvent prendre le focus.
+watch(menuOpen, (open) => { if (open) sheetEl.value?.querySelector('a')?.focus() }, { flush: 'post' })
+function navClick(e: MouseEvent, id: string) {
+  menuOpen.value = false // avant le saut : Lenis arrêté ignorerait scrollTo
+  scrollToSection(e, `#${id}`)
+}
 
 // Contenu éditorial (titres, cartes, étapes…) : CMS si actif, sinon embarqué
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
@@ -91,22 +120,34 @@ let lenis: Lenis | null = null
 let lenisRaf = 0
 onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let fullMax = 0 // mis en cache par measure() : pas de lecture de mise en page au scroll
   const onProgress = (y: number) => {
-    const fullMax = document.body.scrollHeight - innerHeight
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
-    storyP.value = storyProgress(sectionProgress(y, sectionTops))
+    sectionS.value = sectionProgress(y, sectionTops)
+    storyP.value = storyProgress(sectionS.value, mqPinned.matches ? STORY : STORY_MOBILE)
+    links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
+    const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
+    glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
   }
   const mqWide = matchMedia('(min-width: 1024px)')
+  const mqPinned = matchMedia('(min-width: 861px)') // Méthode épinglée (MethodSection)
   const onWide = () => { wide.value = mqWide.matches }
   onWide()
   mqWide.addEventListener('change', onWide)
   onBeforeUnmount(() => mqWide.removeEventListener('change', onWide))
 
   if (!reduce) {
-    lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
-    const raf = (t: number) => { lenis?.raf(t); lenisRaf = requestAnimationFrame(raf) }
+    lenis = new Lenis({ ...LENIS, smoothWheel: true })
+    // Temps cumulé borné : au retour d'un onglet masqué, un saut reprend sans sauter.
+    let time = 0, last = 0
+    const raf = (t: number) => {
+      time += last ? Math.min(50, t - last) : 0
+      last = t
+      lenis?.raf(time)
+      lenisRaf = requestAnimationFrame(raf)
+    }
     lenisRaf = requestAnimationFrame(raf)
     lenis.on('scroll', () => onProgress(lenis!.scroll))
   } else {
@@ -128,8 +169,10 @@ onMounted(() => {
       ftrEl.classList.toggle('flow', overflow > 0)
       contentEl.classList.toggle('flow', overflow > 0)
       ftrEl.style.setProperty('--ftr-bottom', `${-overflow}px`)
+      ftrEl.classList.add('measured')
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
-      const max = document.body.scrollHeight - innerHeight - footerH.value
+      fullMax = document.body.scrollHeight - innerHeight
+      const max = fullMax - footerH.value
       sectionTops = navLinks.map(l => {
         const el = document.getElementById(l.id)
         return el ? Math.min(max, Math.max(0, el.getBoundingClientRect().top + scrollY)) : max
@@ -182,14 +225,35 @@ onMounted(() => {
 
   // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
   // Ignorée si un champ a le focus ou si une touche de modification est enfoncée.
+  // L'utilisateur reprend la main : la cible en attente n'a plus cours.
+  const release = () => { pending = null }
+  window.addEventListener('wheel', release, { passive: true })
+  window.addEventListener('touchstart', release, { passive: true })
+  onBeforeUnmount(() => {
+    window.removeEventListener('wheel', release)
+    window.removeEventListener('touchstart', release)
+  })
+
+  // Passage en large avec le menu ouvert : le volet disparaît, on libère la page.
+  const narrow = matchMedia('(max-width: 760px)')
+  const onNarrow = () => { if (!narrow.matches) menuOpen.value = false }
+  narrow.addEventListener('change', onNarrow)
+  onBeforeUnmount(() => { narrow.removeEventListener('change', onNarrow); menuOpen.value = false })
+
   const onKey = (e: KeyboardEvent) => {
+    if (menuOpen.value) { if (e.key === 'Escape') menuOpen.value = false; return }
+    // Défilement natif pendant un saut : Lenis réécrirait la position, on l'arrête.
+    if (lenis && ['PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+      release(); lenis.stop(); lenis.start()
+      return
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return
     const tag = (e.target as HTMLElement | null)?.tagName ?? ''
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
-    const here = Math.max(0, navLinks.findIndex(l => l.id === active.value))
+    const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
     if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
     else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
-    else if (e.key === 'Escape') { e.preventDefault(); if (menuOpen.value) menuOpen.value = false; else goToIndex(0) }
+    else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
   }
   window.addEventListener('keydown', onKey)
   onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
@@ -206,8 +270,17 @@ onBeforeUnmount(() => { cancelAnimationFrame(lenisRaf); lenis?.destroy(); lenis 
  * de parallax naît de cette progression continue plutôt que d'un saut natif.
  * En `prefers-reduced-motion` (pas d'instance Lenis), on laisse l'ancre native.
  */
-// easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// Section visée par un saut en cours : les appuis successifs se cumulent.
+let pending: number | null = null
+
+/** Saut animé, durée selon la distance ; même chemin au clic et au clavier. */
+function jumpTo(y: number) {
+  lenis!.scrollTo(y, {
+    duration: jumpDuration(y - scrollY, innerHeight),
+    easing: EASING.inOut,
+    onComplete: () => { pending = null },
+  })
+}
 
 /**
  * Où atterrir pour une section : son haut, sauf pour une scène épinglée dont le
@@ -234,7 +307,10 @@ function scrollToSection(e: MouseEvent, target: string) {
     return
   }
   e.preventDefault()
-  lenis.scrollTo(landY(id) ?? target, { duration: 1.5, easing: easeInOutCubic })
+  const el = document.getElementById(id)
+  const y = landY(id) ?? (el ? el.getBoundingClientRect().top + scrollY : null)
+  pending = null
+  if (y != null) jumpTo(y)
 }
 
 /**
@@ -247,8 +323,9 @@ function goToIndex(i: number) {
   const id = navLinks[idx].id
   const y = landY(id)
   if (y == null) return
-  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: easeInOutCubic })
-  else window.scrollTo({ top: y })
+  pending = idx
+  if (lenis) jumpTo(y)
+  else { window.scrollTo({ top: y }); requestAnimationFrame(() => requestAnimationFrame(() => { pending = null })) }
 }
 
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.
@@ -263,9 +340,12 @@ provide('smoothScroll', scrollToSection)
     <!-- Le canvas WebGL vit DANS .content : au-dessus de son fond opaque, sous
          les sections transparentes → les particules sont visibles à travers les
          sections (le curseur et le grain, eux, sont dans le layout). -->
-    <ClientOnly>
-      <ExperienceCanvas :progress="storyP" :shift="shift" />
-    </ClientOnly>
+    <!-- Calque rendu au SSR : il réserve les 100vh que <main> reprend (CLS). -->
+    <div class="gl-layer" :data-story="storyP.toFixed(3)" :style="{ '--gl-dim': glDim }">
+      <ClientOnly>
+        <ExperienceCanvas :progress="storyP" :shift="shift" :links="links" />
+      </ClientOnly>
+    </div>
 
     <!-- Voile de fondu en haut : le contenu qui défile s'efface (fondu vers le
          fond) avant de passer derrière le header → plus de chevauchement, nav et
@@ -302,10 +382,10 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Bouton + menu plein écran (mobile uniquement, A6) -->
     <button
-      class="nav-toggle" :class="{ open: menuOpen }" type="button"
+      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen }" type="button"
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
-    <nav class="nav-sheet mono" :class="{ open: menuOpen }" aria-label="Navigation mobile">
+    <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
       <a
         v-for="l in navLinks" :key="`m-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)"
@@ -344,12 +424,12 @@ provide('smoothScroll', scrollToSection)
       </SectionBlock>
 
       <SectionBlock
-        id="about" align="r" kicker="§01 · À PROPOS"
+        id="about" align="r" :reveal-at="0.85" kicker="§01 · À PROPOS"
         :title="c.about.title" :lead="c.about.lead"
       />
 
       <SectionBlock
-        id="projets" align="c" kicker="§02 · PROJETS"
+        id="projets" align="c" :reveal-at="1.9" kicker="§02 · PROJETS"
         :title="c.projets.title" :lead="c.projets.lead"
       >
         <ProjectCards :items="c.projets.items" />
@@ -358,7 +438,7 @@ provide('smoothScroll', scrollToSection)
       <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
 
       <SectionBlock
-        id="ia" kicker="§04 · IA"
+        id="ia" :reveal-at="3.8" kicker="§04 · IA"
         :title="c.ia.title" :lead="c.ia.lead"
       >
         <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
@@ -366,7 +446,7 @@ provide('smoothScroll', scrollToSection)
 
       <!-- Stack épinglée un temps avant la révélation du footer -->
       <div class="hold">
-        <SectionBlock id="stack" align="c" invert cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
+        <SectionBlock id="stack" align="c" invert :reveal-at="4.9" cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
           <StackList :items="c.stack.items" />
         </SectionBlock>
       </div>
@@ -395,6 +475,12 @@ provide('smoothScroll', scrollToSection)
 }
 /* Footer sticky (dans le flux) : il occupe déjà sa place, pas de marge de révélation. */
 .content.flow { margin-bottom: 0; }
+/* Calque de fond « sticky » : reste collé au viewport pendant le scroll (comme
+   un fixed), mais contraint par .content → il se libère en fin de page pour
+   dévoiler le footer. Sticky ici et pas sur le canvas, borné sinon par ce parent. */
+.gl-layer { position: sticky; top: 0; height: 100vh; z-index: 0; opacity: calc(var(--gl-base, 1) * var(--gl-dim, 1)); }
+/* Mobile : la forme passe derrière le texte, atténuée. */
+@media (max-width: 760px) { .gl-layer { --gl-base: .65; } }
 /* <main> chevauche le calque de fond sticky (100vh de flux) : on le remonte
    d'autant. Résultat : les sections défilent AU-DESSUS du canvas, qui reste
    contraint par .content et se libère en fin de page pour révéler le footer. */
@@ -501,7 +587,7 @@ provide('smoothScroll', scrollToSection)
   .nav-toggle {
     display: flex; flex-direction: column; justify-content: center; gap: 5px;
     position: fixed; top: 12px; right: 16px; z-index: 60; width: 34px; height: 34px;
-    padding: 0 7px; background: rgba(6,8,16,.5); border: 1px solid var(--line); cursor: pointer;
+    padding: 0 7px; background: color-mix(in srgb, var(--bg) 50%, transparent); border: 1px solid var(--line); cursor: pointer;
   }
   .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ink); transition: transform .3s, opacity .3s; }
   .nav-toggle.open span:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -509,9 +595,9 @@ provide('smoothScroll', scrollToSection)
   .nav-sheet {
     display: flex; flex-direction: column; justify-content: center; gap: var(--f5);
     position: fixed; inset: 0; z-index: 55; padding: var(--pad-x);
-    background: rgba(6,8,16,.9); backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px);
     opacity: 0; pointer-events: none; transform: translateY(-8px);
-    transition: opacity .35s cubic-bezier(.16,1,.3,1), transform .35s cubic-bezier(.16,1,.3,1);
+    transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
   }
   .nav-sheet.open { opacity: 1; pointer-events: auto; transform: none; }
   .nav-sheet a {

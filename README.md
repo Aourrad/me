@@ -1,12 +1,12 @@
 # ÉPURE — Studio (Nuxt 4 + WebGL)
 
-Landing one-page immersive : expérience WebGL scroll-pilotée (particules « neuronales » qui morphent et communiquent), curseur custom magnétique, cartes 3D Atropos, contenu prêt à brancher sur un CMS Laravel/Filament.
+Landing one-page immersive : expérience WebGL scroll-pilotée (un nuage de particules qui raconte la page en 5 formes), curseur custom magnétique, cartes 3D Atropos, contenu prêt à brancher sur un CMS Laravel/Filament.
 
 ## Stack
 
 - **Nuxt 4** (SSR activé — le texte des sections est dans le HTML pour le SEO ; seul le WebGL est client-only)
 - **Vue 3**, **Tailwind CSS**
-- **Three.js** (InstancedMesh + morph GPU, 1 draw call), bloom maison, réseau neuronal réactif à la souris
+- **Three.js** (InstancedMesh + morph GPU, 1 draw call), réseau neuronal en section IA (ordinateur), bloom maison désactivé par défaut
 - **Lenis** (scroll fluide qui pilote toute l'expérience via `progress` 0..1)
 - **SplitType** (reveal des titres), **Atropos** (cartes 3D)
 
@@ -79,13 +79,14 @@ Ce projet est prêt à être repris en CLI. Étapes recommandées :
 - [x] ~~`BlockRenderer.vue` pour la home~~ : obsolète, la home a un contrat à structure fixe (`specs/001-home-cms/`). `BlockRenderer` reste pour les articles.
 - [x] Cartes et étapes déjà extraites (`ProjectCards`, `MethodSection`, `AiOrchestra`, `StackList`).
 - [ ] HUD optionnel (progress %, phase, FPS) : retiré de la version Nuxt, à réintroduire en composant `<Hud>` si souhaité.
-- [ ] Tests : Vitest sur `useExperience` (morphPos, bornes de progress), Playwright sur le parcours scroll.
+- [x] Tests : Vitest (`test/`), Playwright (`e2e/`), mesure de laboratoire (`e2e/perf.mjs`).
 - [ ] Perf mobile : valider la densité adaptative sur appareils réels, ajuster les seuils dans `useExperience.ts`.
-- [ ] Accessibilité : audit clavier + `prefers-reduced-motion` (déjà géré : scroll natif, titres statiques, pas de curseur custom).
+- [ ] Accessibilité : essai au lecteur d'écran (clavier, contrastes et mouvement réduit sont couverts).
 
 ## Notes techniques
 
-- **Dégradation perf** : si FPS < 45 sur ~1.5s, le bloom se coupe, puis le réseau neuronal — dans cet ordre. La boucle se met en pause hors viewport (`IntersectionObserver`).
-- **prefers-reduced-motion** : Lenis désactivé (scroll natif), titres révélés sans animation, curseur custom inactif.
+- **Dégradation perf** : sous 45 img/s pendant 1,5 s, la résolution passe à ×0,75 puis ×0,5 (réseau neuronal coupé) ; un palier sans effet est annulé (`nextQuality`, `app/utils/motion.ts`). La boucle se met en pause hors viewport.
+- **Mouvement** : durées, courbes et amortissements dans `app/utils/motion.ts` ; règles dans `specs/002-motion-experience/`.
+- **prefers-reduced-motion** (pris en compte à chaud) : scroll natif, titres statiques, scène qui ne bouge qu'au défilement, pas de curseur custom.
 - **three r0.171** : le bloom est fait maison (pas de lib `postprocessing`, qui exige une version incompatible et casse le SSR). Ne pas réintroduire `postprocessing` sans vérifier la compat.
 - **SSR** : ne jamais importer `three`/`lenis` hors d'un `onMounted` ou d'un `<ClientOnly>` — ces libs touchent `window`.

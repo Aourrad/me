@@ -14,6 +14,9 @@ const visual = ref<HTMLElement | null>(null)
 const step = ref(0)
 const revealed = ref(false)
 
+const titleEl = ref<HTMLElement | null>(null)
+useTitleReveal(titleEl, 2.9)
+
 onMounted(() => {
   const el = root.value
   if (!el) return
@@ -127,7 +130,7 @@ onMounted(() => {
         </div>
         <div class="plan-copy">
           <div class="kicker mono">{{ kicker }} · {{ String(step + 1).padStart(2, '0') }} / 03</div>
-          <h2 class="plan-title">{{ title }}</h2>
+          <h2 ref="titleEl" class="plan-title">{{ title }}</h2>
           <ol class="steps">
             <li v-for="(s, i) in steps" :key="i" :class="{ on: i === step }">
               <span class="sn mono">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -214,12 +217,10 @@ onMounted(() => {
   color: var(--bp-dim); pointer-events: none; transition: color .4s ease;
 }
 .bp-hud { top: 0; } .bp-foot { bottom: 0; }
-.bp-stage-name { color: var(--prime); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
+.bp-stage-name { color: var(--prime-ink); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
 .plan-visual.ge2 .bp-stage-name { color: var(--amber); }
 .bp-live { width: 5px; height: 5px; background: currentColor; box-shadow: 0 0 7px currentColor; }
-.plan-visual.ge2 .bp-live { animation: bpBlink 1.4s steps(1, end) infinite; }
-.plan-visual.ge2 .bp-foot-r { color: var(--prime); }
-@keyframes bpBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
+.plan-visual.ge2 .bp-foot-r { color: var(--prime-ink); }
 
 /* SVG : parallaxe curseur douce */
 .bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out, filter .5s ease; }
@@ -282,7 +283,7 @@ onMounted(() => {
 
 /* Ligne de scan (quand la section est active) */
 .bp-scan { stroke: var(--prime); stroke-width: 1; opacity: 0; }
-.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out infinite; }
+.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out 1; }
 @keyframes bpScan {
   0% { transform: translateY(10px); opacity: 0; }
   12% { opacity: .35; } 88% { opacity: .35; }
@@ -292,25 +293,14 @@ onMounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .bp-svg, .bp-links .lnk, .bp-cross .ck, .bp-nodes .node, .bp-cross { transition: none; }
   .plan-visual:hover .bp-svg { transform: none; }
-  .bp-scan, .plan-visual.ge2 .bp-pulse, .plan-visual.ge2 .bp-live { animation: none; }
+  .bp-scan, .plan-visual.ge2 .bp-pulse { animation: none; }
 }
+.plan-title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.plan-title :deep(.word) { display: inline-block; }
 .plan-title {
+  position: relative; z-index: 1;
   font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);
   letter-spacing: -.03em; line-height: 1.05; width: max-content; max-width: 100%;
-  position: relative; transition: transform .5s cubic-bezier(.16, 1, .3, 1);
-}
-/* Halo composité (opacity only), même logique + même timing que .title — voir SectionBlock */
-.plan-title::before {
-  content: ""; position: absolute; inset: -16% -8%; z-index: -1; pointer-events: none;
-  background: radial-gradient(58% 120% at 50% 50%, rgba(0,229,199,.16), rgba(108,75,255,.07) 45%, transparent 72%);
-  opacity: 0; transition: opacity .5s cubic-bezier(.16, 1, .3, 1);
-}
-.plan-title:hover { transform: translateY(-5px); }
-.plan-title:hover::before { opacity: 1; }
-.plan-copy:hover .plan-title { will-change: transform; }
-@media (prefers-reduced-motion: reduce) {
-  .plan-title { transition: none; }
-  .plan-title:hover { transform: none; }
 }
 .steps { list-style: none; margin-top: var(--f5); display: flex; flex-direction: column; gap: var(--f4); }
 .steps li { display: flex; gap: var(--f4); align-items: flex-start; position: relative; padding-left: var(--f4); opacity: 0; transform: translateX(-16px); }
@@ -321,18 +311,23 @@ onMounted(() => {
 /* Mise en avant de l'étape active (C4) : les autres s'estompent */
 .steps li { transition: opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1); }
 .plan-sec.in .steps li.on { opacity: 1; }
-.plan-sec.in .steps li:not(.on) { opacity: .38; }
-.steps li.on .sn { color: var(--prime); text-shadow: 0 0 10px rgba(0,229,199,.6); }
+/* Estompées par la couleur, pas par l’opacité : contraste AA conservé. */
+.plan-sec.in .steps li:not(.on) :is(b, p, .sn) { color: var(--ink-dim); }
+.steps li.on .sn { color: var(--prime-ink); text-shadow: 0 0 10px rgba(0,229,199,.6); }
 .steps li.on b { color: var(--ink); }
 /* Le visuel avance légèrement au fil des étapes */
 .plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
-.steps .sn { flex: none; font-size: 13px; color: var(--prime); padding-top: 3px; width: 24px; }
+.steps .sn { flex: none; font-size: 13px; color: var(--prime-ink); padding-top: 3px; width: 24px; }
 .steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
 /* Voile de lisibilité derrière les étapes (la sphère traverse cette colonne). */
 .steps { background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 36px 18px color-mix(in srgb, var(--bg) 78%, transparent); }
 .steps p { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 34ch; }
 .steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
 .steps li:last-child::before { display: none; }
+/* Sans JS, `.in` n'arrive jamais : les étapes restent lisibles. */
+@media (scripting: none) {
+  .steps li { opacity: 1; transform: none; }
+}
 @media (max-width: 860px) {
   /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
   .plan-sec { height: auto; }

@@ -12,7 +12,7 @@ Landing one-page WebGL en Nuxt 4. Lis `README.md` pour la vue d'ensemble et le c
 - **Zéro border-radius** sur les cadres (choix de direction artistique). Exception unique : le chanfrein 45° du CTA primaire (`clip-path`).
 - **Tokens** : couleurs et espacements passent par les variables CSS (`main.css`) ou la config Tailwind. Pas de hex en dur dans les composants hors cas déjà présents.
 - **Accessibilité** : préserver le chemin `prefers-reduced-motion` (scroll natif, titres statiques, pas de curseur custom).
-- **Perf** : ne pas augmenter `COUNT` ni le nombre de nœuds neuronaux sans mesurer. La dégradation FPS (bloom puis neurones) doit rester fonctionnelle.
+- **Perf** : ne pas augmenter `COUNT` ni le nombre de nœuds neuronaux sans mesurer. La dégradation FPS (paliers de résolution, puis neurones s'ils sont actifs) doit rester fonctionnelle.
 
 ## Commandes
 

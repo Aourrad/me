@@ -5,7 +5,7 @@ defineProps<{ items: { k: string, d: string }[] }>()
 
 <template>
   <div class="trust mono">
-    <button v-for="t in items" :key="t.k" class="trust-i" type="button">
+    <button v-for="(t, i) in items" :key="t.k" class="trust-i" type="button" data-enter :style="{ '--i': i + 1 }">
       <span class="trust-k">{{ t.k }}</span>
       <span class="trust-d">{{ t.d }}</span>
     </button>
@@ -46,7 +46,7 @@ defineProps<{ items: { k: string, d: string }[] }>()
   color: var(--muted); text-wrap: balance;
   transition: opacity .4s ease, transform .45s cubic-bezier(.16,1,.3,1);
 }
-.trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime); }
+.trust-i:hover .trust-k, .trust-i:focus-visible .trust-k { color: var(--prime-ink); }
 .trust-i:hover .trust-k::after, .trust-i:focus-visible .trust-k::after { width: 100%; }
 .trust-i:hover .trust-d, .trust-i:focus-visible .trust-d { opacity: 1; transform: translateX(-50%) translateY(0); }
 .trust-i:focus-visible { outline: none; }

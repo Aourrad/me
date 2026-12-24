@@ -64,7 +64,7 @@ defineProps<{ blocks: ArticleBlock[] }>()
 }
 .p :deep(strong) { color: var(--ink); font-weight: 600; }
 .p :deep(em) { font-style: italic; }
-.p :deep(a) { color: var(--prime); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--prime) 40%, transparent); }
+.p :deep(a) { color: var(--prime-ink); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--prime) 40%, transparent); }
 .p :deep(a:hover) { border-bottom-color: var(--prime); }
 .p :deep(code) {
   font-family: "Geist Mono", monospace; font-size: .88em; padding: 2px 6px;

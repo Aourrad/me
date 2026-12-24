@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Atropos from 'atropos'
+import { AMPLITUDE, DURATION } from '~/utils/motion'
 
 /**
  * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
@@ -11,19 +12,27 @@ const root = ref<HTMLElement | null>(null)
 onMounted(() => {
   if (!root.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const els = [...root.value.querySelectorAll<HTMLElement>('.atropos')]
-  const tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }))
-  onBeforeUnmount(() => tilts.forEach(t => t.destroy()))
+  // Atropos fait tourner une boucle rAF permanente par instance : seulement à l'écran.
+  let tilts: ReturnType<typeof Atropos>[] = []
+  const stopTilts = () => { tilts.forEach(t => t.destroy()); tilts = [] }
+  const io = new IntersectionObserver((es) => {
+    const visible = es.some(e => e.isIntersecting)
+    if (!visible) stopTilts()
+    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: AMPLITUDE.tilt, rotateYMax: AMPLITUDE.tilt, duration: DURATION.slow * 1000 }))
+  })
+  io.observe(root.value)
+  onBeforeUnmount(() => { io.disconnect(); stopTilts() })
   if (!matchMedia('(pointer:fine)').matches) return
 
   // Ressort 2D amorti (maison) : on saisit et on lance une carte, elle revient
-  // à sa place avec un léger rebond. On translate le conteneur .atropos
+  // à sa place sans rebond. On translate le conteneur .atropos
   // (Atropos transforme les couches internes → aucun conflit). Souris seulement.
   const clamp = (v: number) => Math.max(-4000, Math.min(4000, v))
   const cleanups: Array<() => void> = []
   els.forEach((el) => {
     let x = 0, y = 0, vx = 0, vy = 0, dragging = false, moved = false
     let baseX = 0, baseY = 0, lastT = 0, raf = 0, last = 0
-    const k = 190, c = 20 // raide et proche du critique → rebond bref
+    const k = 190, c = 2 * Math.sqrt(k) // amorti critique : retour sans rebond
     const loop = (now: number) => {
       const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now
       if (!dragging) {
@@ -74,7 +83,7 @@ onMounted(() => {
 
 <template>
   <div ref="root" class="cards">
-    <div v-for="s in items" :key="s.k" class="atropos" data-atropos>
+    <div v-for="(s, i) in items" :key="s.k" class="atropos" data-atropos data-enter :style="{ '--i': i }">
       <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
         <a class="card" :href="s.href" data-cursor="Ouvrir">
           <img v-if="s.img" class="thumb" :src="s.img" alt="" loading="lazy" decoding="async" data-atropos-offset="1">
@@ -106,10 +115,13 @@ onMounted(() => {
   display: block; text-decoration: none; color: inherit;
   background: linear-gradient(160deg, rgba(4,74,179,.14), rgba(16,19,26,.72));
   border: 1px solid var(--line); padding: var(--f5); backdrop-filter: blur(8px);
-  position: relative; overflow: hidden; transition: border-color .3s; user-select: none;
+  position: relative; overflow: hidden; user-select: none;
+  transition: border-color .3s, scale var(--dur-fast) var(--ease-out);
 }
-.card:hover { border-color: var(--prime-2); }
-.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
+.card:hover, .card:focus-visible { border-color: var(--prime-2); scale: var(--zoom); }
+.card:focus-visible { outline: 1px solid var(--prime); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover, .card:focus-visible { scale: 1; } }
+.card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime-ink); font-family: "Geist Mono", monospace; }
 .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
 /* Thème clair : la carte passe en « verre » clair (le dégradé sombre par défaut
@@ -117,9 +129,9 @@ onMounted(() => {
 :root[data-theme="light"] .card {
   background: linear-gradient(160deg, rgba(10, 143, 209, .10), rgba(255, 255, 255, .66));
 }
-.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime); display: block; margin-bottom: var(--f4); }
+.card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime-ink); display: block; margin-bottom: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
-.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
-.card:hover .parrow { opacity: 1; transform: translate(3px,-3px); }
+.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s var(--ease-out), opacity .3s; }
+.card:hover .parrow, .card:focus-visible .parrow { opacity: 1; transform: translate(3px,-3px); }
 </style>

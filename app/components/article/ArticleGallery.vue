@@ -59,7 +59,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cell:hover { transform: translateY(-3px); }
 .cell:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
 .cap { margin-top: 12px; font-size: 12px; letter-spacing: .04em; color: var(--ink-dim); display: flex; gap: 10px; }
-.cap::before { content: "→"; color: var(--prime); }
+.cap::before { content: "→"; color: var(--prime-ink); }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
 
 /* Lightbox */
@@ -82,6 +82,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   padding: 8px 12px; font-size: 11px; letter-spacing: .12em; cursor: pointer;
   transition: border-color .3s ease, color .3s ease;
 }
-.lb-close:hover { border-color: var(--prime); color: var(--prime); }
+.lb-close:hover { border-color: var(--prime); color: var(--prime-ink); }
 @media (prefers-reduced-motion: reduce) { .lb, .cell { animation: none; transition: none; } }
 </style>

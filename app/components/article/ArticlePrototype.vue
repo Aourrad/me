@@ -39,12 +39,12 @@ defineProps<{ url: string; title?: string; caption?: string }>()
   flex: 1; text-align: center; color: var(--ink-dim);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.live { display: inline-flex; align-items: center; gap: 7px; color: var(--prime); letter-spacing: .16em; }
+.live { display: inline-flex; align-items: center; gap: 7px; color: var(--prime-ink); letter-spacing: .16em; }
 .live i { width: 6px; height: 6px; background: var(--prime); box-shadow: 0 0 8px var(--prime); animation: blink 1.6s steps(1, end) infinite; }
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .3; } }
 .viewport { position: relative; aspect-ratio: 16 / 10; }
 .viewport iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .cap { margin-top: 12px; font-size: 12px; letter-spacing: .04em; color: var(--ink-dim); display: flex; gap: 10px; }
-.cap::before { content: "→"; color: var(--prime); }
+.cap::before { content: "→"; color: var(--prime-ink); }
 @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
 </style>

@@ -55,5 +55,5 @@ const nodes = [
 .nl { fill: var(--ink); font-family: "Geist Mono", monospace; font-size: 13px; font-weight: 500; letter-spacing: .06em; text-anchor: middle; }
 .ns { fill: var(--ink-dim); font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .08em; text-anchor: middle; }
 .cap { margin-top: 12px; font-size: 12px; letter-spacing: .04em; color: var(--ink-dim); display: flex; gap: 10px; }
-.cap::before { content: "→"; color: var(--prime); }
+.cap::before { content: "→"; color: var(--prime-ink); }
 </style>

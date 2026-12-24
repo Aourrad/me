@@ -1,3 +1,9 @@
+<!--
+Sync Impact Report : 1.1.0 → 2.0.0 (2026-12-23)
+- Principe IV redéfini : la dégradation par coupure du bloom puis des neurones (sans effet, les deux
+  sont éteints) devient des paliers de résolution. Approuvé par l'utilisateur (specs/002, D1).
+- À suivre : CLAUDE.md mis à jour ; README.md et HANDOFF.md en T032.
+-->
 # Constitution ÉPURE Studio
 
 ## Core Principles
@@ -39,8 +45,9 @@ Raison : l'expérience immersive ne doit exclure personne.
 
 - `COUNT` (particules) et le nombre de nœuds neuronaux NE DOIVENT PAS augmenter sans mesure
   FPS avant/après consignée dans la feature.
-- La dégradation automatique (bloom coupé puis neurones si FPS < 45 sur ~1,5 s) et la pause
-  hors viewport DOIVENT rester fonctionnelles.
+- La dégradation automatique et réversible (FPS < 45 sur ~1,5 s : paliers de résolution de
+  rendu, réseau neuronal coupé au deuxième palier s'il est actif) et la pause hors viewport
+  DOIVENT rester fonctionnelles.
 - Les écouteurs de scroll passent par la boucle partagée (`scrollScenes.ts`) plutôt que par des
   listeners par composant.
 
@@ -107,4 +114,4 @@ injections doivent être bloquées avant la prod.
 - `/speckit-plan` et `/speckit-analyze` DOIVENT vérifier la conformité à chaque principe ;
   toute dérogation est justifiée dans le plan (section complexité).
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
+**Version**: 2.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-23
