@@ -503,3 +503,22 @@ test('cadence bridée : le palier baisse la résolution, puis est annulé faute 
   await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(0.75)
   await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(1)
 })
+
+/* ---- Revue de code (T046, T047) ---- */
+test('le pied de page reste lisible si les scripts ne chargent pas', async ({ page }) => {
+  await page.route('**/_nuxt/**/*.js', (r) => r.abort())
+  await page.goto('/')
+  await expect(page.locator('.ftr')).toHaveCSS('visibility', 'visible', { timeout: 8000 })
+})
+
+test('changer la préférence à chaud conserve la position de défilement', async ({ page }) => {
+  await open(page)
+  await jump(page, 'ia')
+  await page.waitForTimeout(400)
+  const at = await scrollY(page)
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await page.waitForTimeout(1000)
+    expect(Math.abs((await scrollY(page)) - at)).toBeLessThan(50)
+  }
+})

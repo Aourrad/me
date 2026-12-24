@@ -80,3 +80,9 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 - [X] T042 Aligner sur le design system le retour des cartes (0,65 s), le menu mobile (0,4 s) et le repli `pageTransition` (0,4 s), et brancher sur les jetons les valeurs qu'ils ont déjà (tilt, zoom, cascade 75 ms, courbe out) (ProjectCards.vue, SectionBlock.vue, index.vue, main.css) per FR-005 (partial)
 - [X] T043 Test e2e sous cadence bridée : le palier descend puis remonte et la taille du tampon change (e2e/motion.spec.ts) per plan: validation phase 5, T031 (missing)
 - [X] T044 Corriger les commentaires qui décrivent l'ancien mouvement : rebond, easeOutBack, dégradation FPS, flottement du wordmark, scintillement du grain, moteur « jamais recréé » (useScrollProgress.ts, ProjectCards.vue, useExperience.ts, SiteFooter.vue, GrainOverlay.vue) per T032 (partial)
+
+## Phase 9 : Revue de code (2026-12-24)
+
+- [X] T045 Palier sans effet : couper le réseau neuronal au lieu de le garder pour toujours (app/utils/motion.ts, useExperience.ts, test/quality.spec.ts) per FR-012
+- [X] T046 Pied de page visible même si le JavaScript ne démarre jamais (SiteFooter.vue, e2e)
+- [X] T047 Changement de préférence à chaud : la position de défilement est conservée (e2e, app.vue si nécessaire)

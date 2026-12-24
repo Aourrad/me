@@ -126,7 +126,9 @@ const social = [
 /* Plus haut que l'écran (classe et --ftr-bottom posés par la page). */
 .ftr.flow { position: sticky; bottom: var(--ftr-bottom); }
 /* Fixe ou sticky, on ne le sait qu'après mesure : non peint d'ici là, sinon le saut compte en CLS. */
-@media (scripting: enabled) { .ftr:not(.measured) { visibility: hidden; } }
+/* Masqué le temps de la mesure ; réapparaît seul après 4 s si le script ne démarre jamais. */
+@keyframes ftr-show { to { visibility: visible; } }
+@media (scripting: enabled) { .ftr:not(.measured) { visibility: hidden; animation: ftr-show 0s 4s forwards !important; animation-delay: 4s !important; } }
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";

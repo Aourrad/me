@@ -525,7 +525,7 @@ export function createExperience(
   function applyQuality() {
     bloomOn = BLOOM_DEFAULT && quality.tier < 1
     const wasOff = !neuralOn
-    neuralOn = linksX > 0 && quality.tier < 2
+    neuralOn = linksX > 0 && quality.tier < 2 && !quality.lite
     links.visible = neuralOn
     pulsePts.visible = neuralOn && !reduce
     if (!neuralOn) haloPts.visible = false
@@ -567,7 +567,7 @@ export function createExperience(
       if (Math.abs(linksTarget - linksX) < 0.01) linksX = linksTarget
       linkMat.opacity = 0.32 * linksX
       pulseMat.opacity = 0.98 * linksX
-      if ((linksX > 0 && quality.tier < 2) !== neuralOn) applyQuality()
+      if ((linksX > 0 && quality.tier < 2 && !quality.lite) !== neuralOn) applyQuality()
     }
     if (neuralOn) {
       linkTimer += dt
@@ -600,9 +600,9 @@ export function createExperience(
     if (facc >= 0.5) {
       const f = Math.round(frames / facc)
       opts.onFps?.(f)
-      const was = quality.tier
+      const was = quality
       quality = nextQuality(quality, f)
-      if (quality.tier !== was) { applyResolution(); applyQuality() }
+      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality() }
       frames = 0; facc = 0
     }
   }

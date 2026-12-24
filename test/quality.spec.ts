@@ -28,3 +28,13 @@ describe('paliers de qualité', () => {
     expect(run(low, [60, 60, 60, 60, 60, 60]).tier).toBe(0)
   })
 })
+
+describe('palier sans effet et réseau neuronal', () => {
+  it('coupe le réseau quand la résolution n’y change rien', () => {
+    expect(initialQuality.lite).toBe(false)
+    expect(run(initialQuality, [30, 30, 30, 30, 30, 30]).lite).toBe(true)
+  })
+  it('le garde tant qu’un palier fait gagner des images', () => {
+    expect(run(initialQuality, [30, 30, 30, 50, 50, 50]).lite).toBe(false)
+  })
+})

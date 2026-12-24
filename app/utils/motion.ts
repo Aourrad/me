@@ -45,13 +45,15 @@ export interface Quality {
   tier: number
   /** Palier le plus bas autorisé : réduit quand un palier s'avère sans effet. */
   max: number
+  /** Réseau neuronal coupé : la résolution n'était pas la cause de la lenteur. */
+  lite: boolean
   low: number
   high: number
   /** Cadence d'avant la descente en cours d'essai, sinon null. */
   from: number | null
   after: number
 }
-export const initialQuality: Quality = { tier: 0, max: TIERS.length - 1, low: 0, high: 0, from: null, after: 0 }
+export const initialQuality: Quality = { tier: 0, max: TIERS.length - 1, lite: false, low: 0, high: 0, from: null, after: 0 }
 
 /** Décision pour une fenêtre de mesure (0,5 s) : sous 45 img/s on descend, au-dessus de 55 on remonte. */
 export function nextQuality(q: Quality, fps: number): Quality {
@@ -61,7 +63,7 @@ export function nextQuality(q: Quality, fps: number): Quality {
     // Aucun gain : la résolution n'était pas la cause, on revient et on n'y retourne pas.
     return fps > q.from * 1.1
       ? { ...q, from: null, after: 0 }
-      : { ...q, from: null, after: 0, tier: q.tier - 1, max: q.tier - 1 }
+      : { ...q, from: null, after: 0, tier: q.tier - 1, max: q.tier - 1, lite: true }
   }
   const low = fps < 45 ? q.low + 1 : 0
   const high = fps > 55 ? q.high + 1 : 0
