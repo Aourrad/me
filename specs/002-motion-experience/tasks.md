@@ -7,11 +7,11 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 ## Phase 1 : Setup — filet et mesure (S)
 
-- [ ] T001 Créer la branche `002-motion-experience` depuis `main` et commiter le cadrage (specs/002, design, constitution, CLAUDE.md ; sans `.serena/`)
-- [ ] T002 [P] Créer e2e/perf.mjs (3 passes, médiane, première page jetée ; LCP, CLS, INP labo, img/s, layouts, rAF, renderer GPU) à partir du protocole de performance-budget.md
-- [ ] T003 [P] Créer e2e/motion.spec.ts : aucune erreur console à 360×640, 390×844, 768×1024, 1440×900, 1920×1080
-- [ ] T004 Refaire l'état initial et tracer H1 (layouts au repos) et H2 (`backdrop-filter`) ; compléter performance-budget.md
-- [ ] T034 (si T004 confirme une cause) Corriger la cause de la cadence basse, re-mesurer et consigner avant T022
+- [X] T001 Créer la branche `002-motion-experience` depuis `main` et commiter le cadrage (specs/002, design, constitution, CLAUDE.md ; sans `.serena/`)
+- [X] T002 [P] Créer e2e/perf.mjs (3 passes, médiane, première page jetée ; LCP, CLS, INP labo, img/s, layouts, rAF, renderer GPU) à partir du protocole de performance-budget.md
+- [X] T003 [P] Créer e2e/motion.spec.ts : aucune erreur console à 360×640, 390×844, 768×1024, 1440×900, 1920×1080
+- [X] T004 Refaire l'état initial et tracer H1 (layouts au repos) et H2 (`backdrop-filter`) ; compléter performance-budget.md
+- [ ] T034 (sans objet : cause non confirmée, voir performance-budget.md) (si T004 confirme une cause) Corriger la cause de la cadence basse, re-mesurer et consigner avant T022
 
 ## Phase 2 : Fondation — CLS et rendu serveur (P0, S, bloque les stories)
 

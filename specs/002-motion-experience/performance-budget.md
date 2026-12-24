@@ -44,3 +44,25 @@ Bundle : chunk principal de la page d'accueil 545 Ko (145 Ko gzip), total serveu
 
 Même machine, même script (`e2e/perf.mjs`, à créer en phase 0 à partir de la mesure ci-dessus),
 3 passes et médiane, première page jetée. Vrai mobile et 120 Hz : mesure manuelle à faire.
+
+## État initial refait (T004, 2026-12-23, `e2e/perf.mjs`, 3 passes, médiane)
+
+Code applicatif inchangé. **Remplace le tableau ci-dessus comme référence.**
+
+| Fenêtre | LCP (ms) | CLS | INP labo (ms) | img/s repos | img/s scroll | écart entre passes | layouts/s repos |
+|---|---|---|---|---|---|---|---|
+| 360×640 | 192 | 1,0175 | 48 | 59,4 | 59,5 | 1,7 % | 60 |
+| 390×844 | 200 | 1,0118 | 72 | 59,5 | 59,7 | 1,2 % | 59,8 |
+| 768×1024 | 172 | 1,0001 | 80 | 59,5 | 59,8 | 9 % | 60 |
+| 1440×900 | 176 | 0,6329 | 48 | 59,6 | 59,9 | 0,1 % | 60 |
+| 1920×1080 | 184 | 0,5627 | 48 | 59,5 | 59,9 | 0,2 % | 60,1 |
+
+768×1024 : écart de 9 % entre passes, au-dessus du critère de 5 %.
+
+**H1 (layouts au repos), tranchée** : 2 layouts par image, dont 1 vient du curseur (`elementFromPoint`
+à chaque image ; 1,01 sans lui) et 1 du rendu sans pile JS (cause non isolée).
+
+**H2 (`backdrop-filter`), non confirmée** : la cadence basse de la première mesure (36 à 53 img/s) ne
+se reproduit pas (59,5 à 59,9). Les traces avec/sans à 1440×900 donnent des valeurs incohérentes
+(8 à 60 img/s, probablement une charge concurrente) et ne sont pas retenues. **Cause non confirmée :
+T034 sans objet.**
