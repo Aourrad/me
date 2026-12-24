@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sectionProgress, storyProgress, STORY, STORY_MOBILE } from '../app/composables/storyline'
+import { sectionProgress, storyProgress, linksAmount, STORY, STORY_MOBILE } from '../app/composables/storyline'
 
 describe('sectionProgress', () => {
   const tops = [0, 900, 1800, 2700, 5220, 6000]
@@ -46,5 +46,11 @@ describe('storyProgress', () => {
   })
   it('la table est triée par s croissant', () => {
     for (let i = 1; i < STORY.length; i++) expect(STORY[i]![0]).toBeGreaterThan(STORY[i - 1]![0])
+  })
+})
+
+describe('linksAmount (réseau, section IA seule)', () => {
+  it('monte à 3,8, tient, puis est éteint à 4,6', () => {
+    expect([3.5, 3.8, 3.9, 4, 4.3, 4.5, 4.6, 5].map(s => +linksAmount(s).toFixed(2))).toEqual([0, 0, 0.5, 1, 1, 0.5, 0, 0])
   })
 })

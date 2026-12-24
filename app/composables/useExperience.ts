@@ -17,6 +17,8 @@ export interface ExperienceHandle {
   setTheme: (theme: 'dark' | 'light') => void
   /** Décale la scène à l'écran (fraction de largeur, négatif = gauche), lissé. */
   setShift: (x: number) => void
+  /** Intensité du réseau neuronal (0..1), section IA. */
+  setLinks: (x: number) => void
 }
 
 export function createExperience(
@@ -25,9 +27,9 @@ export function createExperience(
   opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
-  // Réseau neuronal (connexions + pulses lumineux + halo) désactivé : on ne
-  // garde que le nuage de particules. Passer à true pour le réintroduire.
-  const NEURAL = false
+  // Réseau neuronal (liens + pulses + halo) : visible seulement quand la page
+  // le demande par setLinks (section IA, ordinateur). false le retire partout.
+  const NEURAL = true
 
   // Densité adaptative (mémoire / type de pointeur) — format allégé : ~1500
   // particules par défaut (au lieu de 5000), moins sur mobile / peu de RAM.
@@ -177,7 +179,7 @@ export function createExperience(
   const nodeJit = new Float32Array(NODES * 3)
   const nodeVel = new Float32Array(NODES * 3)
   function springNodes(dt: number) {
-    const k = 120, c = 14 // sous-amorti (c < 2√k) → petit rebond avant retour au repos
+    const k = 120, c = 22 // amorti critique (c ≥ 2√k) : retour au repos sans rebond
     for (let i = 0; i < NODES * 3; i++) {
       nodeVel[i] += (-k * nodeJit[i] - c * nodeVel[i]) * dt
       nodeJit[i] += nodeVel[i] * dt
@@ -189,11 +191,8 @@ export function createExperience(
     nodeVel[o + 1] += (Math.random() * 2 - 1) * amp
     nodeVel[o + 2] += (Math.random() * 2 - 1) * amp
   }
-  // easeOutBack : léger dépassement avant de se caler sur le nœud d'arrivée.
-  const easeOutBack = (x: number) => {
-    const c1 = 1.70158, c3 = c1 + 1
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
-  }
+  // Courbe « out » sans dépassement.
+  const easeOut = (x: number) => 1 - Math.pow(1 - x, 3)
   function morphPos(idx: number, p: number, out: Float32Array, o: number) {
     const { i, f } = morphSegment(p, STATES)
     const a = st[i], b = st[i + 1], k = idx * 3
@@ -350,8 +349,9 @@ export function createExperience(
   haloPts.visible = false
   mesh.add(haloPts)
 
-  // Réseau neuronal masqué si désactivé (NEURAL=false) : le nuage reste seul.
-  if (!NEURAL) { links.visible = false; pulsePts.visible = false }
+  links.visible = false; pulsePts.visible = false
+  let linksTarget = 0, linksX = 0
+  function setLinks(x: number) { linksTarget = NEURAL ? x : 0 }
 
   function updatePulses(dt: number) {
     for (let k = 0; k < MAXPULSE; k++) {
@@ -365,7 +365,7 @@ export function createExperience(
         pulses.splice(k, 1); k--; continue
       }
       // Position spatiale avec léger dépassement (easeOutBack) + jitter des nœuds
-      const ai = p.a * 3, bi = p.b * 3, tt = easeOutBack(p.t)
+      const ai = p.a * 3, bi = p.b * 3, tt = easeOut(p.t)
       const ax = nodePos[ai] + nodeJit[ai], ay = nodePos[ai + 1] + nodeJit[ai + 1], az = nodePos[ai + 2] + nodeJit[ai + 2]
       const bx = nodePos[bi] + nodeJit[bi], by = nodePos[bi + 1] + nodeJit[bi + 1], bz = nodePos[bi + 2] + nodeJit[bi + 2]
       pulseArr[k * 3] = ax + (bx - ax) * tt
@@ -520,13 +520,13 @@ export function createExperience(
   // 2 = sans bloom ni neurones. On rétrograde sous 45 fps soutenu (1.5 s) et on
   // remonte au-dessus de 55 fps soutenu (3 s) — l'écart 45–55 (hystérésis) et la
   // remontée plus lente évitent les oscillations à la frontière.
-  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = NEURAL
+  let quality = 0, lowStreak = 0, highStreak = 0, neuralOn = false
   function applyQuality() {
     bloomOn = BLOOM_DEFAULT && quality < 1
     const wasOff = !neuralOn
-    neuralOn = NEURAL && quality < 2
+    neuralOn = linksX > 0 && quality < 2
     links.visible = neuralOn
-    pulsePts.visible = neuralOn
+    pulsePts.visible = neuralOn && !reduce
     if (!neuralOn) haloPts.visible = false
     if (neuralOn && wasOff) rebuildLinks(gp) // resynchronise les lignes à la reprise
   }
@@ -561,10 +561,19 @@ export function createExperience(
       if (Math.abs(shiftTarget - shift) < 1e-4) shift = shiftTarget
       applyShift()
     }
+    if (linksX !== linksTarget) {
+      linksX = reduce ? linksTarget : damp(linksX, linksTarget, DAMPING.climate, dt)
+      if (Math.abs(linksTarget - linksX) < 0.01) linksX = linksTarget
+      linkMat.opacity = 0.32 * linksX
+      pulseMat.opacity = 0.98 * linksX
+      if ((linksX > 0 && quality < 2) !== neuralOn) applyQuality()
+    }
     if (neuralOn) {
       linkTimer += dt
       if (linkTimer >= 0.125) { linkTimer = 0; rebuildLinks(gp) }
-      neuralMouse(dt); springNodes(dt); refreshLinkPositions(); updatePulses(dt)
+      // Mouvement réduit : liens statiques, sans impulsion ni réaction au curseur.
+      if (!reduce) { neuralMouse(dt); springNodes(dt); updatePulses(dt) }
+      refreshLinkPositions()
       // Surlignage des liens du nœud survolé (uniquement au changement).
       if (hoverNode !== hlHover) applyHoverHighlight()
       // Halo lissé qui suit le nœud actif.
@@ -593,7 +602,6 @@ export function createExperience(
       frames = 0; facc = 0
     }
   }
-  if (NEURAL) rebuildLinks(0)
   raf = requestAnimationFrame(loop)
 
   /* ---- Décentrage optique (lens shift) ----
@@ -626,6 +634,10 @@ export function createExperience(
     uniforms.uDark.value = dark ? 1 : 0
     mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
     mat.needsUpdate = true
+    for (const m of [linkMat, pulseMat]) {
+      m.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
+      m.needsUpdate = true
+    }
     ;(scene.fog as THREE.FogExp2).color.setHex(dark ? 0x060810 : 0xeef1f6)
     starMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
     starMat.color.setHex(dark ? 0x2a4a7a : 0x9aa7bf)
@@ -649,5 +661,5 @@ export function createExperience(
     renderer.dispose()
   }
 
-  return { dispose, setMouseScreen, setTheme, setShift }
+  return { dispose, setMouseScreen, setTheme, setShift, setLinks }
 }

@@ -53,3 +53,8 @@ export function storyProgress(s: number, table = STORY): number {
   }
   return end[1]
 }
+
+/** Intensité du réseau neuronal (0..1) : section IA seule, éteint à s = 4,6. */
+export function linksAmount(s: number): number {
+  return Math.max(0, Math.min(1, (s - 3.8) / 0.2, (4.6 - s) / 0.2))
+}

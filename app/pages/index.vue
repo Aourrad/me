@@ -58,6 +58,8 @@ const storyP = ref(0)
 // Haut de chaque section (px de scroll), mesuré au montage et au redimensionnement.
 let sectionTops: number[] = []
 const sectionS = ref(0)
+// Réseau neuronal : ordinateur seulement (grille seule sur mobile et tactile).
+const links = ref(0)
 provide('sectionS', sectionS)
 // Opacité de la scène : 1, puis 0,25 une fois le pied de page révélé.
 const glDim = ref(1)
@@ -102,6 +104,7 @@ onMounted(() => {
     progress.value = max > 0 ? Math.min(1, y / max) : 0
     sectionS.value = sectionProgress(y, sectionTops)
     storyP.value = storyProgress(sectionS.value, mqPinned.matches ? STORY : STORY_MOBILE)
+    links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
     const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
     glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
@@ -311,7 +314,7 @@ provide('smoothScroll', scrollToSection)
     <!-- Calque rendu au SSR : il réserve les 100vh que <main> reprend (CLS). -->
     <div class="gl-layer" :data-story="storyP.toFixed(3)" :style="{ '--gl-dim': glDim }">
       <ClientOnly>
-        <ExperienceCanvas :progress="storyP" :shift="shift" />
+        <ExperienceCanvas :progress="storyP" :shift="shift" :links="links" />
       </ClientOnly>
     </div>
 

@@ -7,7 +7,7 @@ import { createExperience, type ExperienceHandle } from '~/composables/useExperi
  * Ce composant est destiné à être enveloppé dans <ClientOnly>.
  */
 // `shift` : décalage horizontal de la scène (fraction de largeur), lissé par le moteur.
-const props = defineProps<{ progress: number, shift?: number }>()
+const props = defineProps<{ progress: number, shift?: number, links?: number }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const fps = ref(0)
@@ -29,6 +29,8 @@ onMounted(() => {
   })
 
   watch(() => props.shift ?? 0, (x) => handle?.setShift(x), { immediate: true })
+
+  watch(() => props.links ?? 0, (x) => handle?.setLinks(x), { immediate: true })
 
   // Bascule sombre ↔ clair pilotée par l'état de thème.
   watch(theme, (t) => handle?.setTheme(t))

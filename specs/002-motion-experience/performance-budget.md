@@ -66,3 +66,14 @@ Code applicatif inchangé. **Remplace le tableau ci-dessus comme référence.**
 se reproduit pas (59,5 à 59,9). Les traces avec/sans à 1440×900 donnent des valeurs incohérentes
 (8 à 60 img/s, probablement une charge concurrente) et ne sont pas retenues. **Cause non confirmée :
 T034 sans objet.**
+
+## T022 : réseau neuronal en section IA (2026-12-24)
+
+Médiane de 3 passes, `e2e/perf.mjs` (défilement de toute la page), Intel Iris Plus 655.
+
+| Résolution | Sans réseau | Avec réseau |
+|---|---|---|
+| 1440×900 | 59,3 img/s (p95 16,8 ms) | 59,3 img/s (p95 16,7 ms) |
+| 1920×1080 | 59,3 img/s (p95 16,8 ms) | 58,9 img/s (p95 16,8 ms, écart 5 %) |
+
+SC-002 (≥ 58) tient : réseau conservé (`NEURAL = true`).

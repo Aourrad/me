@@ -43,7 +43,7 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 - [X] T035 [US2] Entrées des contenus : cartes en cascade 75 ms, titre puis schéma (IA), panneau puis lignes (Stack) (ProjectCards.vue, AiOrchestra.vue, StackList.vue)
 - [X] T020 [US2] Extinction au pied et atténuation mobile par l'opacité de `.gl-layer` (app/pages/index.vue)
 - [X] T021 [US2] Lisibilité : aucune particule de C dans la zone du titre Projets à 1440×900 ; captures aux 5 résolutions ; même progression, caméra et décalage à position égale, par le haut et par le bas
-- [ ] T022 [US2] (A-1, séparable, en dernier) `setLinks` et réseau neuronal en section IA, ordinateur seul, thèmes clair et sombre ; ressort amorti critique et courbe sans dépassement, liens statiques sans impulsion en mouvement réduit ; conservé seulement si SC-002 tient, sinon retiré
+- [X] T022 [US2] (A-1, séparable, en dernier) `setLinks` et réseau neuronal en section IA, ordinateur seul, thèmes clair et sombre ; ressort amorti critique et courbe sans dépassement, liens statiques sans impulsion en mouvement réduit ; conservé seulement si SC-002 tient, sinon retiré
 
 ## Phase 5 : US3 — interface cohérente et calme (P1, M)
 
