@@ -23,15 +23,25 @@ for (const [width, height] of VIEWPORTS) {
   test(`CLS < 0,1 au chargement à ${width}×${height}`, async ({ page }) => {
     await page.addInitScript(() => {
       (window as any).__cls = 0
+      ;(window as any).__shifts = []
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as any[]) if (!e.hadRecentInput) (window as any).__cls += e.value
+        for (const e of list.getEntries() as any[]) {
+          if (e.hadRecentInput) continue
+          ;(window as any).__cls += e.value
+          // Nomme les éléments déplacés : sans eux, un échec en CI ne dit rien.
+          for (const s of e.sources) {
+            const n = s.node?.nodeType === 3 ? s.node.parentElement : s.node
+            ;(window as any).__shifts.push(`${e.value.toFixed(3)} ${n?.tagName}.${n?.getAttribute?.('class')} y${s.previousRect.y}h${s.previousRect.height} → y${s.currentRect.y}h${s.currentRect.height}`)
+          }
+        }
       }).observe({ type: 'layout-shift', buffered: true })
     })
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
     await page.waitForTimeout(1500)
-    expect(await page.evaluate(() => (window as any).__cls)).toBeLessThan(0.1)
+    const { cls, shifts } = await page.evaluate(() => ({ cls: (window as any).__cls, shifts: (window as any).__shifts.join('\n') }))
+    expect(cls, shifts).toBeLessThan(0.1)
   })
 }
 
@@ -505,10 +515,14 @@ test('cadence bridée : le palier baisse la résolution, puis est annulé faute 
     const raf = window.requestAnimationFrame.bind(window)
     window.requestAnimationFrame = (f) => raf(() => setTimeout(() => f(performance.now()), 40))
   })
+  // Le moteur décide en images (dt plafonné à 0,05 s), pas en secondes : sur une machine sans
+  // GPU, un palier prend bien plus de 1,5 s. Petit écran et attente large.
+  test.slow()
+  await page.setViewportSize({ width: 360, height: 640 })
   await open(page)
   const ratio = () => page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => +(c.width / innerWidth / Math.min(devicePixelRatio, 2)).toFixed(2))
-  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(0.75)
-  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(1)
+  await expect.poll(ratio, { timeout: 40000, intervals: [100] }).toBe(0.75)
+  await expect.poll(ratio, { timeout: 40000, intervals: [100] }).toBe(1)
 })
 
 /* ---- Revue de code (T046, T047) ---- */

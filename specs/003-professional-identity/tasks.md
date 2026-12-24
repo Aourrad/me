@@ -80,3 +80,8 @@ MVP : phases 1, 2, 4 et 3. Puis parcours, guide. Chaque phase finit vérificatio
 
 - [X] T026 [US3] app/components/home/ProjectCards.vue : déplacements et relâchement écoutés sur `window`, le geste se termine hors de la carte ; test dans e2e/motion.spec.ts
 - [X] T027 [US3] e2e/motion.spec.ts : le libellé « ouvrir » se vérifie sur `.cur-coord .act`
+
+## Phase 11 : Tests instables en CI
+
+- [X] T028 e2e/motion.spec.ts « cadence bridée » : le moteur décide en images, attente large et petit écran (reproduit sous Linux à 1 CPU)
+- [X] T029 e2e/motion.spec.ts « CLS » : l'échec nomme les éléments déplacés ; 0,103 vu une fois en CI, non reproduit (cause inconnue)
