@@ -11,8 +11,16 @@ const root = ref<HTMLElement | null>(null)
 onMounted(() => {
   if (!root.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const els = [...root.value.querySelectorAll<HTMLElement>('.atropos')]
-  const tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }))
-  onBeforeUnmount(() => tilts.forEach(t => t.destroy()))
+  // Atropos fait tourner une boucle rAF permanente par instance : seulement à l'écran.
+  let tilts: ReturnType<typeof Atropos>[] = []
+  const stopTilts = () => { tilts.forEach(t => t.destroy()); tilts = [] }
+  const io = new IntersectionObserver((es) => {
+    const visible = es.some(e => e.isIntersecting)
+    if (!visible) stopTilts()
+    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }))
+  })
+  io.observe(root.value)
+  onBeforeUnmount(() => { io.disconnect(); stopTilts() })
   if (!matchMedia('(pointer:fine)').matches) return
 
   // Ressort 2D amorti (maison) : on saisit et on lance une carte, elle revient

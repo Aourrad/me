@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DAMPING, JUMP, LENIS, damp, jumpDuration } from '../app/utils/motion'
+import { DAMPING, JUMP, LENIS, SNAP_WINDOW, damp, followProgress, jumpDuration } from '../app/utils/motion'
 
 const RATES = [30, 60, 90, 120, 144]
 
@@ -44,5 +44,15 @@ describe('chaîne molette → image (FR-002)', () => {
       frames++
     }
     expect((frames / fps) * 1000).toBeLessThan(450)
+  })
+})
+
+describe('followProgress (retour d’article)', () => {
+  it('se cale sans lissage au montage : une position restaurée ne rejoue pas les formes', () => {
+    expect(followProgress(0, 0.8, 0, 1 / 60)).toBe(0.8)
+    expect(followProgress(0, 0.8, SNAP_WINDOW - 0.1, 1 / 60)).toBe(0.8)
+  })
+  it('amortit ensuite', () => {
+    expect(followProgress(0, 0.8, SNAP_WINDOW + 0.1, 1 / 60)).toBe(damp(0, 0.8, DAMPING.scene, 1 / 60))
   })
 })

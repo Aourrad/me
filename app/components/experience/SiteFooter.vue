@@ -125,6 +125,8 @@ const social = [
 }
 /* Plus haut que l'écran (classe et --ftr-bottom posés par la page). */
 .ftr.flow { position: sticky; bottom: var(--ftr-bottom); }
+/* Fixe ou sticky, on ne le sait qu'après mesure : non peint d'ici là, sinon le saut compte en CLS. */
+@media (scripting: enabled) { .ftr:not(.measured) { visibility: hidden; } }
 /* Amorce d'accent sur le filet supérieur (comme le tiret des kickers) */
 .ftr::before {
   content: "";

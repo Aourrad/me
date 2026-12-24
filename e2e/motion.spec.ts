@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const VIEWPORTS = [[360, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080]] as const
 
@@ -98,4 +98,121 @@ test.describe('sans JavaScript', () => {
       await expect(page.locator('.ftr-word .g').first()).toHaveCSS('opacity', '1')
     })
   }
+})
+
+/* ---- US1 : défilement (T012) ---- */
+const open = async (page: Page) => {
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+}
+const active = (page: Page) => page.locator('.nav a.active')
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY))
+const topOf = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY))
+
+test('deux appuis rapides sur « suivant » avancent de deux sections', async ({ page }) => {
+  await open(page)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'projets'))
+})
+
+test('un saut court se termine en moins d’une seconde', async ({ page }) => {
+  await open(page)
+  const target = await topOf(page, 'about')
+  await page.locator('.nav a', { hasText: 'À propos' }).click()
+  await page.waitForTimeout(1000)
+  expect(Math.abs((await scrollY(page)) - target)).toBeLessThan(2)
+})
+
+for (const input of ['PageUp', 'molette'] as const) {
+  test(`un saut est interrompu par ${input}`, async ({ page }) => {
+    await open(page)
+    const target = await topOf(page, 'stack')
+    await page.locator('.nav a', { hasText: 'Stack' }).click()
+    await page.waitForTimeout(300)
+    if (input === 'PageUp') await page.keyboard.press('PageUp')
+    else await page.mouse.wheel(0, -200)
+    await page.waitForTimeout(2000)
+    expect(await scrollY(page)).toBeLessThan(target - 500)
+  })
+}
+
+test('inversion rapide et clics enchaînés : la dernière intention gagne', async ({ page }) => {
+  await open(page)
+  await page.mouse.wheel(0, 2000)
+  await page.waitForTimeout(150)
+  const peak = await scrollY(page)
+  await page.mouse.wheel(0, -2000)
+  await expect.poll(() => scrollY(page)).toBeLessThan(peak)
+  for (const label of ['À propos', 'Stack', 'Projets']) await page.locator('.nav a', { hasText: label }).click()
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'projets'))
+})
+
+test('section déjà affichée et dernière section : pas de mouvement', async ({ page }) => {
+  await open(page)
+  await page.keyboard.press('ArrowUp')
+  await page.waitForTimeout(600)
+  expect(await scrollY(page)).toBe(0)
+  await page.locator('.nav a', { hasText: 'Stack' }).click()
+  await expect(active(page)).toHaveText('Stack')
+  await page.waitForTimeout(2000)
+  const at = await scrollY(page)
+  await page.keyboard.press('ArrowDown')
+  await page.waitForTimeout(800)
+  expect(await scrollY(page)).toBe(at)
+})
+
+test('onglet masqué puis visible : la navigation reprend sans erreur', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await open(page)
+  const hide = (hidden: boolean) => page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { value: h, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
+  await hide(true)
+  await page.waitForTimeout(500)
+  await hide(false)
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => scrollY(page)).toBe(await topOf(page, 'about'))
+  expect(errors).toEqual([])
+})
+
+test('au repos, au plus deux boucles d’animation (moteur, scroll)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window)
+    const w = window as unknown as { __raf: Map<string, number>, __count: boolean }
+    w.__raf = new Map()
+    window.requestAnimationFrame = (f) => raf((t) => {
+      if (w.__count) { const k = String(f).slice(0, 80); w.__raf.set(k, (w.__raf.get(k) ?? 0) + 1) }
+      f(t)
+    })
+  })
+  await open(page)
+  await page.mouse.move(400, 300)
+  await page.waitForTimeout(2500)
+  await page.evaluate(() => { (window as unknown as { __count: boolean }).__count = true })
+  await page.waitForTimeout(1000)
+  const loops = await page.evaluate(() =>
+    [...(window as unknown as { __raf: Map<string, number> }).__raf].filter(([, n]) => n > 10))
+  expect(loops.length, JSON.stringify(loops)).toBeLessThanOrEqual(2)
+  await expect(page.locator('.cur-coord')).toHaveCSS('opacity', '0')
+})
+
+test('retour depuis un article : la position est restaurée, sans erreur', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await open(page)
+  await page.locator('.nav a', { hasText: 'IA' }).click()
+  const target = await topOf(page, 'ia')
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(target)
+  await page.evaluate(() => (document.querySelector('#__nuxt') as unknown as
+    { __vue_app__: { config: { globalProperties: { $router: { push(p: string): void } } } } })
+    .__vue_app__.config.globalProperties.$router.push('/articles'))
+  await expect(page).toHaveURL(/\/articles/)
+  await page.waitForTimeout(800)
+  await page.goBack()
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(target)
+  expect(errors).toEqual([])
 })

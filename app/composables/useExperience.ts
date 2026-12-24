@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { AMPLITUDE, DAMPING, ROTATION, damp } from '../utils/motion'
+import { AMPLITUDE, DAMPING, ROTATION, damp, followProgress } from '../utils/motion'
 import { morphSegment } from './morph'
 
 /**
@@ -536,7 +536,7 @@ export function createExperience(
     if (paused) return
     // Temps cumulé des seules images rendues : pas de saut de dérive au retour.
     time += dt
-    gp = damp(gp, getProgress(), DAMPING.scene, dt)
+    gp = followProgress(gp, getProgress(), time, dt)
     uniforms.uProg.value = gp
     uniforms.uTime.value = time
     const pointer = uniforms.uMouse.value

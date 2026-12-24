@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Lenis from 'lenis'
+import { EASING, LENIS, jumpDuration } from '~/utils/motion'
 
 /**
  * Page d'accueil = la carte de visite one-page.
@@ -91,8 +92,8 @@ let lenis: Lenis | null = null
 let lenisRaf = 0
 onMounted(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let fullMax = 0 // mis en cache par measure() : pas de lecture de mise en page au scroll
   const onProgress = (y: number) => {
-    const fullMax = document.body.scrollHeight - innerHeight
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
     storyP.value = storyProgress(sectionProgress(y, sectionTops))
@@ -105,8 +106,15 @@ onMounted(() => {
   onBeforeUnmount(() => mqWide.removeEventListener('change', onWide))
 
   if (!reduce) {
-    lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
-    const raf = (t: number) => { lenis?.raf(t); lenisRaf = requestAnimationFrame(raf) }
+    lenis = new Lenis({ ...LENIS, smoothWheel: true })
+    // Temps cumulé borné : au retour d'un onglet masqué, un saut reprend sans sauter.
+    let time = 0, last = 0
+    const raf = (t: number) => {
+      time += last ? Math.min(50, t - last) : 0
+      last = t
+      lenis?.raf(time)
+      lenisRaf = requestAnimationFrame(raf)
+    }
     lenisRaf = requestAnimationFrame(raf)
     lenis.on('scroll', () => onProgress(lenis!.scroll))
   } else {
@@ -128,8 +136,10 @@ onMounted(() => {
       ftrEl.classList.toggle('flow', overflow > 0)
       contentEl.classList.toggle('flow', overflow > 0)
       ftrEl.style.setProperty('--ftr-bottom', `${-overflow}px`)
+      ftrEl.classList.add('measured')
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
-      const max = document.body.scrollHeight - innerHeight - footerH.value
+      fullMax = document.body.scrollHeight - innerHeight
+      const max = fullMax - footerH.value
       sectionTops = navLinks.map(l => {
         const el = document.getElementById(l.id)
         return el ? Math.min(max, Math.max(0, el.getBoundingClientRect().top + scrollY)) : max
@@ -182,11 +192,25 @@ onMounted(() => {
 
   // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
   // Ignorée si un champ a le focus ou si une touche de modification est enfoncée.
+  // L'utilisateur reprend la main : la cible en attente n'a plus cours.
+  const release = () => { pending = null }
+  window.addEventListener('wheel', release, { passive: true })
+  window.addEventListener('touchstart', release, { passive: true })
+  onBeforeUnmount(() => {
+    window.removeEventListener('wheel', release)
+    window.removeEventListener('touchstart', release)
+  })
+
   const onKey = (e: KeyboardEvent) => {
+    // Défilement natif pendant un saut : Lenis réécrirait la position, on l'arrête.
+    if (lenis && ['PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+      release(); lenis.stop(); lenis.start()
+      return
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return
     const tag = (e.target as HTMLElement | null)?.tagName ?? ''
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
-    const here = Math.max(0, navLinks.findIndex(l => l.id === active.value))
+    const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
     if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
     else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
     else if (e.key === 'Escape') { e.preventDefault(); if (menuOpen.value) menuOpen.value = false; else goToIndex(0) }
@@ -206,8 +230,17 @@ onBeforeUnmount(() => { cancelAnimationFrame(lenisRaf); lenis?.destroy(); lenis 
  * de parallax naît de cette progression continue plutôt que d'un saut natif.
  * En `prefers-reduced-motion` (pas d'instance Lenis), on laisse l'ancre native.
  */
-// easeInOutCubic : départ et arrivée amortis, cœur du trajet rapide
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// Section visée par un saut en cours : les appuis successifs se cumulent.
+let pending: number | null = null
+
+/** Saut animé, durée selon la distance ; même chemin au clic et au clavier. */
+function jumpTo(y: number) {
+  lenis!.scrollTo(y, {
+    duration: jumpDuration(y - scrollY, innerHeight),
+    easing: EASING.inOut,
+    onComplete: () => { pending = null },
+  })
+}
 
 /**
  * Où atterrir pour une section : son haut, sauf pour une scène épinglée dont le
@@ -234,7 +267,10 @@ function scrollToSection(e: MouseEvent, target: string) {
     return
   }
   e.preventDefault()
-  lenis.scrollTo(landY(id) ?? target, { duration: 1.5, easing: easeInOutCubic })
+  const el = document.getElementById(id)
+  const y = landY(id) ?? (el ? el.getBoundingClientRect().top + scrollY : null)
+  pending = null
+  if (y != null) jumpTo(y)
 }
 
 /**
@@ -247,8 +283,9 @@ function goToIndex(i: number) {
   const id = navLinks[idx].id
   const y = landY(id)
   if (y == null) return
-  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: easeInOutCubic })
-  else window.scrollTo({ top: y })
+  pending = idx
+  if (lenis) jumpTo(y)
+  else { window.scrollTo({ top: y }); requestAnimationFrame(() => requestAnimationFrame(() => { pending = null })) }
 }
 
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.

@@ -25,6 +25,13 @@ export function damp(current: number, target: number, lambda: number, dt: number
   return current + (target - current) * (1 - Math.exp(-lambda * dt))
 }
 
+/** Au montage (s), la scène se cale sur la position sans lissage (position restaurée). */
+export const SNAP_WINDOW = 1.5
+
+export function followProgress(current: number, target: number, elapsed: number, dt: number): number {
+  return elapsed < SNAP_WINDOW ? target : damp(current, target, DAMPING.scene, dt)
+}
+
 /** Durée (s) d'un saut de section, selon la distance en hauteurs d'écran. */
 export function jumpDuration(distance: number, viewport: number): number {
   const d = JUMP.min + Math.sqrt(Math.abs(distance) / viewport) * JUMP.perScreen

@@ -100,7 +100,7 @@ body { overflow-x: hidden; }
     position: fixed; top: 0; left: 0; z-index: 61; pointer-events: none;
     font-family: "Geist Mono", monospace; font-size: 9.5px; line-height: 1.35;
     letter-spacing: .08em; color: var(--ink-dim);
-    transform: translate(20px, 10px); white-space: nowrap; opacity: .55;
+    transform: translate(20px, 10px); white-space: nowrap; opacity: 0;
     transition: opacity .3s, color .3s;
   }
   .cur-coord b { color: var(--prime); font-weight: 500; }
