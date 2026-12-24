@@ -32,7 +32,18 @@ export function useTheme() {
   }
 
   const setTheme = (t: Theme) => { theme.value = t; persist(t) }
-  const toggle = () => setTheme(theme.value === 'dark' ? 'light' : 'dark')
+  // Fondu unique de toute la page (canvas compris) par la View Transition.
+  const toggle = () => {
+    const next: Theme = theme.value === 'dark' ? 'light' : 'dark'
+    const apply = async () => {
+      setTheme(next)
+      // Posé tout de suite : la capture « après » ne doit pas attendre useHead.
+      document.documentElement.dataset.theme = next
+      await nextTick()
+    }
+    if (document.startViewTransition) document.startViewTransition(apply)
+    else void apply()
+  }
 
   return { theme, cookie, persist, setTheme, toggle }
 }

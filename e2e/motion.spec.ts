@@ -265,3 +265,93 @@ test('la scène s’éteint sur la révélation du pied de page', async ({ page 
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
   await expect.poll(async () => Number(await page.locator('.gl-layer').evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(0.3)
 })
+
+/* ---- US3 : interactions (T023-T027) ---- */
+test('menu mobile : inerte fermé, focus contenu et défilement bloqué ouvert, Échap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page)
+  const sheet = page.locator('.nav-sheet'), toggle = page.locator('.nav-toggle')
+  await expect(sheet).toHaveAttribute('inert', '')
+  await toggle.click()
+  await expect(sheet).not.toHaveAttribute('inert')
+  await expect(sheet.locator('a').first()).toBeFocused()
+  await expect(page.locator('.content > main, .content main').first()).toHaveJSProperty('inert', true)
+  await page.mouse.wheel(0, 800)
+  await page.waitForTimeout(400)
+  expect(await scrollY(page)).toBe(0)
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveAttribute('inert', '')
+  await expect(toggle).toBeFocused()
+  await expect(page.locator('main')).toHaveJSProperty('inert', false)
+  await toggle.click()
+  await sheet.locator('a', { hasText: 'Stack' }).click()
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'stack'))
+})
+
+test('une seule transition par navigation', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => {
+    const w = window as unknown as { vt: number, css: boolean }
+    w.vt = 0; w.css = false
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (cb?: never) => { w.vt++; return start(cb) }
+    new MutationObserver(() => { if (document.querySelector('.page-enter-active, .page-leave-active')) w.css = true })
+      .observe(document.body, { subtree: true, attributes: true, childList: true })
+    ;(document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$router.push('/articles')
+  })
+  await expect(page).toHaveURL(/\/articles/)
+  await page.waitForTimeout(1200)
+  expect(await page.evaluate(() => { const w = window as unknown as { vt: number, css: boolean }; return [w.vt, w.css] })).toEqual([1, false])
+})
+
+test('le thème change en fondu unique, même en plein morph, sans erreur', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await open(page)
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (cb?: never) => { document.body.dataset.vt = '1'; return start(cb) }
+  })
+  const before = await page.locator('html').getAttribute('data-theme')
+  await page.mouse.wheel(0, 1200)
+  await page.locator('.theme-toggle').click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before!)
+  await expect(page.locator('body')).toHaveAttribute('data-vt', '1')
+  expect(errors).toEqual([])
+})
+
+test('au repos : grain figé, scan joué une fois, wordmark sans boucle', async ({ page }) => {
+  await open(page)
+  await jump(page, 'methode')
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect(page.locator('.ftr-word')).toHaveClass(/\bin\b/)
+  const style = (sel: string, pseudo?: string) => page.locator(sel).first().evaluate((e, p) => {
+    const s = getComputedStyle(e, p); return [s.animationName, s.animationIterationCount]
+  }, pseudo)
+  expect((await style('.grain', '::before'))[0]).toBe('none')
+  expect((await style('.ftr-word'))[0]).toBe('none')
+  expect((await style('.ftr-word .ltr'))[0]).toBe('none')
+  expect((await style('.bp-scan'))[1]).toBe('1')
+  expect((await style('.bp-live'))[0]).toBe('none')
+})
+
+test('la lecture automatique IA est suspendue au survol', async ({ page }) => {
+  await open(page)
+  await jump(page, 'ia')
+  await page.locator('#ia .orc-panel').hover()
+  const on = () => page.locator('#ia .orc-card.on h3').textContent()
+  const first = await on()
+  await page.waitForTimeout(4500)
+  expect(await on()).toBe(first)
+})
+
+test('au clavier, la carte projet prend zoom, bordure et flèche', async ({ page }) => {
+  await open(page)
+  await jump(page, 'projets')
+  const card = page.locator('#projets .card').first()
+  await page.locator('#projets .card').first().focus()
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab')
+  await expect(card).toBeFocused()
+  await expect(card).toHaveCSS('scale', '1.035')
+  await expect(card.locator('.parrow')).toHaveCSS('opacity', '1')
+})

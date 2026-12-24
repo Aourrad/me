@@ -217,9 +217,7 @@ onMounted(() => {
 .bp-stage-name { color: var(--prime); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
 .plan-visual.ge2 .bp-stage-name { color: var(--amber); }
 .bp-live { width: 5px; height: 5px; background: currentColor; box-shadow: 0 0 7px currentColor; }
-.plan-visual.ge2 .bp-live { animation: bpBlink 1.4s steps(1, end) infinite; }
 .plan-visual.ge2 .bp-foot-r { color: var(--prime); }
-@keyframes bpBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
 
 /* SVG : parallaxe curseur douce */
 .bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out, filter .5s ease; }
@@ -282,7 +280,7 @@ onMounted(() => {
 
 /* Ligne de scan (quand la section est active) */
 .bp-scan { stroke: var(--prime); stroke-width: 1; opacity: 0; }
-.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out infinite; }
+.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out 1; }
 @keyframes bpScan {
   0% { transform: translateY(10px); opacity: 0; }
   12% { opacity: .35; } 88% { opacity: .35; }
@@ -292,7 +290,7 @@ onMounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .bp-svg, .bp-links .lnk, .bp-cross .ck, .bp-nodes .node, .bp-cross { transition: none; }
   .plan-visual:hover .bp-svg { transform: none; }
-  .bp-scan, .plan-visual.ge2 .bp-pulse, .plan-visual.ge2 .bp-live { animation: none; }
+  .bp-scan, .plan-visual.ge2 .bp-pulse { animation: none; }
 }
 .plan-title {
   font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);

@@ -274,13 +274,6 @@ export function createExperience(
     linkGeo.attributes.position.needsUpdate = true
     hlHover = -1            // force la ré-application du surlignage sur le nouveau buffer
     applyHoverHighlight()
-    if (pulses.length < 8) {
-      for (let i = 0; i < NODES; i++)
-        if (adjacency[i].length && Math.random() < 0.04) {
-          pulses.push({ a: i, b: adjacency[i][0], t: 0, sp: 0.5 + Math.random() * 0.5, hot: 0 })
-          if (pulses.length >= 8) break
-        }
-    }
   }
   // Repositionne les liens chaque frame à partir de nodePos + nodeJit (jitter D2
   // + répulsion curseur D1) sans reconstruire la topologie. O(linkCount).

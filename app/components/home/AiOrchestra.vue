@@ -33,6 +33,12 @@ onMounted(() => {
   if (!root.value) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   let inView = false
+  // Suspendue au survol et au focus ; définitivement après un choix (pick).
+  const el = root.value
+  let hover = false
+  const over = () => { hover = true }, out = () => { hover = false }
+  el.addEventListener('pointerenter', over)
+  el.addEventListener('pointerleave', out)
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => {
       inView = e.isIntersecting
@@ -41,8 +47,11 @@ onMounted(() => {
   }, { threshold: 0.3 })
   io.observe(root.value)
   // Autoplay : avance d'un nœud toutes les 4 s quand la section est visible.
-  if (!reduce) timer = setInterval(() => { if (inView) active.value = (active.value + 1) % all.value.length }, 4000)
-  onBeforeUnmount(() => { io.disconnect(); stopAuto() })
+  if (!reduce) timer = setInterval(() => { if (inView && !hover && !el.contains(document.activeElement)) active.value = (active.value + 1) % all.value.length }, 4000)
+  onBeforeUnmount(() => {
+    io.disconnect(); stopAuto()
+    el.removeEventListener('pointerenter', over); el.removeEventListener('pointerleave', out)
+  })
 })
 </script>
 

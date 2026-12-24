@@ -168,12 +168,7 @@ const social = [
   gap: 0;
   transition: gap .5s cubic-bezier(.16, 1, .3, 1);
 }
-.ftr-word.in { animation: wordGlow 5s ease-in-out infinite 1.1s; }
-.ltr { display: inline-block; will-change: transform; }
-.ftr-word.in .ltr {
-  animation: ltrFloat 5.5s ease-in-out infinite;
-  animation-delay: calc(var(--i) * .22s);
-}
+.ltr { display: inline-block; }
 .ltr .g {
   display: inline-block;
   background: linear-gradient(100deg, var(--ink), var(--prime) 55%, var(--iris-soft));
@@ -192,11 +187,6 @@ const social = [
   animation-delay: calc(var(--i) * 95ms);
 }
 @keyframes ltrIn { to { opacity: 1; filter: blur(0); transform: none; } }
-@keyframes ltrFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.05em); } }
-@keyframes wordGlow {
-  0%, 100% { filter: drop-shadow(0 8px 30px rgba(0, 229, 199, .10)); }
-  50%      { filter: drop-shadow(0 12px 52px rgba(108, 75, 255, .24)); }
-}
 .ftr-word:hover { gap: .05em; }
 .ftr-word:hover .ltr .g { filter: brightness(1.18) saturate(1.15); }
 .ftr-tag {

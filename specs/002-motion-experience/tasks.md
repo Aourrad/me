@@ -47,11 +47,11 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 ## Phase 5 : US3 — interface cohérente et calme (P1, M)
 
-- [ ] T023 [US3] Tests rouges e2e/motion.spec.ts : menu mobile au clavier, une transition par navigation, changement de thème (y compris en plein morph)
-- [ ] T024 [P] [US3] Cartes : 4°, 1,035, amortissement critique, au focus clavier zoom 1,035, bordure et flèche, sans inclinaison (app/components/home/ProjectCards.vue)
-- [ ] T025 [US3] Menu mobile : `inert`, piège de focus, scroll bloqué, Échap (app/pages/index.vue)
-- [ ] T026 [P] [US3] Au repos : grain figé, scan joué une fois, blink supprimé, wordmark immobile après son entrée, un seul mouvement explicatif par section (pulse ou `orcPulse`) ; autoplay IA suspendu au survol et au focus (MethodSection.vue, SiteFooter.vue, GrainOverlay.vue, AiOrchestra.vue)
-- [ ] T027 [P] [US3] Une seule transition de page (app/plugins/page-transition.client.ts) et thème en 0,4 s (main.css, useExperience.ts)
+- [X] T023 [US3] Tests rouges e2e/motion.spec.ts : menu mobile au clavier, une transition par navigation, changement de thème (y compris en plein morph)
+- [X] T024 [P] [US3] Cartes : 4°, 1,035, amortissement critique, au focus clavier zoom 1,035, bordure et flèche, sans inclinaison (app/components/home/ProjectCards.vue)
+- [X] T025 [US3] Menu mobile : `inert`, piège de focus, scroll bloqué, Échap (app/pages/index.vue)
+- [X] T026 [P] [US3] Au repos : grain figé, scan joué une fois, blink supprimé, wordmark immobile après son entrée, un seul mouvement explicatif par section (pulse ou `orcPulse`) ; autoplay IA suspendu au survol et au focus (MethodSection.vue, SiteFooter.vue, GrainOverlay.vue, AiOrchestra.vue)
+- [X] T027 [P] [US3] Une seule transition de page (app/plugins/page-transition.client.ts) et thème en 0,4 s (main.css, useExperience.ts)
 
 ## Phase 6 : US4 — accessible et robuste (P2, M)
 

@@ -17,7 +17,7 @@ onMounted(() => {
   const io = new IntersectionObserver((es) => {
     const visible = es.some(e => e.isIntersecting)
     if (!visible) stopTilts()
-    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 9, rotateYMax: 9 }))
+    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 4, rotateYMax: 4 }))
   })
   io.observe(root.value)
   onBeforeUnmount(() => { io.disconnect(); stopTilts() })
@@ -31,7 +31,7 @@ onMounted(() => {
   els.forEach((el) => {
     let x = 0, y = 0, vx = 0, vy = 0, dragging = false, moved = false
     let baseX = 0, baseY = 0, lastT = 0, raf = 0, last = 0
-    const k = 190, c = 20 // raide et proche du critique → rebond bref
+    const k = 190, c = 2 * Math.sqrt(k) // amorti critique : retour sans rebond
     const loop = (now: number) => {
       const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now
       if (!dragging) {
@@ -114,9 +114,12 @@ onMounted(() => {
   display: block; text-decoration: none; color: inherit;
   background: linear-gradient(160deg, rgba(4,74,179,.14), rgba(16,19,26,.72));
   border: 1px solid var(--line); padding: var(--f5); backdrop-filter: blur(8px);
-  position: relative; overflow: hidden; transition: border-color .3s; user-select: none;
+  position: relative; overflow: hidden; user-select: none;
+  transition: border-color .3s, scale var(--dur-fast) var(--ease-out);
 }
-.card:hover { border-color: var(--prime-2); }
+.card:hover, .card:focus-visible { border-color: var(--prime-2); scale: 1.035; }
+.card:focus-visible { outline: 1px solid var(--prime); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover, .card:focus-visible { scale: 1; } }
 .card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime); font-family: "Geist Mono", monospace; }
 .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
@@ -129,5 +132,5 @@ onMounted(() => {
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
 .card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
-.card:hover .parrow { opacity: 1; transform: translate(3px,-3px); }
+.card:hover .parrow, .card:focus-visible .parrow { opacity: 1; transform: translate(3px,-3px); }
 </style>

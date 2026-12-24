@@ -87,7 +87,29 @@ const navLinks = [
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
-function navClick(e: MouseEvent, id: string) { scrollToSection(e, `#${id}`); menuOpen.value = false }
+const sheetEl = ref<HTMLElement | null>(null)
+const toggleEl = ref<HTMLButtonElement | null>(null)
+// Menu ouvert : seuls le burger et le volet restent atteignables, la page ne défile pas.
+watch(menuOpen, (open) => {
+  const sheet = sheetEl.value
+  if (!sheet) return
+  for (let node: HTMLElement = sheet; node.parentElement && node !== document.body; node = node.parentElement)
+    for (const el of node.parentElement.children as HTMLCollectionOf<HTMLElement>)
+      if (el !== node && el !== toggleEl.value) el.inert = open
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (open) {
+    lenis?.stop()
+  } else {
+    lenis?.start()
+    if (sheet.contains(document.activeElement)) toggleEl.value?.focus()
+  }
+}, { flush: 'sync' })
+// Après le rendu : le volet n'est plus `inert`, ses liens peuvent prendre le focus.
+watch(menuOpen, (open) => { if (open) sheetEl.value?.querySelector('a')?.focus() }, { flush: 'post' })
+function navClick(e: MouseEvent, id: string) {
+  menuOpen.value = false // avant le saut : Lenis arrêté ignorerait scrollTo
+  scrollToSection(e, `#${id}`)
+}
 
 // Contenu éditorial (titres, cartes, étapes…) : CMS si actif, sinon embarqué
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
@@ -212,7 +234,14 @@ onMounted(() => {
     window.removeEventListener('touchstart', release)
   })
 
+  // Passage en large avec le menu ouvert : le volet disparaît, on libère la page.
+  const narrow = matchMedia('(max-width: 760px)')
+  const onNarrow = () => { if (!narrow.matches) menuOpen.value = false }
+  narrow.addEventListener('change', onNarrow)
+  onBeforeUnmount(() => { narrow.removeEventListener('change', onNarrow); menuOpen.value = false })
+
   const onKey = (e: KeyboardEvent) => {
+    if (menuOpen.value) { if (e.key === 'Escape') menuOpen.value = false; return }
     // Défilement natif pendant un saut : Lenis réécrirait la position, on l'arrête.
     if (lenis && ['PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
       release(); lenis.stop(); lenis.start()
@@ -224,7 +253,7 @@ onMounted(() => {
     const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
     if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
     else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
-    else if (e.key === 'Escape') { e.preventDefault(); if (menuOpen.value) menuOpen.value = false; else goToIndex(0) }
+    else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
   }
   window.addEventListener('keydown', onKey)
   onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
@@ -353,10 +382,10 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Bouton + menu plein écran (mobile uniquement, A6) -->
     <button
-      class="nav-toggle" :class="{ open: menuOpen }" type="button"
+      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen }" type="button"
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
-    <nav class="nav-sheet mono" :class="{ open: menuOpen }" aria-label="Navigation mobile">
+    <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
       <a
         v-for="l in navLinks" :key="`m-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)"
