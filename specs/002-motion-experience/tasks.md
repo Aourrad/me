@@ -24,9 +24,9 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 
 **Test indépendant** : même parcours à 30 et 144 img/s, même état aux mêmes instants.
 
-- [ ] T009 [US1] Tests rouges test/motion.spec.ts : `damp()` à 30/60/90/120/144 img/s, `jumpDuration()` et ses bornes, 95 % < 450 ms
-- [ ] T010 [US1] Créer app/utils/motion.ts (jetons, `damp()`, `jumpDuration()`)
-- [ ] T011 [US1] app/composables/useExperience.ts : amortissements en temps (progression, climat, pointeur, décalage), rotation en rad/s, caméra sans second lissage, temps cumulé borné, amplitudes (pointeur 1,2, épaule 0,08, roll 0), étoiles à 0,2×
+- [X] T009 [US1] Tests rouges test/motion.spec.ts : `damp()` à 30/60/90/120/144 img/s, `jumpDuration()` et ses bornes, 95 % < 450 ms
+- [X] T010 [US1] Créer app/utils/motion.ts (jetons, `damp()`, `jumpDuration()`)
+- [X] T011 [US1] app/composables/useExperience.ts : amortissements en temps (progression, climat, pointeur, décalage), rotation en rad/s, caméra sans second lissage, temps cumulé borné, amplitudes (pointeur 1,2, épaule 0,08, roll 0), étoiles à 0,2×
 - [ ] T012 [US1] Tests rouges e2e/motion.spec.ts : double « suivant », interruption molette et Page suivante, inversion rapide, navigation rapide entre sections, section déjà affichée, dernière section, onglet masqué puis visible
 - [ ] T013 [US1] app/pages/index.vue : Lenis `lerp 0.15`, `wheelMultiplier 0.9`, sauts par `jumpDuration()`, cible cumulée, arrêt sur touche native, hauteur de page mise en cache
 - [ ] T014 [US1] Retour d'article sans rejouer les formes (useExperience.ts, ExperienceCanvas.vue), avec test e2e

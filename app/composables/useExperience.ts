@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { AMPLITUDE, DAMPING, ROTATION, damp } from '../utils/motion'
 import { morphSegment } from './morph'
 
 /**
@@ -112,7 +113,7 @@ export function createExperience(
         vec3 ip=statePos(clamp(uProg,0.0,0.999));
         float turb=0.6+uTurb*1.8;
         ip.x+=sin(uTime*0.5+seed*6.28)*0.12*turb;ip.y+=cos(uTime*0.4+seed*6.28)*0.12*turb;
-        ip.xy+=uMouse*2.0*(0.4+seed*0.6);
+        ip.xy+=uMouse*${AMPLITUDE.pointer.toFixed(2)}*(0.4+seed*0.6);
         vec4 mv=modelViewMatrix*vec4(ip,1.0);vDepth=-mv.z;vSeed=seed;
         float far=smoothstep(20.0,70.0,vDepth);vGlow=far;
         float scale=(1.0+seed*0.6)*(1.0+far*0.8);
@@ -489,16 +490,16 @@ export function createExperience(
     if (!reduce) {
       const t = uniforms.uTime.value
       // Caméra à l'épaule : micro-oscillation basse fréquence (deux harmoniques)
-      tP.x += Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.06
-      tP.y += Math.cos(t * 0.9) * 0.15 + Math.cos(t * 2.3) * 0.05
+      const a1 = AMPLITUDE.shoulder, a2 = a1 / 3
+      tP.x += Math.sin(t * 0.7) * a1 + Math.sin(t * 1.9) * a2
+      tP.y += Math.cos(t * 0.9) * a1 + Math.cos(t * 2.3) * a2
       // Dolly punch-in à l'approche du CTA (fin de page) : la caméra se rapproche
       _dir.copy(tL).sub(tP).normalize()
       tP.addScaledVector(_dir, smooth01(0.85, 1, p) * 2.2)
     }
-    camera.position.lerp(tP, 0.08)
+    // Pas de second lissage : la caméra suit la progression déjà amortie.
+    camera.position.copy(tP)
     camera.lookAt(tL)
-    // Roll léger après lookAt (rotation autour de l'axe de visée)
-    if (!reduce) camera.rotateZ(Math.sin(uniforms.uTime.value * 0.5) * 0.01)
   }
 
   /* ---- Boucle + pause hors viewport / onglet caché ---- */
@@ -511,7 +512,7 @@ export function createExperience(
   const onVisibility = () => { docHidden = document.hidden; updatePause() }
   document.addEventListener('visibilitychange', onVisibility)
 
-  let gp = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
+  let gp = 0, time = 0, last = performance.now(), frames = 0, facc = 0, linkTimer = 0
   let raf = 0
   // Qualité adaptative RÉVERSIBLE : 0 = plein (bloom + neurones), 1 = sans bloom,
   // 2 = sans bloom ni neurones. On rétrograde sous 45 fps soutenu (1.5 s) et on
@@ -533,21 +534,28 @@ export function createExperience(
     // → on plafonne pour éviter un saut de simulation à la reprise.
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (paused) return
-    gp += (getProgress() - gp) * 0.09
+    // Temps cumulé des seules images rendues : pas de saut de dérive au retour.
+    time += dt
+    gp = damp(gp, getProgress(), DAMPING.scene, dt)
     uniforms.uProg.value = gp
-    uniforms.uTime.value = now / 1000
-    uniforms.uMouse.value.copy(mouseN)
+    uniforms.uTime.value = time
+    const pointer = uniforms.uMouse.value
+    if (reduce) pointer.copy(mouseN)
+    else {
+      pointer.x = damp(pointer.x, mouseN.x, DAMPING.pointer, dt)
+      pointer.y = damp(pointer.y, mouseN.y, DAMPING.pointer, dt)
+      stars.position.set(pointer.x, pointer.y, 0).multiplyScalar(AMPLITUDE.pointer * AMPLITUDE.stars)
+    }
     // Climat (C1) : turbulence maximale au cœur des transitions de forme (calme
     // quand la forme est posée) ; virage chaud qui monte dans le dernier tiers.
     const seg = gp * 3, trans = Math.abs(Math.sin(seg * Math.PI))
     const turbTarget = 0.15 + 0.85 * trans, warmTarget = Math.max(0, (gp - 0.5) * 2)
-    uniforms.uTurb.value += (turbTarget - uniforms.uTurb.value) * 0.05
-    uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.05
-    mesh.rotation.y += 0.0006
+    uniforms.uTurb.value = damp(uniforms.uTurb.value, turbTarget, DAMPING.climate, dt)
+    uniforms.uWarm.value = damp(uniforms.uWarm.value, warmTarget, DAMPING.climate, dt)
+    mesh.rotation.y += ROTATION * dt
     rigCamera(gp)
     if (shift !== shiftTarget) {
-      // Lissage en temps (≈0.6 s) et non par image : même durée quel que soit le FPS.
-      shift += (shiftTarget - shift) * (reduce ? 1 : Math.min(1, dt * 5))
+      shift = reduce ? shiftTarget : damp(shift, shiftTarget, DAMPING.shift, dt)
       if (Math.abs(shiftTarget - shift) < 1e-4) shift = shiftTarget
       applyShift()
     }
