@@ -357,7 +357,7 @@ export function createExperience(
         if (p.hot > 0.35 && Math.random() < 0.5) fireFrom(p.b, p.hot * 0.6)
         pulses.splice(k, 1); k--; continue
       }
-      // Position spatiale avec léger dépassement (easeOutBack) + jitter des nœuds
+      // Position spatiale sans dépassement + jitter des nœuds
       const ai = p.a * 3, bi = p.b * 3, tt = easeOut(p.t)
       const ax = nodePos[ai] + nodeJit[ai], ay = nodePos[ai + 1] + nodeJit[ai + 1], az = nodePos[ai + 2] + nodeJit[ai + 2]
       const bx = nodePos[bi] + nodeJit[bi], by = nodePos[bi + 1] + nodeJit[bi + 1], bz = nodePos[bi + 2] + nodeJit[bi + 2]
@@ -451,7 +451,7 @@ export function createExperience(
   bloomScene.add(bloomQuad)
   // Bloom désactivé par défaut (format allégé) : il double le rendu de scène par
   // frame. Peut être réactivé en passant BLOOM_DEFAULT à true. La dégradation FPS
-  // ne gère alors plus que le réseau neuronal.
+  // passe par les paliers de résolution (nextQuality).
   const BLOOM_DEFAULT = false
   let bloomOn = BLOOM_DEFAULT
   function renderFrame() {

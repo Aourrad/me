@@ -14,6 +14,9 @@ const visual = ref<HTMLElement | null>(null)
 const step = ref(0)
 const revealed = ref(false)
 
+const titleEl = ref<HTMLElement | null>(null)
+useTitleReveal(titleEl, 2.9)
+
 onMounted(() => {
   const el = root.value
   if (!el) return
@@ -127,7 +130,7 @@ onMounted(() => {
         </div>
         <div class="plan-copy">
           <div class="kicker mono">{{ kicker }} · {{ String(step + 1).padStart(2, '0') }} / 03</div>
-          <h2 class="plan-title">{{ title }}</h2>
+          <h2 ref="titleEl" class="plan-title">{{ title }}</h2>
           <ol class="steps">
             <li v-for="(s, i) in steps" :key="i" :class="{ on: i === step }">
               <span class="sn mono">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -292,7 +295,10 @@ onMounted(() => {
   .plan-visual:hover .bp-svg { transform: none; }
   .bp-scan, .plan-visual.ge2 .bp-pulse { animation: none; }
 }
+.plan-title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.plan-title :deep(.word) { display: inline-block; }
 .plan-title {
+  position: relative; z-index: 1;
   font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);
   letter-spacing: -.03em; line-height: 1.05; width: max-content; max-width: 100%;
 }

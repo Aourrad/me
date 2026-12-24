@@ -587,7 +587,7 @@ provide('smoothScroll', scrollToSection)
   .nav-toggle {
     display: flex; flex-direction: column; justify-content: center; gap: 5px;
     position: fixed; top: 12px; right: 16px; z-index: 60; width: 34px; height: 34px;
-    padding: 0 7px; background: rgba(6,8,16,.5); border: 1px solid var(--line); cursor: pointer;
+    padding: 0 7px; background: color-mix(in srgb, var(--bg) 50%, transparent); border: 1px solid var(--line); cursor: pointer;
   }
   .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ink); transition: transform .3s, opacity .3s; }
   .nav-toggle.open span:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -595,9 +595,9 @@ provide('smoothScroll', scrollToSection)
   .nav-sheet {
     display: flex; flex-direction: column; justify-content: center; gap: var(--f5);
     position: fixed; inset: 0; z-index: 55; padding: var(--pad-x);
-    background: rgba(6,8,16,.9); backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px);
     opacity: 0; pointer-events: none; transform: translateY(-8px);
-    transition: opacity .35s cubic-bezier(.16,1,.3,1), transform .35s cubic-bezier(.16,1,.3,1);
+    transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
   }
   .nav-sheet.open { opacity: 1; pointer-events: auto; transform: none; }
   .nav-sheet a {

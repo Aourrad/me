@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { DAMPING, DURATION, EASING, JUMP, LENIS, SNAP_WINDOW, damp, followProgress, jumpDuration } from '../app/utils/motion'
+import { AMPLITUDE, STAGGER, DAMPING, DURATION, EASING, JUMP, LENIS, SNAP_WINDOW, damp, followProgress, jumpDuration } from '../app/utils/motion'
 
 const RATES = [30, 60, 90, 120, 144]
 
@@ -65,4 +65,9 @@ describe('jetons CSS', () => {
     expect(css).toContain(`--ease-out: ${EASING.out};`)
     expect(css).toContain(`--ease-in: ${EASING.in};`)
   })
+})
+
+it('cascade et zoom : CSS = TS', () => {
+  const css = readFileSync(new URL('../app/assets/css/main.css', import.meta.url), 'utf8')
+  expect(css).toContain(`--stagger-cards: ${STAGGER.cards}s; --zoom: ${AMPLITUDE.zoom};`)
 })

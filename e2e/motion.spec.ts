@@ -435,3 +435,71 @@ test('le tampon du canvas suit la taille de la fenêtre', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await expect.poll(() => page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => c.width / innerWidth)).toBeCloseTo(Math.min(await page.evaluate(() => devicePixelRatio), 2), 1)
 })
+
+/* ---- Convergence (T038-T043) ---- */
+for (const [w, h, dy] of [[390, 844, 150], [1440, 900, 450]] as const) {
+  test(`${w}×${h} : les cartes à l’écran restent visibles quand le titre sort par le haut`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await open(page)
+    await jump(page, 'projets')
+    const card = page.locator('#projets [data-enter]').last()
+    await expect(page.locator('#projets [data-enter]').first()).toHaveCSS('opacity', '1')
+    await page.evaluate((d) => window.scrollBy({ top: d, behavior: 'instant' }), dy)
+    await page.waitForTimeout(1200)
+    await expect(card).toHaveCSS('opacity', '1')
+  })
+}
+
+test('menu mobile en thème clair : liens en contraste AA', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page)
+  await page.locator('.nav-toggle').click()
+  await page.waitForTimeout(600)
+  const ratios = await page.locator('.nav-sheet a').evaluateAll((links) => {
+    const rgb = (c: string) => {
+      const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, 1, 1)
+      x.fillStyle = c; x.fillRect(0, 0, 1, 1)
+      return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }
+    const lum = (c: number[]) => c.map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0)
+    const bg = lum(rgb(getComputedStyle(links[0]!.parentElement!).backgroundColor))
+    return links.map((a) => { const [hi, lo] = [lum(rgb(getComputedStyle(a).color)), bg].sort((p, q) => q - p); return (hi! + 0.05) / (lo! + 0.05) })
+  })
+  expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5)
+})
+
+test('le titre de Méthode se révèle par lignes', async ({ page }) => {
+  await open(page)
+  await expect.poll(() => page.locator('#methode .plan-title .word').first().evaluate((w) => getComputedStyle(w).opacity)).toBe('0')
+  await jump(page, 'methode')
+  await expect.poll(() => page.locator('#methode .plan-title .word').first().evaluate((w) => getComputedStyle(w).opacity)).toBe('1')
+})
+
+test('aucun contexte WebGL ne reste actif hormis celui de la scène', async ({ page }) => {
+  await page.addInitScript(() => {
+    const all = new Set<WebGLRenderingContext>()
+    ;(window as any).__gl = () => [...all].filter((c) => !c.isContextLost()).length
+    const get = HTMLCanvasElement.prototype.getContext as any
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      const c = get.call(this, type, ...rest)
+      if (c && type.startsWith('webgl')) all.add(c)
+      return c
+    } as any
+  })
+  await open(page)
+  await expect.poll(() => page.evaluate(() => (window as any).__gl())).toBe(1)
+})
+
+test('cadence bridée : le palier baisse la résolution, puis est annulé faute de gain', async ({ page }) => {
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) => raf(() => setTimeout(() => f(performance.now()), 40))
+  })
+  await open(page)
+  const ratio = () => page.locator('canvas.gl').evaluate((c: HTMLCanvasElement) => +(c.width / innerWidth / Math.min(devicePixelRatio, 2)).toFixed(2))
+  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(0.75)
+  await expect.poll(ratio, { timeout: 8000, intervals: [100] }).toBe(1)
+})

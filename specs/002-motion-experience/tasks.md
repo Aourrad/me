@@ -70,3 +70,13 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 ## Dépendances et livraison
 
 1 → 2 → US1 → US2 → US3 → US4 → clôture. Ordre strict (US2 et US3 modifient les mêmes fichiers). Phases 1 à 7 ici = phases 0 à 5 + clôture du plan (US1 à US4 : P0, P1, P1, P2). MVP = phases 1 à 3, livrables seules.
+
+## Phase 8: Convergence
+
+- [X] T038 CRITICAL Ne plus masquer les contenus `[data-enter]` encore à l'écran quand seul le titre sort par le haut (cartes Projets, schéma IA ; mobile et ordinateur), avec test e2e rouge à 390×844 et 1440×900 (app/components/experience/SectionBlock.vue) per US2/AC3, FR-013 (contradicts)
+- [X] T039 CRITICAL Menu mobile en thème clair : contraste AA des liens inactifs et actif sur le fond du volet, avec test (app/pages/index.vue) per Constitution III, T037 (contradicts)
+- [X] T040 Libérer le contexte WebGL jetable du test de support à chaque montage et compter les contextes actifs dans le test des dix allers-retours (app/components/experience/ExperienceCanvas.vue, e2e/motion.spec.ts) per US4/AC4 (partial)
+- [X] T041 Révéler le titre de Méthode par lignes comme les autres titres, sortie et recoupe comprises (app/components/home/MethodSection.vue) per FR-006, T019 (missing)
+- [X] T042 Aligner sur le design system le retour des cartes (0,65 s), le menu mobile (0,4 s) et le repli `pageTransition` (0,4 s), et brancher sur les jetons les valeurs qu'ils ont déjà (tilt, zoom, cascade 75 ms, courbe out) (ProjectCards.vue, SectionBlock.vue, index.vue, main.css) per FR-005 (partial)
+- [X] T043 Test e2e sous cadence bridée : le palier descend puis remonte et la taille du tampon change (e2e/motion.spec.ts) per plan: validation phase 5, T031 (missing)
+- [X] T044 Corriger les commentaires qui décrivent l'ancien mouvement : rebond, easeOutBack, dégradation FPS, flottement du wordmark, scintillement du grain, moteur « jamais recréé » (useScrollProgress.ts, ProjectCards.vue, useExperience.ts, SiteFooter.vue, GrainOverlay.vue) per T032 (partial)

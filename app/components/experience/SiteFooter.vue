@@ -156,7 +156,7 @@ const social = [
    Wordmark (monogramme du profil) — animation « poussée » :
    - dégradé continu tranché par lettre (--i)
    - entrée en cascade : chaque lettre bascule en 3D à la révélation
-   - flottement continu décalé + halo pulsant cyan↔iris
+   - immobile après son entrée
    - survol : écartement des lettres + éclat
    ============================================================ */
 .ftr-word {

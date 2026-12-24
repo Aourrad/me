@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Atropos from 'atropos'
+import { AMPLITUDE, DURATION } from '~/utils/motion'
 
 /**
  * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
@@ -17,14 +18,14 @@ onMounted(() => {
   const io = new IntersectionObserver((es) => {
     const visible = es.some(e => e.isIntersecting)
     if (!visible) stopTilts()
-    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: 4, rotateYMax: 4 }))
+    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: AMPLITUDE.tilt, rotateYMax: AMPLITUDE.tilt, duration: DURATION.slow * 1000 }))
   })
   io.observe(root.value)
   onBeforeUnmount(() => { io.disconnect(); stopTilts() })
   if (!matchMedia('(pointer:fine)').matches) return
 
   // Ressort 2D amorti (maison) : on saisit et on lance une carte, elle revient
-  // à sa place avec un léger rebond. On translate le conteneur .atropos
+  // à sa place sans rebond. On translate le conteneur .atropos
   // (Atropos transforme les couches internes → aucun conflit). Souris seulement.
   const clamp = (v: number) => Math.max(-4000, Math.min(4000, v))
   const cleanups: Array<() => void> = []
@@ -117,7 +118,7 @@ onMounted(() => {
   position: relative; overflow: hidden; user-select: none;
   transition: border-color .3s, scale var(--dur-fast) var(--ease-out);
 }
-.card:hover, .card:focus-visible { border-color: var(--prime-2); scale: 1.035; }
+.card:hover, .card:focus-visible { border-color: var(--prime-2); scale: var(--zoom); }
 .card:focus-visible { outline: 1px solid var(--prime); outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover, .card:focus-visible { scale: 1; } }
 .card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime-ink); font-family: "Geist Mono", monospace; }
@@ -131,6 +132,6 @@ onMounted(() => {
 .card .k { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--prime-ink); display: block; margin-bottom: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
-.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.card .parrow { position: absolute; right: var(--f5); bottom: var(--f5); opacity: .5; transition: transform .3s var(--ease-out), opacity .3s; }
 .card:hover .parrow, .card:focus-visible .parrow { opacity: 1; transform: translate(3px,-3px); }
 </style>

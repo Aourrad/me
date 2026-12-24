@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import SplitType from 'split-type'
-import type { Ref } from 'vue'
-import { AMPLITUDE, DURATION, EASING, STAGGER } from '~/utils/motion'
 
 /**
  * Bloc de section réutilisable (mappable 1:1 sur un bloc CMS).
@@ -24,77 +21,11 @@ const props = withDefaults(defineProps<{
 }>(), { align: 'l', revealAt: 0 })
 
 const titleEl = ref<HTMLElement | null>(null)
-const anim = ref(false)
-const shown = ref(false)
-// Espace « sections » fourni par la page (une seule source, pas d'écouteur par bloc).
-const sectionS = inject<Ref<number>>('sectionS', ref(Number.MAX_SAFE_INTEGER))
-
-onMounted(() => {
-  const el = titleEl.value
-  // Mouvement réduit : titres statiques, sans découpe.
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  anim.value = true
-
-  let split: SplitType | null = null
-  const cut = () => {
-    split?.revert()
-    split = new SplitType(el, { types: 'lines,words' })
-  }
-  const paint = () => split?.words?.forEach(w => (w.style.opacity = shown.value ? '1' : '0'))
-
-  // Titre déjà à l'écran (rendu SSR) : le masquer le ferait clignoter → son
-  // premier reveal est une translation seule.
-  const r = el.getBoundingClientRect()
-  let onScreen = r.top < innerHeight && r.bottom > 0
-  let above = false
-  cut()
-  if (!onScreen || sectionS.value < props.revealAt) paint()
-
-  // Reveal par lignes : 16 px, 65 ms entre lignes ; sortie vers le haut ou le bas.
-  const animate = (out: boolean, dir: number) => {
-    const move = !out && onScreen
-    onScreen = false
-    split?.lines?.forEach((line, i) => line.querySelectorAll<HTMLElement>('.word').forEach((w) => {
-      w.getAnimations().forEach(a => a.cancel())
-      w.style.opacity = out ? '0' : '1'
-      const off = { transform: `translateY(${dir * AMPLITUDE.text}px)`, ...(move ? {} : { opacity: 0 }) }
-      const on = { transform: 'translateY(0)', ...(move ? {} : { opacity: 1 }) }
-      w.animate(out ? [on, off] : [off, on], {
-        duration: (out ? DURATION.normal : 0.7) * 1000,
-        delay: i * STAGGER.lines * 1000,
-        easing: out ? EASING.in : EASING.out,
-        fill: 'backwards',
-      })
-    }))
-  }
-
-  const update = () => {
-    const want = !above && sectionS.value >= props.revealAt - (shown.value ? 0.05 : 0)
-    if (want === shown.value) return
-    shown.value = want
-    animate(!want, want ? 1 : above ? -1 : 1)
-  }
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    above = e.intersectionRatio < 0.35 && e.boundingClientRect.top < 0
-    update()
-  }), { threshold: [0, 0.35] })
-  io.observe(el)
-  const stop = watch(sectionS, update)
-
-  // Recoupe quand la largeur change (rotation) ou quand les polices arrivent.
-  let width = el.clientWidth
-  const recut = () => { cut(); paint() }
-  const ro = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; recut() } })
-  ro.observe(el.parentElement!.closest('section')!)
-  if (document.fonts.status !== 'loaded') document.fonts.ready.then(recut)
-  update()
-
-  onBeforeUnmount(() => { io.disconnect(); ro.disconnect(); stop(); split?.revert() })
-})
+const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 </script>
 
 <template>
-  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, anim, shown }]">
+  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, anim, entered }]">
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <h2 ref="titleEl" class="title">{{ title }}</h2>
@@ -190,9 +121,9 @@ onMounted(() => {
 .title :deep(.word) { display: inline-block; }
 .sec.anim :deep([data-enter]) {
   transition: opacity var(--dur-slow) var(--ease-out), translate var(--dur-slow) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 75ms);
+  transition-delay: calc(var(--i, 0) * var(--stagger-cards));
 }
-.sec.anim:not(.shown) :deep([data-enter]) { opacity: 0; translate: 0 16px; }
+.sec.anim:not(.entered) :deep([data-enter]) { opacity: 0; translate: 0 16px; }
 .al-c .title { margin-left: auto; margin-right: auto; }
 .al-r .title { margin-left: auto; }
 .lead {

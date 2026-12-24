@@ -19,7 +19,9 @@ let handle: ExperienceHandle | null = null
 
 onMounted(() => {
   // Sans WebGL : la page se suffit, on ne crée pas le moteur (three journaliserait une erreur).
-  if (!canvas.value || !document.createElement('canvas').getContext('webgl2')) return
+  const probe = document.createElement('canvas').getContext('webgl2')
+  probe?.getExtension('WEBGL_lose_context')?.loseContext() // contexte jetable : libéré tout de suite
+  if (!canvas.value || !probe) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Le moteur lit la progression via un getter → toujours la valeur courante
   // de la prop réactive, sans coupler le moteur à Vue.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Grain filmique d'ambiance : bruit SVG (feTurbulence) en overlay très basse
- * opacité, qui scintille par petits déplacements. Pur CSS → SSR-safe, aucune
+ * opacité, figé. Pur CSS → SSR-safe, aucune
  * dépendance. Décoratif (aria-hidden).
  */
 </script>
