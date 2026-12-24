@@ -131,7 +131,8 @@ body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   /* Filet global : couvre toute transition ou animation CSS sans variante dédiée. */
   *, *::before, *::after {
-    transition-duration: .01ms !important; transition-delay: 0s !important;
+    /* 0s et non .01ms : sinon toute propriété transitionne et change une image en retard. */
+    transition-duration: 0s !important; transition-delay: 0s !important;
     animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
   }
   /* Neutralise les animations de l'API View Transitions (A2) */

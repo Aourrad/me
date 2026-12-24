@@ -86,3 +86,7 @@ Complexité : S / M / L. Ordre strict entre phases ; [P] = parallélisable dans 
 - [X] T045 Palier sans effet : couper le réseau neuronal au lieu de le garder pour toujours (app/utils/motion.ts, useExperience.ts, test/quality.spec.ts) per FR-012
 - [X] T046 Pied de page visible même si le JavaScript ne démarre jamais (SiteFooter.vue, e2e)
 - [X] T047 Changement de préférence à chaud : la position de défilement est conservée (e2e, app.vue si nécessaire)
+
+## Phase 10 : CI de la PR (2026-12-24)
+
+- [X] T048 Mouvement réduit : le filet CSS global ne crée plus de transition différée (pied de page inatteignable dans `e2e/home.spec.ts`) (app/assets/css/main.css)
