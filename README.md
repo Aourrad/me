@@ -56,6 +56,13 @@ aussi contenu embarqué) et `shared/home-content.invalid.json` (variantes rejet�
 contenu embarqué. Panne, délai > 1500 ms ou contenu invalide → repli complet, raison visible
 avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
 
+**Liens des cartes projets** : une carte n'est cliquable que si sa destination existe
+(`app/utils/cardLink.ts`). `#projets` ou un chemin inconnu du routeur → lecture seule. Limites :
+un slug d'article inconnu ou une autre ancre restent des liens ; un fichier servi hors routeur
+(`public/`, `/storage`, `/admin`) doit être donné en `https://`.
+
+**Parcours** : `/parcours`, page fixe hors CMS (`app/pages/parcours.vue`, `specs/003-professional-identity/`).
+
 **Pages à blocs** (`useCmsPage(slug)` → `GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
 générique pour les autres pages ; il ne sert pas la home. Exemple semé : slug `exemple`.
 

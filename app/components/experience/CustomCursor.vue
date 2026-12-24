@@ -40,8 +40,11 @@ onMounted(() => {
   const WAKERS = ['scroll', 'pointerdown', 'pointerup', 'keyup', 'resize'] as const
   WAKERS.forEach(t => window.addEventListener(t, wake, { passive: true }))
 
-  const isTarget = (el: Element | null) =>
-    el && el.closest ? el.closest('a[data-cursor], .cta, .card, .atropos') : null
+  // Sans `:has()` (Firefox < 121) : il lèverait ici, et le curseur natif est masqué.
+  const isTarget = (el: Element | null) => {
+    const t = el?.closest?.('a[data-cursor], .cta, a.card, .atropos') ?? null
+    return t?.classList.contains('atropos') && !t.querySelector('a.card') ? null : t
+  }
 
   const loop = (now: number) => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60

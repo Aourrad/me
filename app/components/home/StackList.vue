@@ -62,6 +62,9 @@ defineProps<{ items: { k: string, d: string }[] }>()
 }
 @media (max-width: 760px) {
   .trust { gap: var(--f5); margin-top: var(--f5); font-size: 11px; letter-spacing: .18em; }
+  /* Centrée sur son bouton, la description sortait du panneau : elle prend la bande basse. */
+  .trust-i { position: static; }
+  .trust-d { top: auto; bottom: 0; width: min(100%, 40ch); }
 }
 
 </style>

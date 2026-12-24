@@ -12,7 +12,7 @@ import { EASING, LENIS, jumpDuration } from '~/utils/motion'
  * Contenu : useHomeContent (CMS Laravel/Filament, repli embarqué).
  */
 
-const pageTitle = `${profile.name} — ${profile.role}`
+const pageTitle = profile.seoTitle
 // og:image doit être une URL absolue : on la dérive de l'origine de la requête
 // (aucun domaine à configurer).
 const origin = useRequestURL().origin
@@ -27,16 +27,16 @@ useHead({
       name: profile.name,
       jobTitle: profile.role,
       email: `mailto:${profile.email}`,
-      address: { '@type': 'PostalAddress', addressLocality: profile.location, addressCountry: 'FR' },
+      address: { '@type': 'PostalAddress', addressRegion: profile.location, addressCountry: 'FR' },
       url: origin,
       sameAs: [profile.github, profile.linkedin].filter(Boolean),
     }),
   }],
 })
 useSeoMeta({
-  description: `${profile.role}. ${profile.tagline}`,
+  description: profile.seoDescription,
   ogTitle: pageTitle,
-  ogDescription: profile.tagline,
+  ogDescription: profile.seoDescription,
   ogType: 'profile',
   ogImage: `${origin}/og-image.png`,
   ogImageWidth: 1200,
@@ -412,21 +412,23 @@ provide('smoothScroll', scrollToSection)
         :lead="`${profile.role}. ${profile.tagline}`"
       >
         <div class="hero-actions">
-          <a class="cta" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">
-            Me contacter
+          <a class="cta" href="#projets" data-cursor="Voir" @click="scrollToSection($event, '#projets')">
+            Voir mes projets
             <svg class="parrow lg" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
             </svg>
           </a>
           <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
-          <a class="link-2 mono" href="#projets" data-cursor="Voir" @click="scrollToSection($event, '#projets')">Voir les projets ↓</a>
+          <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
         </div>
       </SectionBlock>
 
       <SectionBlock
         id="about" align="r" :reveal-at="0.85" kicker="§01 · À PROPOS"
         :title="c.about.title" :lead="c.about.lead"
-      />
+      >
+        <NuxtLink class="link-2 about-link mono" to="/parcours" data-cursor="Voir">Voir mon parcours →</NuxtLink>
+      </SectionBlock>
 
       <SectionBlock
         id="projets" align="c" :reveal-at="1.9" kicker="§02 · PROJETS"
@@ -624,6 +626,7 @@ provide('smoothScroll', scrollToSection)
   color: var(--ink-dim); text-decoration: none; transition: color .3s;
   background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 20px 10px color-mix(in srgb, var(--bg) 78%, transparent); /* voile de lisibilité */
 }
+.about-link { margin-top: var(--f5); }
 .link-2::after {
   content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--prime);
   transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);

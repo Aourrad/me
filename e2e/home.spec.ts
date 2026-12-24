@@ -92,7 +92,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }
 
   test(`« Me contacter » montre le nom et l'e-mail à ${viewport.width}x${viewport.height}`, async ({ browser }) => {
     const { ctx, page } = await openHome(browser, viewport)
-    await page.locator('.cta').click()
+    await page.getByRole('link', { name: 'Me contacter' }).click()
     for (const sel of ['.ftr-word', '.ftr-mail']) {
       await expect.poll(() => page.locator(sel).evaluate(visible), { message: sel }).toBe(true)
     }
@@ -117,3 +117,135 @@ test('footer plus haut que l’écran : révélé sous le contenu, puis le reste
   expect((await ftr()).bottom).toBe(720)
   await ctx.close()
 })
+
+/* ---- 003 : textes plus longs (T003) ---- */
+const LONG = {
+  title: 'Comment je passe du besoin à la mise en service.',
+  steps: [
+    'Je pars d’un geste concret. Qui ouvre le portail ? À quelle information doit-il accéder ? Qu’est-ce qui le bloque aujourd’hui ?',
+    'Je dessine le chemin d’une requête, du navigateur aux données. Je précise où vérifier les droits et ce qui se passe si un service tombe.',
+    'J’automatise les vérifications et le déploiement. Je prépare aussi les moyens de détecter un incident et de revenir en arrière.',
+  ],
+  stack: 'Interfaces de portails clients et rendu serveur de ce portfolio.',
+}
+
+async function openLong(browser: Browser, width: number, height: number) {
+  const { ctx, page } = await openHome(browser, { width, height }, false)
+  await page.evaluate((long) => {
+    document.querySelector('#methode .plan-title')!.textContent = long.title
+    document.querySelectorAll('#methode .steps p').forEach((p, i) => { p.textContent = long.steps[i]! })
+    document.querySelectorAll('#stack .trust-d').forEach((d) => { d.textContent = long.stack })
+  }, LONG)
+  return { ctx, page }
+}
+
+for (const [width, height] of [[360, 640], [390, 844], [1024, 768], [1280, 720], [1440, 900]] as const) {
+  test(`textes longs à ${width}x${height} : Méthode tient dans l’écran, schéma visible`, async ({ browser }) => {
+    const { ctx, page } = await openLong(browser, width, height)
+    const box = (sel: string) => page.locator(sel).evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left, right: r.right, width: r.width }
+    })
+    for (const sel of ['.plan-title', '.plan-copy', '.plan-visual']) {
+      const r = await box(`#methode ${sel}`)
+      expect(r.left, sel).toBeGreaterThanOrEqual(0)
+      expect(r.right, sel).toBeLessThanOrEqual(width)
+    }
+    expect((await box('#methode .plan-visual')).width).toBeGreaterThanOrEqual(Math.min(280, width * 0.4))
+    await ctx.close()
+  })
+}
+
+test('textes longs à 1280x720 : le surtitre de Méthode reste sous le menu', async ({ browser }) => {
+  const { ctx, page } = await openLong(browser, 1280, 720)
+  await page.locator('.nav a', { hasText: 'Méthode' }).click()
+  await expect.poll(() => page.locator('#methode .kicker').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(100)
+  await ctx.close()
+})
+
+test('textes longs à 360x640 : aucune description de la Stack n’est coupée', async ({ browser }) => {
+  const { ctx, page } = await openLong(browser, 360, 640)
+  const items = page.locator('#stack .trust-i')
+  for (let i = 0; i < await items.count(); i++) {
+    await items.nth(i).focus()
+    await expect.poll(() => items.nth(i).evaluate((el) => {
+      const d = el.querySelector('.trust-d')!.getBoundingClientRect()
+      const panel = el.closest('.sec-inner')!.getBoundingClientRect()
+      return d.left >= panel.left && d.right <= panel.right && d.bottom <= panel.bottom
+    }), { message: `description ${i}` }).toBe(true)
+  }
+  await ctx.close()
+})
+
+/* ---- 003 : identité (T006) ---- */
+const plain = (s: string) => s.replace(/&nbsp;|\u00a0/g, ' ')
+
+test('identité : textes, métadonnées et actions du hero dans le HTML serveur', async ({ request }) => {
+  const html = plain(await (await request.get('/')).text())
+  for (const text of [
+    'Développeur full stack &amp; DevOps. Je développe des portails métiers',
+    'Onze ans à gérer une équipe, puis le choix du code.',
+    'Trois problèmes que j’ai eu à résoudre.',
+    'Comment je passe du besoin à la mise en service.',
+    'Comment vérifier la réponse d’un assistant ?',
+    'Les outils derrière mes projets.',
+    'En 2020, j’ai présenté mon CV',
+    '<title>Amirouche Ourrad — Développement full stack, DevOps et architecture logicielle</title>',
+    'content="Portails métiers, authentification centralisée et déploiement automatisé.',
+    '"addressRegion":"Île-de-France"',
+    'https://www.linkedin.com/in/amirouche-ourrad/',
+  ]) expect(html, text).toContain(text)
+  expect(html).not.toContain('Architecte logiciel')
+  expect(html).not.toContain('addressLocality')
+  expect(html).not.toMatch(/\bParis\b/)
+  expect(html).not.toMatch(/href="\/projets\//)
+  expect(html).toMatch(/<a class="cta" href="#projets"[^>]*>\s*(<!--[^>]*-->)?\s*Voir mes projets/)
+  expect(html).toMatch(/<a class="link-2 mono" href="#contact"[^>]*>\s*Me contacter/)
+})
+
+/* ---- 003 : parcours (T016) ---- */
+test('parcours : tout le contenu dans le HTML serveur, métadonnées propres', async ({ request }) => {
+  const res = await request.get('/parcours')
+  expect(res.status()).toBe(200)
+  const html = plain(await res.text())
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+  expect(html).toMatch(/<ol[^>]*role="list"/) // VoiceOver perd la liste sans puces
+  expect(html.match(/<ol[\s\S]*?<\/ol>/)![0].match(/<li[\s>]/g)).toHaveLength(5)
+  for (const text of [
+    '<title>Parcours — Amirouche Ourrad</title>', 'content="Du management d\'équipe',
+    'Du terrain au développement logiciel', 'Foliateam', 'Visual World', 'Zen Value', 'Deux périodes regroupées.',
+    'Freelance', 'Caves Saint Gilles', 'CIFAP', 'IFOCOP', 'Français et anglais professionnels.',
+  ]) expect(html, text).toContain(text)
+  expect(html).not.toMatch(/Architecte|AI Engineer|CECRL|\b[ABC][12]\b(?=[ .,])/)
+})
+
+test('parcours : atteint au clavier depuis À propos, retour à la position quittée', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await mounted(page)
+  const link = page.locator('#about a[href="/parcours"]')
+  await link.focus()
+  await page.waitForTimeout(1200) // le focus fait défiler jusqu'au lien
+  const before = await page.evaluate(() => Math.round(scrollY))
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/parcours$/)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.getByRole('link', { name: '← ÉPURE' })).toHaveAttribute('href', '/')
+  await page.waitForTimeout(800)
+  await page.goBack()
+  await mounted(page)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(before)
+  expect(errors).toEqual([])
+})
+
+for (const [width, height] of [[360, 640], [390, 844], [1440, 900]] as const) {
+  test(`parcours à ${width}x${height} : aucun débordement horizontal`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width, height } })
+    const page = await ctx.newPage()
+    await page.goto('/parcours')
+    await expect(page.locator('h1')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await ctx.close()
+  })
+}
