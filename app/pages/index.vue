@@ -125,7 +125,7 @@ onMounted(() => {
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
     sectionS.value = sectionProgress(y, sectionTops)
-    storyP.value = storyProgress(sectionS.value, mqPinned.matches ? STORY : STORY_MOBILE)
+    storyP.value = storyProgress(sectionS.value)
     links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
     const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
     glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
@@ -282,33 +282,16 @@ function jumpTo(y: number) {
   })
 }
 
-/**
- * Où atterrir pour une section : son haut, sauf pour une scène épinglée dont le
- * premier état est incomplet. Méthode : on arrive sur la dernière étape
- * (blueprint assemblé, fraction de son défilement épinglé) plutôt que sur l'étape 0.
- */
-const LAND: Record<string, number> = { methode: 0.75 }
-function landY(id: string): number | null {
+const topOf = (id: string) => {
   const el = document.getElementById(id)
-  if (!el) return null
-  const top = el.getBoundingClientRect().top + scrollY
-  return top + (LAND[id] ?? 0) * Math.max(0, el.offsetHeight - innerHeight)
+  return el ? el.getBoundingClientRect().top + scrollY : null
 }
 
 function scrollToSection(e: MouseEvent, target: string) {
-  const id = target.slice(1)
-  // Chemin reduced-motion (pas de Lenis) : l'ancre native suffit, sauf scène à atterrissage décalé
-  if (!lenis) {
-    if (!LAND[id]) return
-    const y = landY(id)
-    if (y == null) return
-    e.preventDefault()
-    window.scrollTo({ top: y })
-    return
-  }
+  // Sans Lenis (mouvement réduit), l'ancre native suffit.
+  if (!lenis) return
   e.preventDefault()
-  const el = document.getElementById(id)
-  const y = landY(id) ?? (el ? el.getBoundingClientRect().top + scrollY : null)
+  const y = topOf(target.slice(1))
   pending = null
   if (y != null) jumpTo(y)
 }
@@ -321,7 +304,7 @@ function scrollToSection(e: MouseEvent, target: string) {
 function goToIndex(i: number) {
   const idx = Math.max(0, Math.min(navLinks.length - 1, i))
   const id = navLinks[idx].id
-  const y = landY(id)
+  const y = topOf(id)
   if (y == null) return
   pending = idx
   if (lenis) jumpTo(y)

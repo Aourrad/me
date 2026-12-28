@@ -4,7 +4,7 @@
 - [x] T001 Contrat : champs facultatifs (tests d'abord) dans shared/, fixtures, HomeContentRules, Filament
 
 ## US3 : arrivée Méthode
-- [ ] T002 [US3] Retirer `LAND`, table `STORY` unique ; test/storyline.spec.ts et e2e
+- [x] T002 [US3] Retirer `LAND`, table `STORY` unique ; test/storyline.spec.ts et e2e
 
 ## US2 : à propos
 - [ ] T003 [US2] SkillGrid.vue, textes About, index.vue
