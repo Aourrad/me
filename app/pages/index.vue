@@ -412,6 +412,7 @@ provide('smoothScroll', scrollToSection)
           </a>
           <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
           <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
+          <QuickView :content="c" />
         </div>
       </SectionBlock>
 
@@ -445,6 +446,8 @@ provide('smoothScroll', scrollToSection)
           <StackList :items="c.stack.items" />
         </SectionBlock>
       </div>
+
+      <FaqSection v-if="c.faq" :faq="c.faq" />
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>

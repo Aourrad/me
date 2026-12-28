@@ -77,3 +77,33 @@ for (const [width, height] of [[360, 640], [1280, 720]] as const) {
     await page.close()
   })
 }
+
+test('l’essentiel en 30 secondes : ouverture, projet vers sa fiche, retour au bouton', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  const opener = page.getByRole('button', { name: "L'essentiel en 30 secondes" })
+  const quick = page.getByRole('dialog', { name: "L'essentiel en 30 secondes" })
+  await opener.click()
+  await expect(quick).toContainText('Développeur full stack')
+  await page.keyboard.press('Escape')
+  await expect(quick).toBeHidden()
+  await opener.click()
+  await quick.getByRole('button', { name: /Du code à la production/ }).click()
+  await expect(dialog(page)).toContainText('2 / 3')
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden')
+  await page.keyboard.press('Escape')
+  await expect(opener).toBeFocused()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5)
+})
+
+test('FAQ : après la Stack, hors menu, réponses dans le HTML serveur, dépliable au clavier', async ({ page, request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html.indexOf('id="faq"')).toBeGreaterThan(html.indexOf('id="stack"'))
+  expect(html).toContain('En Île-de-France.')
+  await page.goto('/')
+  await expect(page.locator('.nav a[href="#faq"]')).toHaveCount(0)
+  const q = page.locator('#faq summary').first()
+  await q.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#faq details').first()).toHaveAttribute('open', '')
+})

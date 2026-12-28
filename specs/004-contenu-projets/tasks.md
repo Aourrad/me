@@ -15,10 +15,10 @@
 - [x] T006 [US1] ProjectDialog.vue, ProjectSchema.vue, ProjectCards.vue, curseur, textes et fiches
 
 ## US4 : résumé
-- [ ] T007 [US4] QuickView.vue, bouton du hero, e2e
+- [x] T007 [US4] QuickView.vue, bouton du hero, e2e
 
 ## US5 : FAQ
-- [ ] T008 [US5] FaqSection.vue, textes, e2e
+- [x] T008 [US5] FaqSection.vue, textes, e2e
 
 ## Finition
 - [ ] T009 Accessibilité, tailles, thèmes, sans script, perf.mjs, README, guide
