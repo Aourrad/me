@@ -36,6 +36,12 @@ class HomeContentRules
             'about.title' => ['required', 'string', 'max:120'],
             'about.lead' => ['required', 'string', 'max:400'],
 
+            'about.skills' => ['sometimes', 'required', 'array', 'list', 'min:2', 'max:6'],
+            ...$item('about.skills'),
+            'about.skills.*.d' => ['required', 'string', 'max:200'],
+            'about.skills.*.tags' => ['present', 'array', 'max:6'],
+            'about.skills.*.tags.*' => ['required', 'string', 'max:30'],
+
             'projets' => ['required', 'array'],
             'projets.title' => ['required', 'string', 'max:120'],
             'projets.lead' => ['required', 'string', 'max:400'],
@@ -45,6 +51,14 @@ class HomeContentRules
             'projets.items.*.p' => ['required', 'string', 'max:300'],
             'projets.items.*.href' => ['required', 'string', 'regex:'.self::LINK],
             'projets.items.*.img' => ['sometimes', 'required', 'string', 'regex:'.self::PATH],
+
+            'projets.items.*.detail' => ['sometimes', 'required', 'array'],
+            'projets.items.*.detail.problem' => ['required_with:projets.items.*.detail', 'string', 'max:400'],
+            'projets.items.*.detail.decision' => ['required_with:projets.items.*.detail', 'string', 'max:600'],
+            'projets.items.*.detail.result' => ['required_with:projets.items.*.detail', 'string', 'max:400'],
+            'projets.items.*.detail.tools' => ['required_with:projets.items.*.detail', 'array', 'min:1', 'max:8'],
+            'projets.items.*.detail.tools.*' => ['required', 'string', 'max:30'],
+            'projets.items.*.detail.schema' => ['sometimes', 'required', 'in:sso,cicd,rag'],
 
             'methode' => ['required', 'array'],
             'methode.title' => ['required', 'string', 'max:120'],
@@ -76,6 +90,13 @@ class HomeContentRules
             'colophon' => ['required', 'array'],
             'colophon.title' => ['required', 'string', 'max:120'],
             'colophon.body' => ['required', 'string', 'max:600'],
+
+            'faq' => ['sometimes', 'required', 'array'],
+            'faq.title' => ['required_with:faq', 'string', 'max:120'],
+            'faq.items' => ['required_with:faq', 'array', 'list', 'min:1', 'max:8'],
+            'faq.items.*' => ['required', 'array'],
+            'faq.items.*.q' => ['required', 'string', 'max:160', 'distinct'],
+            'faq.items.*.a' => ['required', 'string', 'max:600'],
         ];
 
         return collect($rules)->mapWithKeys(fn ($r, $k) => [$prefix.$k => $r])->all();
@@ -83,7 +104,7 @@ class HomeContentRules
 
     /**
      * Forme stable avant validation : listes réindexées (le Repeater Filament
-     * produit des clés UUID), `img` vide retiré (jamais de null dans la réponse).
+     * produit des clés UUID), champs facultatifs vides retirés (jamais de null dans la réponse).
      */
     public static function normalize(array $data): array
     {
@@ -94,8 +115,27 @@ class HomeContentRules
                 unset($item['img']);
             }
 
+            $detail = array_filter($item['detail'] ?? [], fn ($v) => $v !== null && $v !== '' && $v !== []);
+            if ($detail) {
+                $item['detail'] = isset($detail['tools']) ? [...$detail, 'tools' => array_values($detail['tools'])] : $detail;
+            } else {
+                unset($item['detail']);
+            }
+
             return $item;
         }, $list($data['projets']['items'] ?? []));
+
+        if (empty($data['about']['skills'])) {
+            unset($data['about']['skills']);
+        } else {
+            $data['about']['skills'] = array_map(fn ($s) => [...$s, 'tags' => array_values($s['tags'] ?? [])], $list($data['about']['skills']));
+        }
+
+        if (empty($data['faq']['items'])) {
+            unset($data['faq']);
+        } else {
+            $data['faq']['items'] = $list($data['faq']['items']);
+        }
         $data['methode']['steps'] = $list($data['methode']['steps'] ?? []);
         $data['ia']['nodes'] = array_map(fn ($n) => [...$n, 'tags' => array_values($n['tags'] ?? [])], $list($data['ia']['nodes'] ?? []));
         $data['ia']['hub']['tags'] = array_values($data['ia']['hub']['tags'] ?? []);

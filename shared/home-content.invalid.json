@@ -221,7 +221,7 @@
   {
     "name": "href ancre avec BOM",
     "path": "projets.items.0.href",
-    "value": "#a\ufeff"
+    "value": "#a﻿"
   },
   {
     "name": "img /\\hôte",
@@ -252,5 +252,66 @@
     "name": "title de 121 caractères avec emoji",
     "path": "about.title",
     "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🚀"
+  },
+  {
+    "name": "un seul domaine",
+    "path": "about.skills",
+    "value": [
+      {
+        "k": "a",
+        "d": "b",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "name": "domaines null",
+    "path": "about.skills",
+    "value": null
+  },
+  {
+    "name": "domaine en double",
+    "path": "about.skills.1.k",
+    "value": "Interfaces et API"
+  },
+  {
+    "name": "domaine sans description",
+    "path": "about.skills.0.d",
+    "value": "__delete__"
+  },
+  {
+    "name": "fiche null",
+    "path": "projets.items.0.detail",
+    "value": null
+  },
+  {
+    "name": "fiche sans problème",
+    "path": "projets.items.0.detail.problem",
+    "value": "__delete__"
+  },
+  {
+    "name": "fiche sans outil",
+    "path": "projets.items.0.detail.tools",
+    "value": []
+  },
+  {
+    "name": "schéma inconnu",
+    "path": "projets.items.0.detail.schema",
+    "value": "xyz"
+  },
+  {
+    "name": "faq vide",
+    "path": "faq.items",
+    "value": []
+  },
+  {
+    "name": "réponse trop longue",
+    "path": "faq.items.0.a",
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+    "name": "question en double",
+    "path": "faq.items.1.q",
+    "value": "Sur quels sujets pouvez-vous intervenir ?"
   }
 ]

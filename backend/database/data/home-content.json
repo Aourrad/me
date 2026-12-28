@@ -1,29 +1,104 @@
 {
   "about": {
-    "title": "Onze ans à gérer une équipe, puis le choix du code.",
-    "lead": "Avant de développer des applications, j’ai dirigé un centre de profit. Je gérais une équipe, les stocks et les commandes. J’en ai gardé une question pour chaque projet logiciel : quand un outil change, qu’est-ce qui devient plus simple pour la personne qui l’utilise ?"
+    "title": "Des applications métiers, de l’écran à la mise en production.",
+    "lead": "Développeur web depuis 2019, je conçois les écrans, les services qui les alimentent et la façon de les déployer. Avant le code, onze ans à diriger une équipe m’ont appris à partir du besoin de la personne qui utilise l’outil.",
+    "skills": [
+      {
+        "k": "Interfaces et API",
+        "d": "Des écrans clairs et les services qui les alimentent, pour des applications internes et des portails clients.",
+        "tags": [
+          "Vue.js",
+          "Nuxt",
+          "Laravel",
+          "Node.js"
+        ]
+      },
+      {
+        "k": "Identité et accès",
+        "d": "Une seule connexion pour plusieurs applications, avec les bons droits pour chacun.",
+        "tags": [
+          "Keycloak",
+          "OAuth2",
+          "SSO"
+        ]
+      },
+      {
+        "k": "Déploiement",
+        "d": "Mettre en ligne sans manipulations à la main, et de la même façon à chaque fois.",
+        "tags": [
+          "GitLab CI/CD",
+          "Docker",
+          "Ansible",
+          "Terraform",
+          "Kubernetes"
+        ]
+      },
+      {
+        "k": "Assistants documentaires",
+        "d": "Retrouver le bon passage dans des documents et montrer d’où vient la réponse.",
+        "tags": [
+          "RAG",
+          "LightRAG",
+          "LiteLLM"
+        ]
+      }
+    ]
   },
   "projets": {
     "title": "Trois problèmes que j’ai eu à résoudre.",
-    "lead": "Du premier écran au déploiement, voici trois décisions techniques et les contraintes qui les ont guidées.",
+    "lead": "Trois besoins concrets, ce que j’ai décidé pour chacun et ce que cela change. Ouvrez une fiche pour le détail.",
     "items": [
       {
         "k": "PROJET · 01",
         "h": "Un accès pour plusieurs applications",
-        "p": "J’ai intégré Keycloak à des applications métiers pour que les utilisateurs retrouvent leurs services avec une seule connexion.",
-        "href": "#projets"
+        "p": "Une seule connexion pour retrouver tous ses services, au lieu d’un compte par application.",
+        "href": "#projets",
+        "detail": {
+          "problem": "Quand chaque application gère sa propre connexion, une même personne jongle entre plusieurs comptes et les droits se vérifient à plusieurs endroits.",
+          "decision": "J’ai intégré Keycloak à des applications métiers : un service commun vérifie l’identité, et chaque application s’appuie sur lui.",
+          "result": "Les utilisateurs retrouvent leurs services avec une seule connexion.",
+          "tools": [
+            "Keycloak",
+            "OAuth2",
+            "SSO"
+          ],
+          "schema": "sso"
+        }
       },
       {
         "k": "PROJET · 02",
         "h": "Du code à la production",
-        "p": "J’ai mis en place des pipelines GitLab CI/CD et automatisé la configuration des environnements avec Docker, Ansible et Terraform.",
-        "href": "#projets"
+        "p": "Mettre une nouvelle version en ligne sans suite de manipulations à la main.",
+        "href": "#projets",
+        "detail": {
+          "problem": "Une mise en production faite à la main est longue à refaire et facile à rater.",
+          "decision": "J’ai mis en place des pipelines GitLab CI/CD et décrit la configuration des environnements avec Docker, Ansible et Terraform.",
+          "result": "Les vérifications et le déploiement sont automatisés, et la configuration des environnements est écrite, donc reproductible.",
+          "tools": [
+            "GitLab CI/CD",
+            "Docker",
+            "Ansible",
+            "Terraform"
+          ],
+          "schema": "cicd"
+        }
       },
       {
         "k": "PROJET · 03",
         "h": "Un assistant qui cite ses sources",
-        "p": "Comment retrouver les documents utiles à une question métier et permettre au lecteur de vérifier la réponse ?",
-        "href": "#projets"
+        "p": "Poser une question, obtenir une réponse et pouvoir vérifier de quels documents elle vient.",
+        "href": "#projets",
+        "detail": {
+          "problem": "Comment retrouver les documents utiles à une question métier et permettre au lecteur de vérifier la réponse ?",
+          "decision": "L’assistant cherche d’abord les passages pertinents, les transmet au modèle avec la question, puis relie la réponse à ses sources.",
+          "result": "Travail en cours : je suis aussi le temps de réponse et le coût de chaque requête pour comparer les configurations.",
+          "tools": [
+            "RAG",
+            "LightRAG",
+            "LiteLLM"
+          ],
+          "schema": "rag"
+        }
       }
     ]
   },
@@ -131,5 +206,30 @@
   "colophon": {
     "title": "Sous le capot",
     "body": "En 2020, j’ai présenté mon CV sous la forme d’un jeu de ping-pong. Sur ÉPURE, c’est le défilement qui guide la découverte de mon parcours. Nuxt sert le texte et Three.js anime les particules. Si le CMS ne répond pas, une copie embarquée prend le relais."
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "items": [
+      {
+        "q": "Sur quels sujets pouvez-vous intervenir ?",
+        "a": "Les applications métiers et les portails, la connexion unique, l’automatisation des déploiements et les assistants qui répondent à partir de documents."
+      },
+      {
+        "q": "Avec quels outils travaillez-vous ?",
+        "a": "Vue.js et Nuxt pour les écrans, Laravel et Node.js pour les services, Keycloak pour l’identité, Docker, GitLab CI/CD, Ansible et Terraform pour le déploiement."
+      },
+      {
+        "q": "Je ne suis pas technicien : peut-on quand même échanger ?",
+        "a": "Oui. Je pars du geste à simplifier : qui ouvre l’outil, ce qu’il y cherche, ce qui le bloque. La technique vient ensuite."
+      },
+      {
+        "q": "Où êtes-vous basé ?",
+        "a": "En Île-de-France."
+      },
+      {
+        "q": "Comment vous contacter ?",
+        "a": "Par e-mail ou LinkedIn : les deux liens sont en bas de page."
+      }
+    ]
   }
 }

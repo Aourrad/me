@@ -1,0 +1,24 @@
+# Tasks: Contenu et projets
+
+## Phase 1 : socle
+- [x] T001 Contrat : champs facultatifs (tests d'abord) dans shared/, fixtures, HomeContentRules, Filament
+
+## US3 : arrivée Méthode
+- [ ] T002 [US3] Retirer `LAND`, table `STORY` unique ; test/storyline.spec.ts et e2e
+
+## US2 : à propos
+- [ ] T003 [US2] SkillGrid.vue, textes About, index.vue
+
+## US1 : fiches projet
+- [ ] T004 [US1] e2e : ouverture, clavier, focus, carrousel, lancer sans ouverture
+- [ ] T005 [US1] AppDialog.vue, lockScroll et garde des raccourcis dans index.vue
+- [ ] T006 [US1] ProjectDialog.vue, ProjectSchema.vue, ProjectCards.vue, curseur, textes et fiches
+
+## US4 : résumé
+- [ ] T007 [US4] QuickView.vue, bouton du hero, e2e
+
+## US5 : FAQ
+- [ ] T008 [US5] FaqSection.vue, textes, e2e
+
+## Finition
+- [ ] T009 Accessibilité, tailles, thèmes, sans script, perf.mjs, README, guide
