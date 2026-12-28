@@ -7,7 +7,7 @@
 - [x] T002 [US3] Retirer `LAND`, table `STORY` unique ; test/storyline.spec.ts et e2e
 
 ## US2 : à propos
-- [ ] T003 [US2] SkillGrid.vue, textes About, index.vue
+- [x] T003 [US2] SkillGrid.vue, textes About, index.vue
 
 ## US1 : fiches projet
 - [ ] T004 [US1] e2e : ouverture, clavier, focus, carrousel, lancer sans ouverture

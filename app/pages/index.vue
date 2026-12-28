@@ -410,6 +410,7 @@ provide('smoothScroll', scrollToSection)
         id="about" align="r" :reveal-at="0.85" kicker="§01 · À PROPOS"
         :title="c.about.title" :lead="c.about.lead"
       >
+        <SkillGrid v-if="c.about.skills" :items="c.about.skills" />
         <NuxtLink class="link-2 about-link mono" to="/parcours" data-cursor="Voir">Voir mon parcours →</NuxtLink>
       </SectionBlock>
 
