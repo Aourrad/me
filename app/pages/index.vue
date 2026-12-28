@@ -106,6 +106,14 @@ watch(menuOpen, (open) => {
 }, { flush: 'sync' })
 // Après le rendu : le volet n'est plus `inert`, ses liens peuvent prendre le focus.
 watch(menuOpen, (open) => { if (open) sheetEl.value?.querySelector('a')?.focus() }, { flush: 'post' })
+// Défilement figé tant qu'une fenêtre modale est ouverte.
+const modalOpen = () => !!document.querySelector('dialog[open]')
+provide('syncLock', () => {
+  const open = modalOpen()
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (open) lenis?.stop()
+  else lenis?.start()
+})
 function navClick(e: MouseEvent, id: string) {
   menuOpen.value = false // avant le saut : Lenis arrêté ignorerait scrollTo
   scrollToSection(e, `#${id}`)
@@ -241,6 +249,7 @@ onMounted(() => {
   onBeforeUnmount(() => { narrow.removeEventListener('change', onNarrow); menuOpen.value = false })
 
   const onKey = (e: KeyboardEvent) => {
+    if (modalOpen()) return
     if (menuOpen.value) { if (e.key === 'Escape') menuOpen.value = false; return }
     // Défilement natif pendant un saut : Lenis réécrirait la position, on l'arrête.
     if (lenis && ['PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {

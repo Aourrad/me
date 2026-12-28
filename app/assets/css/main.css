@@ -91,6 +91,9 @@ body { overflow-x: hidden; }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .cursor { display: block; }
   * { cursor: none !important; }
+  /* Une fenêtre modale passe au-dessus du curseur custom : on rend le curseur natif. */
+  dialog[open], dialog[open] * { cursor: auto !important; }
+  dialog[open] :is(button:not(:disabled), a) { cursor: pointer !important; }
   .cur-dot {
     position: fixed; top: 0; left: 0; width: 6px; height: 6px;
     margin: -3px 0 0 -3px; border-radius: 50%;

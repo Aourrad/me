@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Atropos from 'atropos'
+import type { Project } from '~~/shared/homeContent'
 import { isCardLink } from '~/utils/cardLink'
 import { AMPLITUDE, DURATION } from '~/utils/motion'
 
@@ -7,7 +8,8 @@ import { AMPLITUDE, DURATION } from '~/utils/motion'
  * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
  * Atropos et le ressort sont instanciés dans onMounted (ils touchent `window`).
  */
-defineProps<{ items: { k: string, h: string, p: string, href: string, img?: string }[] }>()
+defineProps<{ items: Project[] }>()
+const request = useProjectOpen()
 const root = ref<HTMLElement | null>(null)
 const router = useRouter()
 const linked = (href: string) => isCardLink(href, path => router.resolve(path).matched.length > 0)
@@ -65,8 +67,8 @@ onMounted(() => {
       dragging = false; el.classList.remove('dragging')
       try { el.releasePointerCapture(e.pointerId) } catch { /* déjà relâché */ }
     }
-    // Empêche la navigation de l'ancre si la carte a été déplacée (pas un clic).
-    const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation() } }
+    // Empêche l'ouverture si la carte a été déplacée (pas un clic ; detail 0 = clavier).
+    const onClick = (e: MouseEvent) => { if (moved && e.detail !== 0) { e.preventDefault(); e.stopPropagation() } }
     el.addEventListener('pointerdown', onDown)
     // Sur window : avant la capture, le geste peut se terminer hors de la carte.
     window.addEventListener('pointermove', onMove)
@@ -91,20 +93,24 @@ onMounted(() => {
     <div v-for="(s, i) in items" :key="s.k" class="atropos" data-atropos data-enter :style="{ '--i': i }">
       <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
         <component
-          :is="linked(s.href) ? 'a' : 'div'" class="card"
-          :href="linked(s.href) ? s.href : undefined" draggable="false" :data-cursor="linked(s.href) ? 'Ouvrir' : undefined"
+          :is="!s.detail && linked(s.href) ? 'a' : 'div'" class="card" :class="{ opens: s.detail }"
+          :href="!s.detail && linked(s.href) ? s.href : undefined" draggable="false" :data-cursor="s.detail || linked(s.href) ? 'Ouvrir' : undefined"
         >
           <img v-if="s.img" class="thumb" :src="s.img" alt="" loading="lazy" decoding="async" data-atropos-offset="1">
           <span class="k mono">{{ s.k }}</span>
           <h3 data-atropos-offset="4">{{ s.h }}</h3>
           <p data-atropos-offset="2">{{ s.p }}</p>
-          <svg v-if="linked(s.href)" class="parrow" viewBox="0 0 12 12" data-atropos-offset="6" aria-hidden="true">
+          <button v-if="s.detail" :id="`projet-more-${i}`" class="more mono" type="button" aria-haspopup="dialog" :aria-label="`Voir la fiche : ${s.h}`" @click="request = { i }">
+            Voir la fiche →
+          </button>
+          <svg v-else-if="linked(s.href)" class="parrow" viewBox="0 0 12 12" data-atropos-offset="6" aria-hidden="true">
             <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
           </svg>
         </component>
       </div></div></div>
     </div>
   </div>
+  <ProjectDialog :items="items" />
 </template>
 
 <style scoped>
@@ -126,9 +132,14 @@ onMounted(() => {
   position: relative; overflow: hidden; user-select: none;
   transition: border-color .3s, scale var(--dur-fast) var(--ease-out);
 }
-a.card:hover, a.card:focus-visible { border-color: var(--prime-2); scale: var(--zoom); }
+.more { margin-top: var(--f4); padding: 0; background: none; border: 0; cursor: pointer; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--prime-ink); }
+/* Le bouton couvre toute la carte : un titre ne peut pas être placé dans un <button>. */
+.more::after { content: ""; position: absolute; inset: 0; }
+.more:focus-visible { outline: none; }
+.more:focus-visible::after { outline: 1px solid var(--prime); outline-offset: -4px; }
+a.card:hover, a.card:focus-visible, .card.opens:hover, .card.opens:focus-within { border-color: var(--prime-2); scale: var(--zoom); }
 a.card:focus-visible { outline: 1px solid var(--prime); outline-offset: -4px; }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } a.card:hover, a.card:focus-visible { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } a.card:hover, a.card:focus-visible, .card.opens:hover, .card.opens:focus-within { scale: 1; } }
 .card::before { content: "+"; position: absolute; top: 8px; left: 10px; color: var(--prime-ink); font-family: "Geist Mono", monospace; }
 .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.6; }

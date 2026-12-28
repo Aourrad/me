@@ -1,0 +1,79 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Fiche projet' })
+const more = (page: Page, i: number) => page.locator(`#projet-more-${i}`)
+
+async function open(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await more(page, 0).scrollIntoViewIfNeeded()
+  await page.waitForTimeout(1500)
+  return errors
+}
+
+test('les fiches sont dans le HTML serveur', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  for (const text of ['Le problème', 'Ma décision', 'Voir la fiche', 'Les utilisateurs retrouvent leurs services']) expect(html).toContain(text)
+})
+
+test('fiche au clavier : ouverture, carrousel, Échap, focus rendu à la carte affichée', async ({ page }) => {
+  const errors = await open(page)
+  await more(page, 0).focus()
+  const at = await page.evaluate(() => scrollY)
+  await page.keyboard.press('Enter')
+  await expect(dialog(page)).toBeVisible()
+  await expect(dialog(page).getByRole('button', { name: 'Fermer' })).toBeFocused()
+  await expect(dialog(page)).toContainText('1 / 3')
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog(page)).toContainText('2 / 3')
+  await dialog(page).getByRole('button', { name: 'Projet suivant' }).click()
+  await expect(dialog(page)).toContainText('3 / 3')
+  await expect(dialog(page).getByRole('button', { name: 'Projet suivant' })).toBeDisabled()
+  // Les raccourcis de page restent sans effet sous la fenêtre.
+  await page.keyboard.press('j')
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toBeHidden()
+  await expect(more(page, 2)).toBeFocused()
+  expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(5)
+  expect(errors).toEqual([])
+})
+
+test('fiche à la souris : clic sur la carte, molette sans effet sur la page, clic sur le fond', async ({ page }) => {
+  await open(page)
+  await page.locator('#projets .card').nth(1).click()
+  await expect(dialog(page)).toContainText('2 / 3')
+  await expect(dialog(page).locator('article').nth(1)).not.toHaveAttribute('inert')
+  const at = await page.evaluate(() => scrollY)
+  await page.mouse.move(10, 10)
+  await page.mouse.wheel(0, 800)
+  await page.waitForTimeout(800)
+  expect(await page.evaluate(() => scrollY)).toBe(at)
+  await page.mouse.click(10, 10)
+  await expect(dialog(page)).toBeHidden()
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
+})
+
+test('lancer une carte n’ouvre pas sa fiche', async ({ page }) => {
+  await open(page)
+  const box = (await page.locator('#projets .card').first().boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 120, y + 40, { steps: 8 })
+  await page.mouse.up()
+  await page.waitForTimeout(800)
+  await expect(dialog(page)).toBeHidden()
+})
+
+for (const [width, height] of [[360, 640], [1280, 720]] as const) {
+  test(`fiche à ${width}×${height} : dans l'écran, fermeture et compteur visibles`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await open(page)
+    await more(page, 0).click()
+    for (const el of [dialog(page), dialog(page).getByRole('button', { name: 'Fermer' }), dialog(page).getByText('1 / 3')]) await expect(el).toBeInViewport({ ratio: 1 })
+    expect(await dialog(page).locator('article').first().evaluate(a => a.scrollWidth - a.clientWidth)).toBeLessThanOrEqual(0)
+    await page.close()
+  })
+}

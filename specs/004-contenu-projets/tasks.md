@@ -10,9 +10,9 @@
 - [x] T003 [US2] SkillGrid.vue, textes About, index.vue
 
 ## US1 : fiches projet
-- [ ] T004 [US1] e2e : ouverture, clavier, focus, carrousel, lancer sans ouverture
-- [ ] T005 [US1] AppDialog.vue, lockScroll et garde des raccourcis dans index.vue
-- [ ] T006 [US1] ProjectDialog.vue, ProjectSchema.vue, ProjectCards.vue, curseur, textes et fiches
+- [x] T004 [US1] e2e : ouverture, clavier, focus, carrousel, lancer sans ouverture
+- [x] T005 [US1] AppDialog.vue, lockScroll et garde des raccourcis dans index.vue
+- [x] T006 [US1] ProjectDialog.vue, ProjectSchema.vue, ProjectCards.vue, curseur, textes et fiches
 
 ## US4 : résumé
 - [ ] T007 [US4] QuickView.vue, bouton du hero, e2e
