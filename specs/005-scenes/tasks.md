@@ -1,8 +1,8 @@
 # Tasks: Scènes
 
 ## US1 : Méthode plein écran
-- [ ] T001 [US1] e2e/scenes.spec.ts : cinq temps, « Passer », mobile, sans script
-- [ ] T002 [US1] MethodSection.vue
+- [x] T001 [US1] e2e/scenes.spec.ts : cinq temps, « Passer », mobile, sans script
+- [x] T002 [US1] MethodSection.vue
 
 ## US2 : question à l'assistant
 - [ ] T003 [US2] Storyline et réseau : test/storyline.spec.ts puis storyline.ts
