@@ -22,8 +22,8 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T009 [US4] e2e : un seul H1, hiérarchie ; prop de niveau dans `SectionBlock.vue`
 
 ## Phase 6: US5 menu en fin de page
-- [ ] T010 [US5] Reproduire, relever les mesures, noter la cause dans `research.md` (R5)
-- [ ] T011 [US5] Corriger la cause ; 30 passages de suite, avec et sans WebGL
+- [x] T010 [US5] Reproduire, relever les mesures, noter la cause dans `research.md` (R5)
+- [x] T011 [US5] Corriger la cause ; 30 passages de suite, avec et sans WebGL
 
 ## Phase 7: US6 mobile
 - [ ] T012 [US6] Contrastes mesurés avant ; voile local ; mesure après, 2 thèmes, 360 à 760 px

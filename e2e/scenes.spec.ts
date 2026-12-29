@@ -145,12 +145,27 @@ test('Stack : au tactile, seule la carte touchée est choisie', async ({ browser
 for (const [label, viewport, menu] of [
   ['ordinateur', { width: 1280, height: 720 }, '.nav'],
   ['mobile', { width: 390, height: 844 }, '.nav-toggle'],
+] as const) for (const [how, webgl, path] of [
+  ['le filet', true, '/'],
+  ['le filet sans WebGL', false, '/'],
+  ['l’adresse /#contact', true, '/#contact'],
 ] as const) {
-  test(`Fin de page (${label}) : le filet mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
+  test(`Fin de page (${label}) : ${how} mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
     const page = await browser.newPage({ viewport })
-    await open(page)
-    await page.locator('.to-contact a').click()
-    await expect(page.locator('.ftr-mail')).toBeInViewport({ timeout: 20000 })
+    if (!webgl) await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        return type.startsWith('webgl') ? null : get.call(this, type, ...args)
+      } as typeof get
+    })
+    await page.goto(path)
+    await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+    if (path === '/') await page.locator('.to-contact a').click()
+    // Réellement visible : `toBeInViewport` passe aussi quand le contenu recouvre le pied de page.
+    await expect.poll(() => page.locator('.ftr-mail').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return !!document.elementFromPoint(r.left + 5, r.top + r.height / 2)?.closest('.ftr-mail')
+    }), { timeout: 20000 }).toBe(true)
     // Fin du défilement animé avant de continuer, sinon il reprend la main.
     let last = -1
     await expect.poll(async () => { const y = await page.evaluate(() => scrollY); const still = y === last; last = y; return still }, { intervals: [500], timeout: 20000 }).toBe(true)

@@ -19,10 +19,16 @@ sert des articles avec CMS coupé et base renseignée. Délai 3 s par `AbortSign
 ## R4 H1
 `SectionBlock` rend toujours un `h2`. **Décision** : prop de niveau, classe `.title` inchangée.
 
-## R5 Footer (hypothèse)
-À 1280×720 le pied de page dépasse l'écran. La butée de défilement de Lenis, rafraîchie avec retard après un
-changement de hauteur, pourrait arrêter le saut avant le seuil de 40 %. **Non reproduit.** Étape 1 : boucle de
-reproduction qui relève `scrollY`, `lenis.limit`, `footerH`, `fullMax` à l'arrivée.
+## R5 Footer (reproduit)
+Le menu visible en fin de page venait d'un saut arrêté trop tôt : le pied de page était encore recouvert. Le
+calcul d'effacement du menu était juste. Reproduit à 1280×720, 10 fois sur 10 :
+- « Me contacter » sans WebGL : arrêt à y=7963 au lieu de 9190. La butée de Lenis date d'avant l'allongement de
+  la section IA (relecture différée de 250 ms). Avec WebGL, le clic arrive après la relecture.
+- `/#contact` (avec et sans WebGL) : arrêt à y=8471, le contenu couvre tout l'écran. Le navigateur défile avant
+  que la marge du pied de page existe.
+
+**Décision** : `lenis.resize()` avant chaque saut ; ancre de l'URL rejointe après la première mesure.
+L'ancien test « Fin de page » utilisait `toBeInViewport`, qui passe même sur un élément recouvert.
 
 ## R6 Lisibilité mobile
 `.gl-layer` est à 0,65 d'opacité sous 760 px ; seuls le chapô et certains liens ont un voile. **Décision** :

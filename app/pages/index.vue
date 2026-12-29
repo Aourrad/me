@@ -208,6 +208,9 @@ onMounted(() => {
     onBeforeUnmount(() => { ro.disconnect(); window.removeEventListener('resize', measure) })
   }
 
+  // Le navigateur a rejoint l'ancre de l'URL avant la marge du pied de page et l'allongement des sections.
+  if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
+
   // Éléments magnétiques (B3) : le CTA et les liens de nav sont attirés vers le
   // curseur à l'approche (les cartes gardent leur tilt Atropos). Un seul
   // pointermove global itère la petite liste. Off en reduced-motion / pointeur
@@ -301,6 +304,8 @@ let pending: number | null = null
 
 /** Saut animé, durée selon la distance ; même chemin au clic et au clavier. */
 function jumpTo(y: number) {
+  // Lenis ne relit la hauteur qu'après 250 ms : sa butée arrêterait le saut avant une section qui vient de s'allonger.
+  lenis!.resize()
   lenis!.scrollTo(y, {
     duration: jumpDuration(y - scrollY, innerHeight),
     easing: EASING.inOut,
