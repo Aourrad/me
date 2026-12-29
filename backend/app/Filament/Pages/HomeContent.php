@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\ContentRevision;
 use App\Models\Page as PageModel;
 use App\Support\HomeContentRules;
 use Filament\Actions\Action;
@@ -157,7 +158,7 @@ class HomeContent extends Page implements HasForms
                 ->all());
         }
 
-        PageModel::updateOrCreate(['slug' => 'home'], ['sections' => $data]);
+        PageModel::firstOrCreate(['slug' => 'home'], ['title' => 'Home'])->writeSections($data, 'save', auth()->id());
 
         Notification::make()->success()->title('Contenu de la home enregistré')->send();
     }
@@ -181,6 +182,42 @@ class HomeContent extends Page implements HasForms
         }
 
         return 'data.'.implode('.', $path);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        $reasons = ['save' => 'enregistrement', 'import' => 'import', 'restore' => 'restauration'];
+
+        return [
+            Action::make('restore')->label('Restaurer une version')->color('gray')
+                ->modalDescription('Le contenu actuel est conservé comme nouvelle version.')
+                ->modalSubmitActionLabel('Restaurer')->modalCancelActionLabel('Annuler')
+                ->form([
+                    Select::make('revision')->label('Version')->required()->options(fn () => PageModel::where('slug', 'home')->first()
+                        ?->revisions()->latest('id')->limit(50)->get()
+                        ->mapWithKeys(fn (ContentRevision $r) => [
+                            $r->id => "Version {$r->version}, remplacée le {$r->created_at->format('d/m/Y H:i')} ({$reasons[$r->reason]})",
+                        ])->all() ?? []),
+                ])
+                ->action(fn (array $data) => $this->restore((int) $data['revision'])),
+        ];
+    }
+
+    private function restore(int $id): void
+    {
+        $page = PageModel::where('slug', 'home')->firstOrFail();
+        $sections = $page->revisions()->findOrFail($id)->sections;
+
+        if (Validator::make($sections, HomeContentRules::rules())->fails()) {
+            Notification::make()->danger()->title('Version invalide, rien n’est restauré')->send();
+
+            return;
+        }
+
+        $page->writeSections($sections, 'restore', auth()->id());
+        $this->form->fill($sections);
+
+        Notification::make()->success()->title('Version restaurée')->send();
     }
 
     protected function getFormActions(): array

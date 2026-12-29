@@ -67,7 +67,7 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
-les interfaces `Article` / `CmsPage` du frontend.
+l'interface `Article` du frontend.
 
 ## Démarrage (dev)
 
@@ -136,8 +136,26 @@ stack de dev.
 Le seed ne modifie jamais un compte existant : sur une base déjà semée avec
 `password`, changer ce mot de passe.
 
-> **Attention** : ne pas reseeder une base en service. `db:seed` écrase les
-> articles de démo et la page `exemple`, éditions faites dans l'admin comprises.
+En production, le seed ne crée que le compte admin et, si la base n'en a pas, le
+contenu de la home : ni article ni page de démonstration. Hors production, `db:seed`
+écrase les articles de démo et la page `exemple`, éditions comprises. Une base de
+production semée auparavant garde ses articles de démo : les supprimer dans l'admin,
+rien ne le fait automatiquement.
+
+### Faire évoluer le contenu de la home
+
+Après une mise à jour qui ajoute des champs :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api php artisan content:import           # simulation
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api php artisan content:import --apply
+```
+
+La commande n'ajoute que les champs absents (`faq`, `about.skills`, `detail` des
+projets, `plain` de la stack) et ne remplace rien. Relire la simulation : une section
+supprimée volontairement y réapparaît. Chaque écriture (admin, import, restauration)
+conserve la version remplacée ; « Contenu de la home » → « Restaurer une version »
+(les 50 dernières).
 
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 

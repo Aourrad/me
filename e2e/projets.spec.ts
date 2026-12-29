@@ -165,3 +165,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('l’essentiel en 30 secondes : même style que les autres liens du hero', async ({ page }) => {
+  await page.goto('/')
+  const look = (el: Element) => {
+    const s = getComputedStyle(el)
+    return [s.fontSize, s.letterSpacing, s.textTransform, s.color, s.backgroundColor]
+  }
+  const sibling = await page.locator('#hero a.link-2[href="#contact"]').evaluate(look)
+  expect(await page.locator('#quick-open').evaluate(look)).toEqual(sibling)
+})

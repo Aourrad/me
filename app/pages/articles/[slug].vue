@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { fetchArticle, fetchArticleList, resolveApiBase, type Article } from '~/composables/useArticle'
+import { fetchArticle, fetchArticleList, resolveArticleApi, type Article } from '~/composables/useArticle'
 
 /**
  * Page de lecture d'un article. Le contenu est une liste de blocs typés
  * (BlockRenderer) : prose, image, galerie, schéma, prototype…
- * Données via l'API CMS (Laravel) avec repli mock. SSR : texte dans le DOM (SEO).
+ * Données via l'API CMS (Laravel), démonstration sans API. SSR : texte dans le DOM (SEO).
  * Respecte la DA globale (thème clair/sombre, mono, zéro radius, curseur/grain).
  */
 definePageMeta({ key: route => route.fullPath }) // remonte à chaque changement de slug
@@ -24,13 +24,17 @@ onMounted(() => {
 })
 
 const slug = route.params.slug as string
-const base = resolveApiBase() // résolu dans le setup (avant tout await)
-const { data } = await useAsyncData(`article-${slug}`, async () => {
-  const found = await fetchArticle(slug, base)
+const api = resolveArticleApi() // résolu dans le setup (avant tout await)
+const { data, error } = await useAsyncData(`article-${slug}`, async () => {
+  const found = await fetchArticle(slug, api)
   if (!found) return { article: null as Article | null, others: [] as Article[] }
-  const list = await fetchArticleList(base)
+  // « Lire ensuite » est secondaire : sa panne ne masque pas l'article.
+  const list = await fetchArticleList(api).catch(() => [] as Article[])
   return { article: found, others: list.filter(a => a.slug !== slug).slice(0, 2) }
 })
+
+// Panne : 502, 503 ou 504 (voir getJson).
+if (error.value) throw createError({ statusCode: error.value.statusCode, fatal: true })
 
 // Slug inconnu → vraie 404 (rendue par error.vue), pas l'article de démo.
 if (!data.value?.article) {

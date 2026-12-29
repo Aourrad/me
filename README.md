@@ -39,7 +39,6 @@ app/                          # srcDir par défaut, ~ pointe ici
     useExperience.ts          # MOTEUR 3D pur (aucune dépendance Vue), retourne { dispose, setMouseScreen, setTheme, setShift }
     storyline.ts              # scroll → sections → formes (table STORY : quelle forme sur quelle section)
     scrollScenes.ts           # boucle rAF partagée des scènes au scroll (lectures groupées, dernière mise à jour hors écran)
-    useCmsContent.ts          # seam vers l'API Laravel (contenu en blocs typés)
   assets/css/main.css         # tokens CSS, curseur, transitions de page
 server/                       # (racine) API Nitro si besoin de BFF
 shared/                       # (racine) types partagés app/serveur
@@ -72,8 +71,8 @@ un slug d'article inconnu ou une autre ancre restent des liens ; un fichier serv
 
 **Parcours** : `/parcours`, page fixe hors CMS (`app/pages/parcours.vue`, `specs/003-professional-identity/`).
 
-**Pages à blocs** (`useCmsPage(slug)` → `GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
-générique pour les autres pages ; il ne sert pas la home. Exemple semé : slug `exemple`.
+**Pages à blocs** (`GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
+générique de l'API, sans consommateur côté front à ce jour ; il ne sert pas la home. Exemple semé : slug `exemple`.
 
 ## Reprise sur Claude Code (CLI)
 

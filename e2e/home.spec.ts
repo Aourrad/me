@@ -167,7 +167,7 @@ test('textes longs à 360x640 : aucune description de la Stack n’est coupée',
   const { ctx, page } = await openLong(browser, 360, 640)
   const items = page.locator('#stack .trust-i')
   for (let i = 0; i < await items.count(); i++) {
-    await items.nth(i).focus()
+    await items.nth(i).locator('button').focus()
     await expect.poll(() => items.nth(i).evaluate((el) => {
       const d = el.querySelector('.trust-d')!.getBoundingClientRect()
       const panel = el.closest('.sec-inner')!.getBoundingClientRect()

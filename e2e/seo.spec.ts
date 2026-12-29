@@ -75,3 +75,12 @@ test('mesure : aucun script sans configuration ; projet, vue rapide et contact s
   await page.locator('.ftr-mail').evaluate((a: HTMLAnchorElement) => { a.addEventListener('click', e => e.preventDefault()); a.click() })
   expect(await page.evaluate(() => (window as any).__events)).toContain('contact')
 })
+
+test('accueil : un seul H1, le nom, et aucun niveau de titre sauté', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const headings = [...html.matchAll(/<h([1-6])[\s>]/g)].map(m => Number(m[1]))
+  expect(headings.filter(h => h === 1)).toHaveLength(1)
+  expect(headings[0]).toBe(1)
+  expect(html).toMatch(/<h1 class="title"[^>]*>Amirouche Ourrad\.<\/h1>/)
+  headings.slice(1).forEach((h, i) => expect(h - headings[i]!, `titre n°${i + 2} (h${h})`).toBeLessThanOrEqual(1))
+})

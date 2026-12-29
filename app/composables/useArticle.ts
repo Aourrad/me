@@ -1,9 +1,9 @@
 /**
  * Contenu d'un article (page de lecture).
  *
- * Même philosophie que useCmsPage : un article est une liste ordonnée de blocs
+ * Un article est une liste ordonnée de blocs
  * typés que le frontend mappe sur des composants (BlockRenderer). En production
- * ils viendront de l'API Laravel ; ici un contenu de repli sert la démo.
+ * ils viennent de l'API Laravel ; sans API, un contenu de démonstration.
  *
  * Types de blocs supportés : heading · paragraph · quote · list · image ·
  * gallery · schema · prototype.
@@ -194,10 +194,8 @@ export function formatDate(iso: string): string {
 }
 
 /* ------------------------------------------------------------------
- | Accès API (Laravel/Filament) avec REPLI mock.
- | - Base SSR (réseau interne Docker) vs client (navigateur).
- | - Aucun backend configuré (apiBase vide) → contenu mock, zéro erreur.
- | Les pages appellent ces fetchers via useAsyncData (SSR + hydratation).
+ | Accès API (Laravel/Filament). La démonstration ne sert QUE sans API :
+ | une panne donne une erreur, jamais un faux contenu ni une 404.
  * ------------------------------------------------------------------ */
 /**
  * Résout la base d'API. À appeler UNE FOIS dans le setup (contexte Nuxt sync) :
@@ -212,24 +210,52 @@ export function resolveApiBase(): string {
   return base || ''
 }
 
-/** Liste des articles (API si `base` fournie, sinon mock). */
-export async function fetchArticleList(base = ''): Promise<Article[]> {
-  if (!base) return listArticles()
+/** Base de l'API des articles, `null` sans API. Base vide + CMS actif = même origine (prod). */
+export function resolveArticleApi(): string | null {
+  const enabled = Boolean(useRuntimeConfig().public.cmsEnabled)
+  const base = resolveApiBase()
+  return enabled || base ? base : null
+}
+
+async function getJson(url: string): Promise<unknown> {
   try {
-    return await $fetch<Article[]>(`${base}/api/v1/articles`)
-  } catch {
-    return listArticles()
+    // `signal` et non `timeout` : voir fetchHome.
+    return await $fetch<unknown>(url, { signal: AbortSignal.timeout(3000), retry: 0 })
+  } catch (err) {
+    const e = err as { statusCode?: number, name?: string, cause?: { name?: string } }
+    const timeout = e.name === 'TimeoutError' || e.cause?.name === 'TimeoutError'
+    throw createError({ statusCode: timeout ? 504 : e.statusCode === 404 ? 404 : 503 })
   }
 }
 
-/** Un article par slug. `undefined` si l’API répond 404 (→ page 404). */
-export async function fetchArticle(slug: string, base = ''): Promise<Article | undefined> {
-  if (!base) return findArticle(slug)
+const invalid = () => createError({ statusCode: 502 })
+const isCard = (x: unknown): x is Article => {
+  const a = x as Partial<Article> | null
+  return typeof a?.slug === 'string' && typeof a.title === 'string' && typeof a.date === 'string' && typeof a.cover === 'object' && a.cover !== null
+}
+
+/** Liste des articles (démonstration si `api` est `null`). */
+export async function fetchArticleList(api: string | null): Promise<Article[]> {
+  if (api === null) return listArticles()
+  const data = await getJson(`${api}/api/v1/articles`).catch((err) => {
+    throw err.statusCode === 404 ? createError({ statusCode: 503 }) : err
+  })
+  if (!Array.isArray(data) || !data.every(isCard)) throw invalid()
+  return data
+}
+
+/** Un article par slug ; `undefined` s'il n'existe pas (→ 404). */
+export async function fetchArticle(slug: string, api: string | null): Promise<Article | undefined> {
+  if (api === null) return findArticle(slug)
+  let data: unknown
   try {
-    return await $fetch<Article>(`${base}/api/v1/articles/${slug}`)
-  } catch {
-    return undefined
+    data = await getJson(`${api}/api/v1/articles/${encodeURIComponent(slug)}`)
+  } catch (err) {
+    if ((err as { statusCode?: number }).statusCode === 404) return undefined
+    throw err
   }
+  if (!isCard(data) || !Array.isArray(data.blocks)) throw invalid()
+  return data
 }
 
 /** Couleur d’accent associée à une teinte de média. */

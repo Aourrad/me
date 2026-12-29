@@ -10,14 +10,19 @@ const scrollScene = (page: Page, id: string, p: number) => page.locator(`#${id}`
   scrollTo({ top: top + (el.clientHeight - innerHeight) * p, behavior: 'instant' })
 }, p)
 
-test('Méthode : cinq temps au défilement, étape du contenu correspondante, plein écran', async ({ page }) => {
+test('Méthode : six temps au défilement, un seul actif, dans les deux sens, plein écran', async ({ page }) => {
   await open(page)
   const active = page.locator('#methode .plan-visual [data-beat].now')
   const step = page.locator('#methode .steps li.on b')
-  for (const [p, beat, name] of [[0.05, 1, 'Cadrage'], [0.3, 2, 'Architecture'], [0.5, 3, 'Architecture'], [0.7, 4, 'Architecture'], [0.95, 5, 'Livraison']] as const) {
-    await scrollScene(page, 'methode', p)
-    await expect(active.first()).toHaveAttribute('data-beat', String(beat))
-    await expect(step).toHaveText(name)
+  const names = ['Cadrage', 'Architecture', 'Architecture', 'Architecture', 'Architecture', 'Livraison']
+  const beats = [1, 2, 3, 4, 5, 6]
+  for (const beat of [...beats, ...beats.slice().reverse()]) {
+    await scrollScene(page, 'methode', (beat - 0.5) / 6)
+    await expect(active).toHaveCount(1)
+    await expect(active).toHaveAttribute('data-beat', String(beat))
+    await expect(step).toHaveText(names[beat - 1]!)
+    // Les nœuds passés sont « terminés », jamais les suivants.
+    await expect(page.locator('#methode .map li.done')).toHaveCount(Math.min(5, beat - 1))
   }
   const map = (await page.locator('#methode .plan-visual').boundingBox())!
   expect(map.width).toBeGreaterThan(page.viewportSize()!.width * 0.8)
@@ -101,28 +106,66 @@ test('IA : sans script, toutes les fiches sont lisibles', async ({ browser }) =>
   await page.close()
 })
 
-test('Stack : descriptions et « En clair » sans survol ; les outils employés ensemble s’allument', async ({ page }) => {
+const card = (page: Page, name: string) => page.locator('#stack .trust-i', { hasText: name })
+const onCards = (page: Page) => page.locator('#stack .trust-i.on')
+
+test('Stack : descriptions sans survol ; survol, clic et clavier n’allument qu’une carte', async ({ page }) => {
   await open(page)
-  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
   await page.locator('#stack').scrollIntoViewIfNeeded()
   await expect(page.locator('#stack .trust-d')).toHaveCount(6)
-  await expect(card('KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
-  await expect(card('KEYCLOAK').locator('.trust-d')).toBeVisible()
-  await card('KEYCLOAK').focus()
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
-  await expect(card('LARAVEL')).toHaveClass(/lit/)
-  await expect(card('DOCKER')).not.toHaveClass(/lit/)
+  await expect(card(page, 'KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
+  await expect(card(page, 'KEYCLOAK').locator('.trust-d')).toBeVisible()
+  const only = async (name: string) => {
+    await expect(onCards(page)).toHaveCount(1)
+    await expect(onCards(page)).toContainText(name)
+  }
+  await card(page, 'KEYCLOAK').locator('button').click()
+  await only('KEYCLOAK')
+  await card(page, 'DOCKER').hover()
+  await only('DOCKER')
+  await page.mouse.move(2, 2)
+  await only('KEYCLOAK')
+  await card(page, 'VUE / NUXT').hover()
+  await page.keyboard.press('Tab') // le clavier l'emporte sur le pointeur immobile
+  await only('DOCKER')
+})
+
+test('Stack : au tactile, seule la carte touchée est choisie', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  await open(page)
+  for (const name of ['KEYCLOAK', 'GITLAB']) {
+    await card(page, name).locator('button').tap()
+    await expect(onCards(page)).toHaveCount(1)
+    await expect(onCards(page)).toContainText(name)
+    await expect(page.locator('#stack button[aria-pressed="true"]')).toHaveCount(1)
+  }
+  await page.close()
 })
 
 for (const [label, viewport, menu] of [
   ['ordinateur', { width: 1280, height: 720 }, '.nav'],
   ['mobile', { width: 390, height: 844 }, '.nav-toggle'],
+] as const) for (const [how, webgl, path] of [
+  ['le filet', true, '/'],
+  ['le filet sans WebGL', false, '/'],
+  ['l’adresse /#contact', true, '/#contact'],
 ] as const) {
-  test(`Fin de page (${label}) : le filet mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
+  test(`Fin de page (${label}) : ${how} mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
     const page = await browser.newPage({ viewport })
-    await open(page)
-    await page.locator('.to-contact a').click()
-    await expect(page.locator('.ftr-mail')).toBeInViewport({ timeout: 20000 })
+    if (!webgl) await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        return type.startsWith('webgl') ? null : get.call(this, type, ...args)
+      } as typeof get
+    })
+    await page.goto(path)
+    await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+    if (path === '/') await page.locator('.to-contact a').click()
+    // Réellement visible : `toBeInViewport` passe aussi quand le contenu recouvre le pied de page.
+    await expect.poll(() => page.locator('.ftr-mail').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return !!document.elementFromPoint(r.left + 5, r.top + r.height / 2)?.closest('.ftr-mail')
+    }), { timeout: 20000 }).toBe(true)
     // Fin du défilement animé avant de continuer, sinon il reprend la main.
     let last = -1
     await expect.poll(async () => { const y = await page.evaluate(() => scrollY); const still = y === last; last = y; return still }, { intervals: [500], timeout: 20000 }).toBe(true)
@@ -196,17 +239,4 @@ test('IA : choix en petit écran puis agrandissement, la fiche suit de nouveau l
   await page.setViewportSize({ width: 1280, height: 720 })
   await scrollScene(page, 'ia', 0.01)
   await expect.poll(() => nodeIndex(page)).toBe(0)
-})
-
-test('Stack : la mise en évidence tient tant que le survol ou le focus reste', async ({ page }) => {
-  await open(page)
-  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
-  await page.locator('#stack').scrollIntoViewIfNeeded()
-  await card('KEYCLOAK').focus()
-  await card('KEYCLOAK').dispatchEvent('mouseenter')
-  await card('KEYCLOAK').dispatchEvent('mouseleave')
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
-  await card('KEYCLOAK').dispatchEvent('mouseenter')
-  await card('KEYCLOAK').blur()
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
 })
