@@ -56,6 +56,7 @@ services:
       NUXT_PUBLIC_API_BASE: ""              # même origine (edge) côté client
       NUXT_PUBLIC_CMS_ENABLED: "true"
       NUXT_API_INTERNAL_BASE: http://api-nginx
+      NUXT_PUBLIC_UMAMI_ID: ${UMAMI_WEBSITE_ID:-}   # vide : aucun script de mesure
     volumes: !reset []  # image immuable (.output)
     ports: !reset []
     restart: unless-stopped
@@ -81,5 +82,36 @@ services:
       - "80:80"
     restart: unless-stopped
 
+  # Mesure d'audience sans cookie, facultative : ajouter `--profile stats` (specs/006-seo-performance/guide.md).
+  umami:
+    profiles: ["stats"]
+    image: docker.umami.is/umami-software/umami:3.5.0
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+    ports:
+      - "127.0.0.1:3001:3000"   # tableau de bord : jamais public
+    restart: unless-stopped
+
+  umami-db:
+    profiles: ["stats"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+    volumes:
+      - umami_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
 volumes:
+  umami_db:
   backend_storage:

@@ -28,6 +28,8 @@ export default defineNuxtConfig({
       // Home servie par le CMS (NUXT_PUBLIC_CMS_ENABLED). false → contenu embarqué
       // (`static`) ; un apiBase vide reste valide en prod (même origine).
       cmsEnabled: false,
+      // Identifiant Umami (NUXT_PUBLIC_UMAMI_ID). Vide : aucun script de mesure.
+      umamiId: '',
     },
   },
 

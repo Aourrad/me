@@ -54,3 +54,19 @@ test('polices servies par le site, aucune requête vers un tiers, cache long', a
   const font = await request.get('/fonts/space-grotesk-v22-latin.woff2')
   expect(font.headers()['cache-control']).toContain('max-age=31536000')
 })
+
+test('mesure : aucun script sans configuration ; projet, vue rapide et contact sont comptés', async ({ page }) => {
+  await page.addInitScript(() => {
+    ;(window as any).__events = []
+    ;(window as any).umami = { track: (n: string) => (window as any).__events.push(n) }
+  })
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await expect(page.locator('script[src^="/stats/"]')).toHaveCount(0)
+  await page.locator('#quick-open').click()
+  await page.locator('dialog[open] .go').first().click()
+  await expect.poll(() => page.evaluate(() => (window as any).__events)).toEqual(['vue-rapide', 'projet'])
+  await page.keyboard.press('Escape')
+  await page.locator('.ftr-mail').evaluate((a: HTMLAnchorElement) => { a.addEventListener('click', e => e.preventDefault()); a.click() })
+  expect(await page.evaluate(() => (window as any).__events)).toContain('contact')
+})

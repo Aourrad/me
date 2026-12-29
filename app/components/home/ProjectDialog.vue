@@ -54,6 +54,7 @@ watch(request, async (r) => {
   if (!r) return
   const n = sheets.value.findIndex(s => s.i === r.i)
   if (n < 0) { request.value = null; return }
+  trackEvent('projet', { nom: props.items[r.i]!.h })
   back = r.back
   // La carte se transforme en fenêtre quand le navigateur sait le faire.
   const card = r.back ? null : document.getElementById(`projet-more-${r.i}`)?.closest<HTMLElement>('.card')

@@ -12,7 +12,7 @@
 
 ## Phase 3: US3 mesure
 
-- [ ] T005 [US3] Umami : compose, edge, plugin, événements, guide
+- [x] T005 [US3] Umami : compose, edge, plugin, événements, guide
 
 ## Phase 4: US4 poste neuf
 
