@@ -37,6 +37,7 @@ if (!data.value?.article) {
   throw createError({ statusCode: 404, statusMessage: 'Article introuvable', fatal: true })
 }
 
+const origin = await useSiteOrigin()
 const article = data.value.article
 const others = data.value.others
 
@@ -53,6 +54,9 @@ useHead({
       datePublished: article.date,
       author: { '@type': 'Organization', name: article.author },
     }),
+  }, {
+    type: 'application/ld+json',
+    innerHTML: breadcrumb(origin, ['Accueil', '/'], ['Journal', '/articles'], [article.title, `/articles/${slug}`]),
   }],
 })
 useSeoMeta({

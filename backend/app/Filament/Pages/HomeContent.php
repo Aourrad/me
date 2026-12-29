@@ -127,6 +127,12 @@ class HomeContent extends Page implements HasForms
                             Textarea::make('a')->label('Réponse')->required()->maxLength(600)->rows(3),
                         ]),
                 ]),
+                Tab::make('Référencement')->schema([
+                    TextInput::make('site.url')->label('Adresse publique du site')->placeholder('https://exemple.fr')
+                        ->helperText('En https, sans chemin. Vide : l’adresse de la requête est utilisée.')->maxLength(200),
+                    TextInput::make('site.googleVerification')->label('Code de vérification Search Console')
+                        ->helperText('La seule valeur « content » de la balise fournie par Google.')->maxLength(100),
+                ]),
                 Tab::make('Colophon')->schema([
                     $title('colophon.title'),
                     Textarea::make('colophon.body')->label('Texte')->required()->maxLength(600)->rows(5),

@@ -10,8 +10,8 @@ const experiences = [
 
 const title = `Parcours — ${profile.name}`
 const description = `Du management d'équipe au développement full stack et DevOps : expériences, formation et langues d'${profile.name}.`
-const origin = useRequestURL().origin
-useHead({ title })
+const origin = await useSiteOrigin()
+useHead({ title, script: [{ type: 'application/ld+json', innerHTML: breadcrumb(origin, ['Accueil', '/'], ['Parcours', '/parcours']) }] })
 useSeoMeta({
   description,
   ogTitle: title,

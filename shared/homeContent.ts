@@ -6,6 +6,8 @@
  * shared/home-content.invalid.json (variantes rejetées), copiées dans backend/database/data/.
  */
 
+import { SITE_TOKEN, SITE_URL } from './site'
+
 export type HomeItem = { k: string, h: string, p: string, tags: string[] }
 export type Skill = { k: string, d: string, tags: string[] }
 export const SCHEMAS = ['sso', 'cicd', 'rag'] as const
@@ -19,6 +21,7 @@ export type HomeContent = {
   stack: { title: string, items: { k: string, d: string, plain?: string }[] }
   colophon: { title: string, body: string }
   faq?: { title: string, items: { q: string, a: string }[] }
+  site?: { url?: string, googleVerification?: string }
 }
 
 type Obj = Record<string, unknown>
@@ -46,6 +49,8 @@ const detail = (x: unknown) => isObj(x) && str(x.problem, 400) && str(x.decision
   && list(x.tools, 1, 8, t => str(t, 30)) && opt(x, 'schema', s => (SCHEMAS as readonly unknown[]).includes(s))
 const question = (x: unknown) => isObj(x) && str(x.q, 160) && str(x.a, 600)
 const faq = (x: unknown) => isObj(x) && str(x.title, 120) && list(x.items, 1, 8, question) && uniqueK(x.items as unknown[], 'q')
+const matches = (re: RegExp, max: number) => (x: unknown) => str(x, max) && re.test(x as string)
+const site = (x: unknown) => isObj(x) && opt(x, 'url', matches(SITE_URL, 200)) && opt(x, 'googleVerification', matches(SITE_TOKEN, 100))
 const hubItem = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && tags(x.tags)
 const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && link(x.href)
   && opt(x, 'img', path) && opt(x, 'detail', detail)
@@ -55,7 +60,7 @@ const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160) && opt(x,
 export function isHomeContent(x: unknown): x is HomeContent {
   if (!isObj(x)) return false
   const { about, projets, methode, ia, stack, colophon } = x
-  return isObj(about) && head(about, true) && opt(about, 'skills', skills) && opt(x, 'faq', faq)
+  return isObj(about) && head(about, true) && opt(about, 'skills', skills) && opt(x, 'faq', faq) && opt(x, 'site', site)
     && isObj(projets) && head(projets, true) && list(projets.items, 1, 6, project) && uniqueK(projets.items)
     && isObj(methode) && head(methode, false) && list(methode.steps, 3, 3, step)
     && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, hubItem) && uniqueK(ia.nodes)
