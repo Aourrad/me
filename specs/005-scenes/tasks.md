@@ -16,4 +16,4 @@
 - [x] T007 [US4] Repère après la FAQ, menu effacé, retrait du panneau ; e2e
 
 ## Finition
-- [ ] T008 Tailles, thèmes, contrastes, README, guide
+- [x] T008 Tailles, thèmes, contrastes, README, guide
