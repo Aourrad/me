@@ -13,6 +13,11 @@ test('canonique, og:url et données structurées suivent l’adresse de la requ�
   expect(await (await request.get('/parcours')).text()).toContain('"@type":"BreadcrumbList"')
 })
 
+test('une barre finale ne crée pas une seconde canonique', async ({ request, baseURL }) => {
+  const html = await (await request.get('/parcours/')).text()
+  expect(html).toContain(`<link rel="canonical" href="${new URL(baseURL!).origin}/parcours">`)
+})
+
 test('robots et plan du site', async ({ request, baseURL }) => {
   const origin = new URL(baseURL!).origin
   const robots = await (await request.get('/robots.txt')).text()

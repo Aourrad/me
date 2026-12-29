@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // L'API est stateless (JSON) ; CORS géré via config/cors.php.
 
         // « * » = le seul voisin immédiat (nginx, non publié en prod). Jamais
-        // X-Forwarded-Host : l'edge ne le réécrit pas, le client le choisirait.
+        // X-Forwarded-Host, inutile ici (l’edge passe Host) et que le client choisirait sans edge.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
     })
     ->withExceptions(function (Exceptions $exceptions) {

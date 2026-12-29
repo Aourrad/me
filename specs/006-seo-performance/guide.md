@@ -3,7 +3,8 @@
 ## Adresse du site et Search Console
 
 1. `/admin`, « Contenu de la home », onglet « Référencement ».
-2. « Adresse publique du site » : `https://votre-domaine`, sans chemin. Vide, l'adresse de la requête sert.
+2. « Adresse publique du site » : `https://votre-domaine`, sans chemin. Vide, l'adresse de la requête sert (l'en-tête `Host`,
+   que le client choisit) : la renseigner dès la mise en ligne.
 3. Dans Search Console, choisir la vérification par balise HTML et coller la seule valeur `content`.
 4. Enregistrer, puis soumettre `https://votre-domaine/sitemap.xml` dans Search Console.
 

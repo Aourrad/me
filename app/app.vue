@@ -6,7 +6,7 @@ const route = useRoute()
 const origin = await useSiteOrigin()
 const { data: home } = await useHomeContent()
 useHead(() => {
-  const url = origin + route.path
+  const url = origin + (route.path.replace(/\/+$/, '') || '/') // /parcours/ et /parcours : une seule canonique
   const token = home.value.content.site?.googleVerification
   return {
     link: [{ rel: 'canonical', href: url }],

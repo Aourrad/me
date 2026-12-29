@@ -21,3 +21,12 @@
 ## Phase 5
 
 - [x] T007 README, guide de saisie, vérifications
+
+## Phase Revue
+
+- [x] T008 Adresse : liste blanche ASCII identique des deux côtés
+- [x] T009 Canonique sans barre finale
+- [x] T010 Commentaire X-Forwarded-Host de `backend/bootstrap/app.php`
+- [x] T011 Edge : ni cookie ni jeton vers Umami
+- [x] T012 Umami : adresse IP prise de l'edge
+- [x] T013 Collecte : corps limité et débit borné

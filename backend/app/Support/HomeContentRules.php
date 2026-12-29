@@ -10,7 +10,7 @@ namespace App\Support;
 class HomeContentRules
 {
     // Miroir de shared/site.ts : une origine https seule, et un code sans balise.
-    private const SITE_URL = '#^https://[^\s/?\#\\\\@]+$#D';
+    private const SITE_URL = '#^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$#D';
 
     private const SITE_TOKEN = '/^[A-Za-z0-9_-]{1,100}$/D';
 

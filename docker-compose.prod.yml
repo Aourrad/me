@@ -92,6 +92,7 @@ services:
     environment:
       DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@umami-db:5432/umami
       APP_SECRET: ${UMAMI_APP_SECRET:-}
+      CLIENT_IP_HEADER: x-real-ip   # posé par l'edge, pas choisi par le visiteur
     ports:
       - "127.0.0.1:3001:3000"   # tableau de bord : jamais public
     restart: unless-stopped

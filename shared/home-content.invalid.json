@@ -319,5 +319,7 @@
   {"name": "site : adresse non https", "path": "site", "value": {"url": "http://exemple.fr"}},
   {"name": "site : adresse avec chemin", "path": "site", "value": {"url": "https://exemple.fr/page"}},
   {"name": "site : adresse avec identifiants", "path": "site", "value": {"url": "https://a@exemple.fr"}},
-  {"name": "site : code de vérification avec balise", "path": "site", "value": {"googleVerification": "<meta>"}}
+  {"name": "site : code de vérification avec balise", "path": "site", "value": {"googleVerification": "<meta>"}},
+  {"name": "site : adresse avec espace ins\u00e9cable", "path": "site", "value": {"url": "https://exemple.fr\u00a0"}},
+  {"name": "site : adresse avec guillemet coll\u00e9", "path": "site", "value": {"url": "https://exemple.fr\""}}
 ]
