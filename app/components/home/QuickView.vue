@@ -46,7 +46,7 @@ async function openProject(i: number) {
 </template>
 
 <style scoped>
-.quick { background: none; border: 0; cursor: pointer; }
+.quick { border: 0; cursor: pointer; }
 .qv { overflow-y: auto; min-height: 0; padding: 0 6px 6px; line-height: 1.6; }
 .name { font-size: clamp(22px, 3.4vw, 30px); font-weight: 600; letter-spacing: -.02em; }
 .role { color: var(--prime-ink); margin-bottom: 8px; }

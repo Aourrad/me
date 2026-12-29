@@ -28,6 +28,8 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 ## Phase 7: US6 mobile
 - [x] T012 [US6] Contrastes mesurés avant ; voile local ; mesure après, 2 thèmes, 360 à 760 px
 
+- [x] T012b Lien « L'essentiel en 30 secondes » : même style que les autres liens du hero (`.link-2` global)
+
 ## Phase 8: US7 contenus
 - [ ] T013 [US7] Tests PHPUnit : import additif, simulation, contenu invalide, restauration, seed de production
 - [ ] T014 [US7] Migration, modèle, sauvegarde à l'enregistrement, commande, restauration Filament

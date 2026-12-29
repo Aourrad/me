@@ -649,20 +649,7 @@ provide('jumpToY', (y: number) => {
 /* Actions du hero : rangée alignée sur le texte (le flex colonne de .sec
    centrerait sinon le CTA via ses marges auto). */
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
-.link-2 {
-  position: relative; padding: 4px 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--ink-dim); text-decoration: none; transition: color .3s;
-  background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 20px 10px color-mix(in srgb, var(--bg) 78%, transparent); /* voile de lisibilité */
-}
 .about-link { margin-top: var(--f5); }
-.link-2::after {
-  content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--prime);
-  transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
-}
-.link-2:hover, .link-2:focus-visible { color: var(--ink); }
-.link-2:hover::after, .link-2:focus-visible::after { transform: scaleX(1); }
-.link-2:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .link-2::after { transition: none; } }
 .cta {
   display: inline-flex; align-items: center; gap: 12px;
   background: var(--prime); color: #060810; font-weight: 500; font-size: 15px; padding: 16px 32px;
