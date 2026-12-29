@@ -27,7 +27,7 @@ const ARCH = [
 const SOURCES = ['Guide des accès, rubrique « Mes applications »', 'Charte d’utilisation, chapitre « Validation »']
 
 // Même condition que l'épinglage CSS de SectionBlock.
-const PIN = '(min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)'
+const PIN = '(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
 function pick(i: number) {
   active.value = i
   const section = root.value?.closest('section')
@@ -212,7 +212,7 @@ onMounted(() => {
   .orc .orc-card[hidden] { display: grid; }
   .arch li.on { box-shadow: none; }
 }
-@media (max-width: 860px), (max-height: 520px), (prefers-reduced-motion: reduce), (scripting: none) {
+@media (max-width: 1023px), (max-height: 599px), (prefers-reduced-motion: reduce), (scripting: none) {
   .skip-scene { display: none; }
 }
 @media (max-width: 1023px) {

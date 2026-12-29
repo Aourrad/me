@@ -163,10 +163,17 @@ onMounted(() => {
   .say, .steps p { font-size: 12px; line-height: 1.4; }
   .delivery li { font-size: 12px; }
 }
-@media (min-width: 861px) and (max-height: 700px) { .say { display: none; } }
+@media (min-width: 861px) and (max-height: 700px) {
+  .plan-sticky { gap: 8px; }
+  .plan-visual { gap: 8px; padding: 30px 12px 10px; }
+  .map li { padding: 8px; gap: 2px; }
+  .map svg { width: 20px; height: 20px; }
+  .say, .steps p { font-size: 11.5px; line-height: 1.35; }
+  .delivery { padding: 6px 10px; }
+}
 
-/* Mobile et sans script : pas d'épinglage, flux empilé, tout est lisible. */
-@media (max-width: 860px) {
+/* Mobile, écran bas et sans script : pas d'épinglage, flux empilé, tout est lisible. */
+@media (max-width: 860px), (max-height: 599px) {
   .plan-sec { height: auto; }
   .plan-sticky { position: static; height: auto; padding: var(--f6) var(--gutter); gap: var(--f4); }
   .plan-visual { transform: none; flex: none; }

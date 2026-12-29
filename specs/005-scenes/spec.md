@@ -43,6 +43,7 @@ le schéma d'architecture correspondant.
 
 - 3 à 6 briques IA : au-delà de la quatrième, illustration générique.
 - Écran bas ou étroit : la Stack défile normalement au lieu d'être épinglée.
+- Écran bas (moins de 600 px de haut) : les scènes ne sont pas épinglées ; l’IA ne l’est qu’à partir de 1024 px de large.
 - Passage large ↔ étroit pendant une scène : aucun contenu masqué.
 
 ## Requirements *(mandatory)*

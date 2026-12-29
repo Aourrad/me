@@ -18,7 +18,8 @@ V champ `plain` facultatif, deux côtés ✔ · VI tests avant code ✔
 |---|---|
 | Schéma Méthode | blocs HTML + icônes en ligne (remplace le SVG : lisible, adaptatif) |
 | Agrandissement | `transform: scale` piloté par la progression |
-| Épinglage IA | prop `pin` de `SectionBlock` ; au-dessus de 860 px et sans mouvement réduit |
+| Épinglage IA | prop `pin` de `SectionBlock` ; à partir de 1024×600 et sans mouvement réduit |
+| Écrans bas | Méthode dépilée sous 600 px de haut |
 | Storyline | grille jusqu'à `s = 4,75`, réseau éteint à 4,85 |
 | Outils liés, icônes | table pure `app/utils/stack.ts` (motifs sur le nom) |
 | Retrait du panneau Stack | CSS `animation-timeline: view()` en amélioration progressive |

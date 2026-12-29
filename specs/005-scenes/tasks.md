@@ -21,3 +21,10 @@
 ## Phase Convergence
 
 - [x] T009 [US4] Lien « Me contacter » au bout du filet, avec son test (US4/AC1, partial)
+
+## Phase Revue
+
+- [x] T010 IA : épingler à partir de 1024×600
+- [x] T011 Méthode : dépiler sous 600 px de haut
+- [x] T012 Méthode : garder les phrases du schéma à toute hauteur
+- [x] T013 Stack : retrait tardif du panneau

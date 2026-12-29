@@ -135,3 +135,33 @@ for (const [label, viewport, menu] of [
     await page.close()
   })
 }
+
+/** Écrans étroits ou bas (paysage, zoom 200 %) : rien ne se recouvre ni ne sort de l'écran. */
+for (const [width, height] of [[861, 521], [900, 700], [932, 430], [960, 500], [1023, 600], [1024, 600], [1280, 600], [1366, 657], [1280, 880]] as const) {
+  test(`Scènes à ${width}×${height} : aucun recouvrement, phrases du schéma présentes`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await open(page)
+    await scrollScene(page, 'methode', 0.5)
+    for (const p of await page.locator('#methode .map .say').all()) await expect(p).toBeVisible()
+    const method = await page.locator('#methode').evaluate((el) => {
+      const r = (s: string) => el.querySelector(s)!.getBoundingClientRect()
+      const v = el.querySelector('.plan-visual')!
+      const inside = [...v.querySelectorAll('.map li, .delivery')].every(n => n.getBoundingClientRect().bottom <= v.getBoundingClientRect().bottom + 1)
+      return { title: r('.plan-title').bottom <= r('.plan-visual').top + 1, inside, steps: r('.plan-visual').bottom <= r('.steps').top + 1 }
+    })
+    expect(method).toEqual({ title: true, inside: true, steps: true })
+
+    const count = await page.locator('#ia .orc-node').count()
+    await scrollScene(page, 'ia', 3.5 / count)
+    await page.waitForTimeout(300)
+    const ia = await page.locator('#ia').evaluate((el) => {
+      const title = el.querySelector('.title')!.getBoundingClientRect()
+      const orc = el.querySelector('.orc')!.getBoundingClientRect()
+      const skip = el.querySelector('.skip-scene')!.getBoundingClientRect()
+      const pinned = getComputedStyle(el.querySelector('.sec-inner')!).position === 'sticky'
+      return { title: title.bottom <= orc.top + 1, fits: !pinned || skip.bottom <= innerHeight }
+    })
+    expect(ia).toEqual({ title: true, fits: true })
+    await page.close()
+  })
+}

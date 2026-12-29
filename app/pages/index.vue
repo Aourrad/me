@@ -679,7 +679,7 @@ provide('smoothScroll', scrollToSection)
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .guide { animation: guide-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
-    #stack :deep(.sec-inner) { animation: retreat linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
+    #stack :deep(.sec-inner) { animation: retreat linear both; animation-timeline: view(); animation-range: exit 40% exit 90%; }
   }
 }
 @keyframes guide-grow { from { transform: scaleY(0); } }

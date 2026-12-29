@@ -44,7 +44,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 }
 .al-r { align-items: flex-end; text-align: right; }
 .al-c { align-items: center; text-align: center; }
-@media (min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .sec.pin { display: block; height: 300vh; height: 300svh; padding-block: 0; }
   .sec.pin .sec-inner {
     display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; height: 100svh;
