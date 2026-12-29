@@ -129,6 +129,8 @@ test('deux appuis rapides sur « suivant » avancent de deux sections', async ({
 
 test('un saut court se termine en moins d’une seconde', async ({ page }) => {
   await open(page)
+  // Le moteur 3D arrive après l'affichage : son initialisation ne doit pas tomber dans la seconde mesurée.
+  await expect.poll(() => page.locator('.gl-layer canvas.gl').evaluate((c: HTMLCanvasElement) => c.width)).not.toBe(300)
   const target = await topOf(page, 'about')
   await page.locator('.nav a', { hasText: 'À propos' }).click()
   await page.waitForTimeout(1000)
