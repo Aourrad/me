@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createExperience, type ExperienceHandle } from '~/composables/useExperience'
+import type { ExperienceHandle } from '~/composables/useExperience'
 
 /**
  * Monte le moteur WebGL. La progression de scroll est fournie par le parent
@@ -16,12 +16,24 @@ const debug = useDebugFlag()
 // Thème partagé : le moteur adapte blending / couleurs / brouillard.
 const { theme } = useTheme()
 let handle: ExperienceHandle | null = null
+let gone = false
 
-onMounted(() => {
+// Inscrits dans le setup : après un `await`, Vue ne les rattacherait plus au composant.
+watch(() => props.shift ?? 0, (x) => handle?.setShift(x))
+watch(() => props.links ?? 0, (x) => handle?.setLinks(x))
+// Bascule sombre ↔ clair pilotée par l'état de thème.
+watch(theme, (t) => handle?.setTheme(t))
+// Relaye la position souris écran au moteur
+const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
+
+onMounted(async () => {
   // Sans WebGL : la page se suffit, on ne crée pas le moteur (three journaliserait une erreur).
   const probe = document.createElement('canvas').getContext('webgl2')
   probe?.getExtension('WEBGL_lose_context')?.loseContext() // contexte jetable : libéré tout de suite
-  if (!canvas.value || !probe) return
+  if (!probe) return
+  // three hors du chargement initial : le texte s'affiche et s'hydrate sans l'attendre.
+  const { createExperience } = await import('~/composables/useExperience')
+  if (gone || !canvas.value) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Le moteur lit la progression via un getter → toujours la valeur courante
   // de la prop réactive, sans coupler le moteur à Vue.
@@ -30,21 +42,16 @@ onMounted(() => {
     theme: theme.value,
     onFps: (v) => { fps.value = v },
   })
-
-  watch(() => props.shift ?? 0, (x) => handle?.setShift(x), { immediate: true })
-
-  watch(() => props.links ?? 0, (x) => handle?.setLinks(x), { immediate: true })
-
-  // Bascule sombre ↔ clair pilotée par l'état de thème.
-  watch(theme, (t) => handle?.setTheme(t))
-
-  // Relaye la position souris écran au moteur
-  const onMove = (e: PointerEvent) => handle?.setMouseScreen(e.clientX, e.clientY)
+  handle.setShift(props.shift ?? 0)
+  handle.setLinks(props.links ?? 0)
   window.addEventListener('pointermove', onMove)
-  onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
 })
 
-onBeforeUnmount(() => handle?.dispose())
+onBeforeUnmount(() => {
+  gone = true
+  window.removeEventListener('pointermove', onMove)
+  handle?.dispose()
+})
 </script>
 
 <template>

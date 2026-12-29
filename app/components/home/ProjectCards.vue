@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Atropos from 'atropos'
+import type Atropos from 'atropos'
 import type { Project } from '~~/shared/homeContent'
 import { isCardLink } from '~/utils/cardLink'
 import { AMPLITUDE, DURATION } from '~/utils/motion'
@@ -20,13 +20,16 @@ onMounted(() => {
   // Atropos fait tourner une boucle rAF permanente par instance : seulement à l'écran.
   let tilts: ReturnType<typeof Atropos>[] = []
   const stopTilts = () => { tilts.forEach(t => t.destroy()); tilts = [] }
-  const io = new IntersectionObserver((es) => {
-    const visible = es.some(e => e.isIntersecting)
-    if (!visible) stopTilts()
-    else if (!tilts.length) tilts = els.map(el => Atropos({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: AMPLITUDE.tilt, rotateYMax: AMPLITUDE.tilt, duration: DURATION.slow * 1000 }))
-  })
+  // Chargé à l'approche des cartes ; `visible` relu après l'attente.
+  let visible = false
+  const io = new IntersectionObserver(async (es) => {
+    visible = es.some(e => e.isIntersecting)
+    if (!visible) return stopTilts()
+    const { default: create } = await import('atropos')
+    if (visible && !tilts.length) tilts = els.map(el => create({ el, activeOffset: 30, shadow: false, highlight: false, rotateXMax: AMPLITUDE.tilt, rotateYMax: AMPLITUDE.tilt, duration: DURATION.slow * 1000 }))
+  }, { rootMargin: '200px' })
   io.observe(root.value)
-  onBeforeUnmount(() => { io.disconnect(); stopTilts() })
+  onBeforeUnmount(() => { visible = false; io.disconnect(); stopTilts() })
   if (!matchMedia('(pointer:fine)').matches) return
 
   // Ressort 2D amorti (maison) : on saisit et on lance une carte, elle revient
