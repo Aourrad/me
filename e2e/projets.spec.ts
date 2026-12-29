@@ -132,3 +132,24 @@ test('dans la FAQ : ↓ continue vers le bas, ↑ revient à la Stack', async ({
   await page.keyboard.press('ArrowUp')
   await expect.poll(() => page.locator('#faq').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(await page.evaluate(() => innerHeight * 0.9))
 })
+
+test('sans script : fiches et FAQ lisibles, résumé non affiché', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto('/')
+  await expect(page.getByText('Les utilisateurs retrouvent leurs services')).toBeVisible()
+  await expect(page.locator('#faq summary').first()).toBeVisible()
+  await expect(page.getByText('Ce que je fais')).toBeHidden()
+  await page.close()
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`aucun débordement horizontal aux quatre tailles, thème ${colorScheme}`, async ({ browser }) => {
+    for (const [width, height] of [[360, 640], [390, 844], [1280, 720], [1440, 900]] as const) {
+      const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' })
+      await page.goto('/')
+      await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width)
+      await page.close()
+    }
+  })
+}
