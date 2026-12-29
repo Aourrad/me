@@ -48,7 +48,7 @@ le schéma d'architecture correspondant.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: La Méthode DOIT occuper l'écran et dérouler cinq temps liés aux trois étapes du contenu.
+- **FR-001**: La Méthode DOIT occuper l'écran et dérouler des temps liés aux trois étapes du contenu (six, un seul actif : `specs/007-stabilisation-ux-cms`, FR-002).
 - **FR-002**: La section IA DOIT être pilotée par le défilement sur ordinateur, sans défilement automatique.
 - **FR-003**: Les deux scènes DOIVENT offrir « Passer cette scène », accessible au clavier.
 - **FR-004**: Le réseau 3D DOIT rester allumé pendant la scène IA et s'éteindre avant la Stack.

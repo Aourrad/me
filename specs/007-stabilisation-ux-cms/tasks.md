@@ -6,9 +6,9 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T001 État initial et captures dans `specs/007-stabilisation-ux-cms/baseline/`
 
 ## Phase 2: US1 schéma
-- [ ] T002 [US1] `test/method.spec.ts` : avant, sur et après chaque seuil, sens inverse compris
-- [ ] T003 [US1] `app/utils/method.ts` (`methodState`) et `MethodSection.vue` à 6 temps
-- [ ] T004 [US1] Réécrire l'e2e « cinq temps » ; noter le remplacement dans 005 FR-001
+- [x] T002 [US1] `test/method.spec.ts` : avant, sur et après chaque seuil, sens inverse compris
+- [x] T003 [US1] `app/utils/method.ts` (`methodState`) et `MethodSection.vue` à 6 temps
+- [x] T004 [US1] Réécrire l'e2e « cinq temps » ; noter le remplacement dans 005 FR-001
 
 ## Phase 3: US2 Stack
 - [ ] T005 [US2] Réécrire les 2 e2e Stack : survol, clic, focus, tap, une seule carte

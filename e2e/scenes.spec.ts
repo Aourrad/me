@@ -10,14 +10,19 @@ const scrollScene = (page: Page, id: string, p: number) => page.locator(`#${id}`
   scrollTo({ top: top + (el.clientHeight - innerHeight) * p, behavior: 'instant' })
 }, p)
 
-test('Méthode : cinq temps au défilement, étape du contenu correspondante, plein écran', async ({ page }) => {
+test('Méthode : six temps au défilement, un seul actif, dans les deux sens, plein écran', async ({ page }) => {
   await open(page)
   const active = page.locator('#methode .plan-visual [data-beat].now')
   const step = page.locator('#methode .steps li.on b')
-  for (const [p, beat, name] of [[0.05, 1, 'Cadrage'], [0.3, 2, 'Architecture'], [0.5, 3, 'Architecture'], [0.7, 4, 'Architecture'], [0.95, 5, 'Livraison']] as const) {
-    await scrollScene(page, 'methode', p)
-    await expect(active.first()).toHaveAttribute('data-beat', String(beat))
-    await expect(step).toHaveText(name)
+  const names = ['Cadrage', 'Architecture', 'Architecture', 'Architecture', 'Architecture', 'Livraison']
+  const beats = [1, 2, 3, 4, 5, 6]
+  for (const beat of [...beats, ...beats.slice().reverse()]) {
+    await scrollScene(page, 'methode', (beat - 0.5) / 6)
+    await expect(active).toHaveCount(1)
+    await expect(active).toHaveAttribute('data-beat', String(beat))
+    await expect(step).toHaveText(names[beat - 1]!)
+    // Les nœuds passés sont « terminés », jamais les suivants.
+    await expect(page.locator('#methode .map li.done')).toHaveCount(Math.min(5, beat - 1))
   }
   const map = (await page.locator('#methode .plan-visual').boundingBox())!
   expect(map.width).toBeGreaterThan(page.viewportSize()!.width * 0.8)

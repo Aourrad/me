@@ -1,26 +1,28 @@
 <script setup lang="ts">
+import { BEATS } from '~/utils/method'
+
 /**
  * Section MÉTHODE : scène épinglée en plein écran. Au défilement, le schéma suit une personne qui se
- * connecte à un portail (5 temps), reliés aux 3 étapes du contenu.
+ * connecte à un portail (6 temps), reliés aux 3 étapes du contenu.
  */
 const props = defineProps<{ id: string, kicker: string, title: string, steps: { b: string, p: string }[] }>()
 
 const stageNames = computed(() => props.steps.map(s => s.b.toUpperCase()))
-// Temps → étape du contenu : cadrage (1), architecture (2 à 4), livraison (5).
-const STEP_OF = [0, 1, 1, 1, 2]
 const NODES = [
   { beat: 1, name: 'La personne', tech: 'Son besoin', text: 'Qui ouvre le portail, que cherche-t-elle, qu’est-ce qui la bloque ?', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c1-4 4-6 8-6s7 2 8 6' },
   { beat: 2, name: 'Son navigateur', tech: 'Interface Nuxt / Vue', text: 'Il demande la page du portail.', icon: 'M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01' },
   { beat: 3, name: 'Vérification d’identité', tech: 'Keycloak', text: 'Une seule connexion confirme qui elle est.', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L15.5 10' },
   { beat: 4, name: 'Service métier', tech: 'API Laravel / Node.js', text: 'Il contrôle ses droits avant de répondre.', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
-  { beat: 4, name: 'Informations', tech: 'Base de données', text: 'Seul ce qu’elle a le droit de voir est lu.', icon: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0' },
+  { beat: 5, name: 'Informations', tech: 'Base de données', text: 'Seul ce qu’elle a le droit de voir est lu.', icon: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0' },
 ]
 const DELIVERY = ['Tests automatiques', 'Mise en ligne', 'Surveillance', 'Retour arrière possible']
 
 const root = ref<HTMLElement | null>(null)
-const beat = ref(1)
+const progress = ref(0)
 const grow = ref(0)
-const step = computed(() => STEP_OF[beat.value - 1]!)
+const state = computed(() => methodState(progress.value))
+const beat = computed(() => state.value.beat)
+const step = computed(() => state.value.step)
 const revealed = ref(false)
 const smoothScroll = inject<(e: MouseEvent, target: string) => void>('smoothScroll')
 
@@ -31,7 +33,7 @@ onMounted(() => {
   const el = root.value
   if (!el) return
   onBeforeUnmount(addScrollScene(el, (p) => {
-    beat.value = Math.min(5, Math.floor(p * 5) + 1)
+    progress.value = p
     grow.value = Math.min(1, p / 0.12)
   }))
 
@@ -64,7 +66,7 @@ onMounted(() => {
             <span class="say">{{ n.text }}</span>
           </li>
         </ol>
-        <div class="delivery" data-beat="5" :class="{ now: beat === 5 }">
+        <div class="delivery" :data-beat="BEATS" :class="{ now: beat === BEATS }">
           <b class="mono">Mise en service</b>
           <ul role="list"><li v-for="d in DELIVERY" :key="d">{{ d }}</li></ul>
         </div>
