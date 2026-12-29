@@ -13,7 +13,7 @@
 - [x] T006 [US3] app/utils/stack.ts + test ; StackList.vue
 
 ## US4 : vers le contact
-- [ ] T007 [US4] Repère après la FAQ, menu effacé, retrait du panneau ; e2e
+- [x] T007 [US4] Repère après la FAQ, menu effacé, retrait du panneau ; e2e
 
 ## Finition
 - [ ] T008 Tailles, thèmes, contrastes, README, guide

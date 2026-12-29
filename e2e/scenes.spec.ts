@@ -96,6 +96,8 @@ test('IA : sans script, toutes les fiches sont lisibles', async ({ browser }) =>
   const page = await browser.newPage({ javaScriptEnabled: false })
   await page.goto('/')
   await expect(page.locator('#ia .orc-card:visible')).toHaveCount(await page.locator('#ia .orc-node').count())
+  // Les fiches ne débordent pas sur la suite de la section.
+  expect(await page.locator('#ia').evaluate(el => el.querySelector('.orc-card:last-child')!.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom)).toBe(true)
   await page.close()
 })
 
@@ -111,3 +113,22 @@ test('Stack : descriptions et « En clair » sans survol ; les outils employés 
   await expect(card('LARAVEL')).toHaveClass(/lit/)
   await expect(card('DOCKER')).not.toHaveClass(/lit/)
 })
+
+for (const [label, viewport, menu] of [
+  ['ordinateur', { width: 1280, height: 720 }, '.nav'],
+  ['mobile', { width: 390, height: 844 }, '.nav-toggle'],
+] as const) {
+  test(`Fin de page (${label}) : le filet mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport })
+    await open(page)
+    await expect(page.locator('.guide')).toBeAttached()
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    await expect(page.locator(menu)).toHaveAttribute('inert', '')
+    await expect(page.locator(menu)).toBeHidden()
+    await expect(page.locator('.theme-toggle')).toBeVisible()
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(page.locator(menu)).toBeVisible()
+    await expect(page.locator(menu)).not.toHaveAttribute('inert', '')
+    await page.close()
+  })
+}

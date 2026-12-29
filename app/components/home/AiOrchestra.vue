@@ -145,8 +145,8 @@ onMounted(() => {
 .orc-node:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
 
 /* --- Fiche + illustration --- */
-.orc-panel { min-width: 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); }
-.orc-card { display: grid; grid-template-columns: 5fr 7fr; gap: var(--f4); padding: clamp(14px, 2.4vh, 28px); height: 100%; }
+.orc-panel { display: grid; min-width: 0; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.orc-card { display: grid; grid-template-columns: 5fr 7fr; gap: var(--f4); padding: clamp(14px, 2.4vh, 28px); }
 .orc-card[hidden] { display: none; }
 .orc-txt { display: flex; flex-direction: column; gap: 10px; align-self: center; }
 .orc-k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--iris-soft); }

@@ -87,6 +87,8 @@ const navLinks = [
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
+// Menu effacé quand le pied de page (qui a sa propre navigation) occupe l'écran.
+const navHidden = ref(false)
 const sheetEl = ref<HTMLElement | null>(null)
 const toggleEl = ref<HTMLButtonElement | null>(null)
 // Menu ouvert : seuls le burger et le volet restent atteignables, la page ne défile pas.
@@ -136,6 +138,7 @@ onMounted(() => {
     storyP.value = storyProgress(sectionS.value)
     links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
     const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
+    navHidden.value = revealed > 0.4 && !menuOpen.value
     glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
   }
@@ -353,7 +356,7 @@ provide('smoothScroll', scrollToSection)
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
-    <nav class="nav mono">
+    <nav class="nav mono" :class="{ gone: navHidden }" :inert="navHidden">
       <a
         v-for="l in navLinks" :key="l.id"
         :href="`#${l.id}`" :class="{ active: active === l.id }"
@@ -380,7 +383,7 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Bouton + menu plein écran (mobile uniquement, A6) -->
     <button
-      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen }" type="button"
+      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen, gone: navHidden }" :inert="navHidden" type="button"
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
     <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
@@ -392,7 +395,7 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Rail latéral : miroir décoratif de la nav (aria-hidden), points carrés
          synchronisés au scroll-spy, clic = scroll fluide. Masqué en mobile. -->
-    <aside class="rail" aria-hidden="true">
+    <aside class="rail" :class="{ gone: navHidden }" :inert="navHidden" aria-hidden="true">
       <a
         v-for="l in navLinks" :key="`rail-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" :data-label="l.label"
@@ -454,6 +457,7 @@ provide('smoothScroll', scrollToSection)
       </div>
 
       <FaqSection v-if="c.faq" :faq="c.faq" />
+      <div class="guide" aria-hidden="true" />
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
@@ -659,6 +663,24 @@ provide('smoothScroll', scrollToSection)
   .hold { padding-bottom: 60vh; padding-bottom: 60svh; }
   .hold > .sec { position: sticky; top: 0; }
 }
+.nav.gone, .nav-toggle.gone, .rail.gone { opacity: 0; visibility: hidden; transition: opacity var(--dur-normal), visibility var(--dur-normal); }
+
+/* Filet qui conduit au contact. */
+.guide {
+  position: relative; z-index: 10; width: 1px; height: 26vh; margin: 0 auto; transform-origin: top;
+  background: linear-gradient(180deg, transparent, var(--prime), var(--iris-soft));
+  box-shadow: 0 0 14px var(--prime);
+}
+/* Amélioration progressive : sans `animation-timeline`, le filet est fixe et le panneau reste en place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .guide { animation: guide-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    #stack :deep(.sec-inner) { animation: retreat linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
+  }
+}
+@keyframes guide-grow { from { transform: scaleY(0); } }
+@keyframes retreat { to { transform: scale(.94); opacity: .3; } }
+
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
 /* Footer plus haut que l'écran : viser sa fin ferait sortir nom et e-mail par le haut. */
