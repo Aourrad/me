@@ -53,12 +53,9 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap',
-        },
+        // Polices auto-hébergées (main.css) : les deux sous-ensembles latins dès le premier affichage.
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/space-grotesk-v22-latin.woff2', crossorigin: '' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/geist-mono-v6-latin.woff2', crossorigin: '' },
       ],
     },
     // Transition de page globale (View Transitions gérées via CSS dans main.css)
@@ -69,6 +66,8 @@ export default defineNuxtConfig({
   // etc.) pourront être prerendues au besoin via routeRules.
   routeRules: {
     '/': { prerender: false },
+    // Fichiers versionnés par leur nom : cache d'un an (Nitro le fait déjà pour /_nuxt).
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
   },
 
   typescript: { strict: true },

@@ -42,3 +42,15 @@ test('un X-Forwarded-Host forgé ne change aucune adresse', async ({ request }) 
     expect(body, path).not.toContain('pirate.example')
   }
 })
+
+test('polices servies par le site, aucune requête vers un tiers, cache long', async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  const third: string[] = []
+  page.on('request', (r) => { if (!r.url().startsWith(origin) && r.url().startsWith('http')) third.push(r.url()) })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  expect(third).toEqual([])
+  expect(await page.evaluate(async () => { await document.fonts.ready; return ['16px "Space Grotesk"', '16px "Geist Mono"'].map(f => [...document.fonts].some(x => x.status === 'loaded' && f.includes(x.family.replace(/"/g, '')))) })).toEqual([true, true])
+  const font = await request.get('/fonts/space-grotesk-v22-latin.woff2')
+  expect(font.headers()['cache-control']).toContain('max-age=31536000')
+})

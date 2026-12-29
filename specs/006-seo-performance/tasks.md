@@ -8,7 +8,7 @@
 ## Phase 2: US2 chargement
 
 - [x] T003 [US2] Moteur 3D et Atropos en import différé ; e2e
-- [ ] T004 [US2] Polices auto-hébergées ; mesure du JavaScript initial
+- [x] T004 [US2] Polices auto-hébergées ; mesure du JavaScript initial
 
 ## Phase 3: US3 mesure
 
