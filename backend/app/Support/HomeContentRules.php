@@ -131,10 +131,11 @@ class HomeContentRules
             $data['about']['skills'] = array_map(fn ($s) => [...$s, 'tags' => array_values($s['tags'] ?? [])], $list($data['about']['skills']));
         }
 
-        if (empty($data['faq']['items'])) {
+        // Titre seul : conservé, la validation réclame des questions plutôt que de le perdre.
+        if (empty($data['faq']['items']) && blank($data['faq']['title'] ?? null)) {
             unset($data['faq']);
         } else {
-            $data['faq']['items'] = $list($data['faq']['items']);
+            $data['faq']['items'] = $list($data['faq']['items'] ?? []);
         }
         $data['methode']['steps'] = $list($data['methode']['steps'] ?? []);
         $data['ia']['nodes'] = array_map(fn ($n) => [...$n, 'tags' => array_values($n['tags'] ?? [])], $list($data['ia']['nodes'] ?? []));

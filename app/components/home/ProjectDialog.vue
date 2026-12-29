@@ -27,6 +27,8 @@ function go(n: number, smooth = true) {
   if (!el) return
   current.value = Math.max(0, Math.min(sheets.value.length - 1, n))
   goal = current.value
+  // La diapositive quittée devient inerte : le focus qu'elle porte retomberait sur la page.
+  if (el.contains(document.activeElement)) el.focus({ preventScroll: true })
   el.scrollTo({ left: current.value * el.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'instant' })
 }
 function onScroll() {
@@ -80,9 +82,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppDialog v-if="sheets.length" ref="dialog" label="Fiche projet" @close="onClose" @keydown.left.prevent="go(current - 1)" @keydown.right.prevent="go(current + 1)">
+  <AppDialog v-if="sheets.length" ref="dialog" label="Fiche projet" readable @close="onClose" @keydown.left.prevent="go(current - 1)" @keydown.right.prevent="go(current + 1)">
     <div class="pd">
-      <div ref="track" class="track" @scroll.passive="onScroll" @pointerdown="release" @wheel.passive="release">
+      <div ref="track" class="track" tabindex="-1" @scroll.passive="onScroll" @pointerdown="release" @wheel.passive="release">
         <article v-for="(s, n) in sheets" :key="s.k" class="slide" :inert="mounted && n !== current" :aria-labelledby="`fiche-${s.i}`">
           <span class="k mono">{{ s.k }}</span>
           <h3 :id="`fiche-${s.i}`">{{ s.h }}</h3>
@@ -96,13 +98,13 @@ onMounted(() => {
           <ul class="tools mono" aria-label="Outils">
             <li v-for="t in s.detail.tools" :key="t">{{ t }}</li>
           </ul>
-          <a v-if="linked(s.href)" class="link mono" :href="s.href" data-cursor="Ouvrir">Voir le projet →</a>
+          <a v-if="linked(s.href)" class="link mono" :href="s.href" data-cursor="Ouvrir" @click="dialog?.close()">Voir le projet →</a>
         </article>
       </div>
       <div v-if="sheets.length > 1" class="ctl mono">
-        <button type="button" aria-label="Projet précédent" :disabled="current === 0" @click="go(current - 1)">←</button>
+        <button type="button" aria-label="Projet précédent" :aria-disabled="current === 0" @click="go(current - 1)">←</button>
         <span aria-live="polite">{{ current + 1 }} / {{ sheets.length }}</span>
-        <button type="button" aria-label="Projet suivant" :disabled="current === sheets.length - 1" @click="go(current + 1)">→</button>
+        <button type="button" aria-label="Projet suivant" :aria-disabled="current === sheets.length - 1" @click="go(current + 1)">→</button>
       </div>
     </div>
   </AppDialog>
@@ -121,7 +123,7 @@ p { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 70ch; }
 .link { display: inline-block; margin-top: var(--f4); color: var(--ink); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .ctl { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--f4); padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; letter-spacing: .14em; }
 .ctl button { width: 40px; height: 34px; background: none; border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
-.ctl button:disabled { opacity: .35; }
+.ctl button[aria-disabled="true"] { opacity: .35; }
 .ctl button:focus-visible, .link:focus-visible { outline: 1px solid var(--prime); outline-offset: 3px; }
 @media (scripting: none) {
   .track { flex-direction: column; overflow: visible; }

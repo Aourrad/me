@@ -40,6 +40,26 @@ class HomeContentPageTest extends TestCase
         $this->assertTrue(Validator::make($json, HomeContentRules::rules())->passes());
     }
 
+    public function test_faq_title_without_question_is_refused(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.faq.items', [])
+            ->call('save')
+            ->assertHasErrors(['data.faq.items']);
+    }
+
+    public function test_optional_blocks_can_all_be_emptied(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.faq.title', '')
+            ->set('data.faq.items', [])
+            ->set('data.about.skills', [])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()->assertJsonMissingPath('faq')->assertJsonMissingPath('about.skills');
+    }
+
     public function test_fourth_step_is_refused(): void
     {
         $steps = HomeContentRules::normalize($this->homeFixture())['methode']['steps'];

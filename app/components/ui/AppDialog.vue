@@ -3,7 +3,8 @@
  * Fenêtre modale commune : `<dialog>` natif (focus contenu, Échap, arrière-plan inerte).
  * La page fournit `syncLock` pour figer son défilement tant qu'une fenêtre est ouverte.
  */
-defineProps<{ label: string }>()
+// `readable` : sans script, le contenu reste lisible dans la page.
+defineProps<{ label: string, readable?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const el = ref<HTMLDialogElement | null>(null)
 const box = ref<HTMLElement | null>(null)
@@ -14,7 +15,10 @@ function open() {
   el.value.showModal()
   syncLock()
 }
-const close = () => el.value?.close()
+// Verrou levé tout de suite (l'événement `close` est différé) : un lien peut suivre.
+const close = () => { el.value?.close(); syncLock() }
+// Fermer sur le fond seulement si l'appui y a aussi commencé (sinon : sélection de texte).
+const pressed = shallowRef<EventTarget | null>(null)
 function onClose() { syncLock(); emit('close') }
 onBeforeUnmount(() => { el.value?.close(); syncLock() })
 defineExpose({ open, close, box })
@@ -22,7 +26,7 @@ defineExpose({ open, close, box })
 
 <template>
   <!-- Clic sur le fond : la cible est le dialog lui-même, jamais son contenu. -->
-  <dialog ref="el" class="modal" :aria-label="label" data-lenis-prevent @close="onClose" @click="$event.target === el && close()">
+  <dialog ref="el" class="modal" :aria-label="label" data-lenis-prevent @close="onClose" @pointerdown="pressed = $event.target" @click="$event.target === el && pressed === el && close()" :class="{ readable }">
     <div ref="box" class="modal-box">
       <button class="modal-x mono" type="button" data-cursor="Fermer" @click="close">Fermer ✕</button>
       <slot />
@@ -50,7 +54,7 @@ defineExpose({ open, close, box })
 }
 /* Sans script, les fenêtres ne s'ouvrent pas : leur texte reste dans la page. */
 @media (scripting: none) {
-  .modal { display: flex; position: static; width: 100%; max-height: none; margin-top: var(--f5); }
+  .modal.readable { display: flex; position: static; width: 100%; max-height: none; margin-top: var(--f5); }
   .modal-x { display: none; }
 }
 </style>

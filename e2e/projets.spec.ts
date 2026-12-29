@@ -55,6 +55,18 @@ test('fiche à la souris : clic sur la carte, molette sans effet sur la page, cl
   await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
 })
 
+test('flèches : le focus reste dans la fenêtre quand la diapositive quittée le portait', async ({ page }) => {
+  await open(page)
+  await more(page, 0).click()
+  await dialog(page).locator('.track').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog(page)).toContainText('3 / 3')
+  // Appui dans la fiche, relâchement sur le fond : la fenêtre reste ouverte.
+  await page.mouse.move(640, 300); await page.mouse.down(); await page.mouse.move(5, 5); await page.mouse.up()
+  await expect(dialog(page)).toBeVisible()
+})
+
 test('lancer une carte n’ouvre pas sa fiche', async ({ page }) => {
   await open(page)
   const box = (await page.locator('#projets .card').first().boundingBox())!
@@ -106,4 +118,17 @@ test('FAQ : après la Stack, hors menu, réponses dans le HTML serveur, dépliab
   await q.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('#faq details').first()).toHaveAttribute('open', '')
+})
+
+test('dans la FAQ : ↓ continue vers le bas, ↑ revient à la Stack', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await page.locator('#faq').evaluate(el => el.scrollIntoView())
+  await expect(page.locator('.nav a.active')).toHaveText('Stack')
+  const at = await page.evaluate(() => scrollY)
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(at)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.locator('#faq').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(await page.evaluate(() => innerHeight * 0.9))
 })

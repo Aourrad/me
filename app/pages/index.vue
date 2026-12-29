@@ -225,10 +225,11 @@ onMounted(() => {
   // rootMargin -50%/-50% réduit la zone d'observation à une ligne au milieu ;
   // une seule section pleine hauteur la traverse à la fois.
   const spy = new IntersectionObserver(
-    (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id }),
+    // La FAQ, hors menu, prolonge la dernière section.
+    (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id === 'faq' ? 'stack' : e.target.id }),
     { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
   )
-  navLinks.forEach(l => { const el = document.getElementById(l.id); if (el) spy.observe(el) })
+  for (const id of [...navLinks.map(l => l.id), 'faq']) { const el = document.getElementById(id); if (el) spy.observe(el) }
   onBeforeUnmount(() => spy.disconnect())
 
   // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
@@ -260,8 +261,13 @@ onMounted(() => {
     const tag = (e.target as HTMLElement | null)?.tagName ?? ''
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
     const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
-    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
-    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
+    // La FAQ suit la dernière section du menu : une fois dedans, ↓ défile normalement et ↑ revient à la Stack.
+    const inFaq = (document.getElementById('faq')?.getBoundingClientRect().top ?? Infinity) < innerHeight / 2
+    if (e.key === 'ArrowDown' || e.key === 'j') {
+      if (inFaq) return
+      e.preventDefault(); goToIndex(here + 1)
+    }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(inFaq ? here : here - 1) }
     else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
   }
   window.addEventListener('keydown', onKey)
