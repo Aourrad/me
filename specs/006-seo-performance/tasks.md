@@ -20,4 +20,4 @@
 
 ## Phase 5
 
-- [ ] T007 README, guide de saisie, vérifications
+- [x] T007 README, guide de saisie, vérifications

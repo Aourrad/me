@@ -22,6 +22,9 @@ Build : `npm run build && npm run preview`. Typecheck : `npm run typecheck`.
 
 Production : fournir `APP_URL`, `APP_KEY`, `DB_PASSWORD`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans un `.env` racine non commité (voir `backend/README.md`, « Production »).
 
+**Référencement et mesure** (`specs/006-seo-performance/guide.md`) : adresse publique saisie dans
+l'admin, `/robots.txt`, `/sitemap.xml`, et Umami facultatif (`--profile stats`).
+
 ## Structure (Nuxt 4)
 
 ```
@@ -58,7 +61,8 @@ avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`
 
 **Champs facultatifs** (`specs/004-contenu-projets/data-model.md`) : `about.skills` (domaines),
 `projets.items[].detail` (fiche en fenêtre modale, avec `schema` : `sso`, `cicd` ou `rag`), `faq` et
-`stack.items[].plain` (« En clair », `specs/005-scenes/`).
+`stack.items[].plain` (« En clair », `specs/005-scenes/`), `site.url` et `site.googleVerification`
+(onglet « Référencement », `specs/006-seo-performance/`).
 Absents : rien n'est affiché. Une carte avec fiche ouvre la fiche ; son lien y est repris.
 
 **Liens des cartes projets** : une carte n'est cliquable que si sa destination existe
