@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Page;
 use App\Support\HomeContentRules;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /** Ajoute au contenu en base les champs apparus dans la source, sans jamais rien remplacer. */
@@ -16,7 +17,13 @@ class ImportContent extends Command
 
     public function handle(): int
     {
-        $page = Page::where('slug', 'home')->first();
+        // Lecture, fusion et écriture sous le même verrou : pas d'enregistrement admin écrasé entre-temps.
+        return DB::transaction(fn () => $this->import());
+    }
+
+    private function import(): int
+    {
+        $page = Page::where('slug', 'home')->lockForUpdate()->first();
         if (! $page?->sections) {
             $this->error('Aucun contenu en base : lancer d’abord le seed.');
 
@@ -69,13 +76,14 @@ class ImportContent extends Command
             $added[] = 'about.skills';
         }
 
-        foreach (['projets' => 'detail', 'stack' => 'plain'] as $section => $field) {
-            $known = array_column($source[$section]['items'], $field, 'k');
+        // Le `k` d'un projet n'est que son rang (« PROJET · 01 ») : seul le titre l'identifie.
+        foreach (['projets' => ['detail', 'h'], 'stack' => ['plain', 'k']] as $section => [$field, $id]) {
+            $known = array_column($source[$section]['items'], $field, $id);
             foreach ($content[$section]['items'] ?? [] as $i => $item) {
-                $k = $item['k'] ?? '';
-                if (! isset($item[$field]) && isset($known[$k])) {
-                    $content[$section]['items'][$i][$field] = $known[$k];
-                    $added[] = "$section.items[$k].$field";
+                $key = $item[$id] ?? '';
+                if (! isset($item[$field]) && isset($known[$key])) {
+                    $content[$section]['items'][$i][$field] = $known[$key];
+                    $added[] = "$section.items[$key].$field";
                 }
             }
         }

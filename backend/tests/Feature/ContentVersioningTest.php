@@ -72,6 +72,17 @@ class ContentVersioningTest extends TestCase
         $this->assertSame(2, $page->refresh()->content_version);
     }
 
+    public function test_import_never_gives_a_detail_to_another_project(): void
+    {
+        $old = $this->oldContent();
+        $old['projets']['items'][0]['h'] = 'Un autre projet à la même place';
+        $page = $this->home($old);
+
+        $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
+
+        $this->assertArrayNotHasKey('detail', $page->refresh()->sections['projets']['items'][0]);
+    }
+
     public function test_import_is_refused_when_the_result_would_be_invalid(): void
     {
         $broken = $this->oldContent();
@@ -119,7 +130,8 @@ class ContentVersioningTest extends TestCase
         $revision = ContentRevision::create(['page_id' => $page->id, 'version' => 1, 'sections' => ['about' => []], 'reason' => 'save']);
         $this->actingAs(User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => 'secret']));
 
-        Livewire::test(HomeContent::class)->callAction('restore', data: ['revision' => $revision->id]);
+        Livewire::test(HomeContent::class)->callAction('restore', data: ['revision' => $revision->id])
+            ->assertNotified('Version invalide, rien n’est restauré');
 
         $this->assertEquals($this->source, $page->refresh()->sections);
     }

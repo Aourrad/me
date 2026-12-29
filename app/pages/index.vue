@@ -209,6 +209,7 @@ onMounted(() => {
   }
 
   // Le navigateur a rejoint l'ancre de l'URL avant la marge du pied de page et l'allongement des sections.
+  // Le navigateur a rejoint l'ancre de l'URL avant la marge du pied de page et l'allongement des sections.
   if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
 
   // Éléments magnétiques (B3) : le CTA et les liens de nav sont attirés vers le

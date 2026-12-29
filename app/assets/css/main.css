@@ -200,5 +200,7 @@ body { overflow-x: hidden; }
 
 /* Mobile : les particules passent derrière les surtitres ; voile local plutôt que moins de particules. */
 @media (max-width: 760px) {
-  main .kicker { background: var(--bg); box-shadow: 0 0 16px 10px var(--bg); }
+  .content main .kicker { background: var(--bg); box-shadow: 0 0 16px 10px var(--bg); }
+  /* Cartes translucides : un fond sous leur dégradé, les particules ne traversent plus le texte. */
+  #about .skills > li, #projets .card, #ia .orc-panel { background-color: var(--bg); }
 }

@@ -37,7 +37,7 @@ L'ancien test « Fin de page » utilisait `toBeInViewport`, qui passe même sur 
 **Mesuré** (5e centile des pixels de fond, 360, 390 et 760 px, 2 thèmes) : seuls les surtitres chutaient à cause
 des particules (1,4 à 3,6 en clair ; corrects calque 3D masqué). Avec un fond plein sous 760 px, ils passent tous.
 Restent quelques textes entre 3,6 et 4,4 (petits libellés gris, cartes) et deux libellés du schéma Méthode
-(1,0 à 2,7, identiques sans calque 3D, non vérifiés à l'œil) : hors de ce défaut.
+(1,0 à 2,7 à la mesure, lisibles à la capture). Les cartes translucides laissaient aussi passer les particules : fond opaque sous 760 px.
 
 **Hors lot (préexistant)** : au retour d'un article, la position n'est pas restaurée quand la machine est chargée
 (`motion.spec.ts`, « la position est restaurée » : 8 échecs sur 10 à 4 processus, avant comme après ce lot ;
