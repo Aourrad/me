@@ -14,5 +14,5 @@ export async function publicOrigin(event: H3Event): Promise<string> {
   const home = base
     ? await $fetch<{ site?: { url?: string } }>(`${base}/api/v1/home`, { signal: AbortSignal.timeout(1500), retry: 0 }).catch(() => null)
     : null
-  return siteOrigin(home?.site?.url, getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin)
+  return siteOrigin(home?.site?.url, getRequestURL(event, { xForwardedHost: false, xForwardedProto: true }).origin)
 }

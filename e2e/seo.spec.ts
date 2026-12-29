@@ -25,3 +25,20 @@ test('robots et plan du site', async ({ request, baseURL }) => {
   expect(xml).toContain(`<loc>${origin}/parcours</loc>`)
   expect(xml).not.toContain('/articles/')
 })
+
+test('le moteur 3D n’est pas dans le chargement initial, puis s’affiche', async ({ page, request }) => {
+  const html = await (await request.get('/')).text()
+  const initial = [...html.matchAll(/<(?:script[^>]+src|link rel="modulepreload"[^>]+href)="(\/_nuxt\/[^"]+\.js)"/g)].map(m => m[1]!)
+  expect(initial.length).toBeGreaterThan(0)
+  // `WebGLRenderer` ne figure que dans three et dans le moteur.
+  for (const url of initial) expect(await (await request.get(url)).text(), url).not.toContain('THREE.WebGLRenderer')
+  await page.goto('/')
+  await expect(page.locator('.gl-layer canvas.gl')).toBeAttached()
+})
+
+test('un X-Forwarded-Host forgé ne change aucune adresse', async ({ request }) => {
+  for (const path of ['/', '/parcours', '/sitemap.xml', '/robots.txt']) {
+    const body = await (await request.get(path, { headers: { 'x-forwarded-host': 'pirate.example' } })).text()
+    expect(body, path).not.toContain('pirate.example')
+  }
+})
