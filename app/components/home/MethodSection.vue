@@ -154,9 +154,7 @@ onMounted(() => {
 .steps p { font-size: 13px; line-height: 1.5; color: var(--ink-dim); }
 .steps li.on b { color: var(--ink); }
 .steps li.on p { color: var(--muted); }
-.skip-scene { align-self: flex-end; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
-.skip-scene:hover, .skip-scene:focus-visible { color: var(--ink); }
-.skip-scene:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
+.skip-scene { align-self: flex-end; }
 
 /* Écran bas : le schéma garde l'essentiel. */
 @media (min-width: 861px) and (max-height: 800px) {

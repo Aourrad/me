@@ -155,3 +155,8 @@ body { overflow-x: hidden; }
   animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Lien « Passer cette scène » des sections épinglées (Méthode, IA). */
+.skip-scene { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
+.skip-scene:hover, .skip-scene:focus-visible { color: var(--ink); }
+.skip-scene:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }

@@ -440,7 +440,7 @@ provide('smoothScroll', scrollToSection)
       <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
 
       <SectionBlock
-        id="ia" :reveal-at="3.8" kicker="§04 · IA"
+        id="ia" pin :reveal-at="3.8" kicker="§04 · IA"
         :title="c.ia.title" :lead="c.ia.lead"
       >
         <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
@@ -646,20 +646,12 @@ provide('smoothScroll', scrollToSection)
 .cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
-/* Section IA : tient dans UN écran. Hauteur = viewport, en-tête en haut (sous
-   la nav), la carte (AiOrchestra) prend la hauteur restante. Titre et
-   espacements indexés sur la hauteur ; le chapô disparaît si elle manque. */
-#ia {
-  height: 100vh; height: 100svh; min-height: 0; justify-content: flex-start;
-  padding-top: clamp(76px, 12vh, 112px); padding-bottom: clamp(16px, 4vh, 55px);
-}
+/* Section IA : épinglée (SectionBlock `pin`), titre et espacements indexés sur la hauteur. */
 #ia :deep(.kicker) { margin-bottom: clamp(8px, 1.6vh, 21px); }
-#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 22ch; }
+#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 28ch; }
 #ia :deep(.lead) { margin-top: clamp(8px, 1.4vh, 21px); }
-/* Écran bas ou étroit : l’intro cède sa place au schéma (le panneau décrit déjà le nœud actif). */
-@media (max-height: 760px), (max-width: 760px) { #ia :deep(.lead) { display: none; } }
-/* Écrans très bas (mobile paysage) : on rend la hauteur libre plutôt que d'écraser. */
-@media (max-height: 520px) { #ia { height: auto; } }
+/* Écran bas : l’intro cède sa place à la scène. */
+@media (min-width: 861px) and (max-height: 860px) { #ia :deep(.lead) { display: none; } }
 /* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
    affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
 .hold { height: 160vh; height: 160svh; }

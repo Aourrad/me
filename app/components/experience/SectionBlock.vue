@@ -18,14 +18,16 @@ const props = withDefaults(defineProps<{
   cursorColor?: string
   /** Position `s` (espace sections) à partir de laquelle le texte se pose. */
   revealAt?: number
-}>(), { align: 'l', revealAt: 0 })
+  /** Scène défilée : la section s'allonge et son contenu reste à l'écran. */
+  pin?: boolean
+}>(), { align: 'l', revealAt: 0, pin: false })
 
 const titleEl = ref<HTMLElement | null>(null)
 const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 </script>
 
 <template>
-  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, anim, entered }]">
+  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin, anim, entered }]">
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <h2 ref="titleEl" class="title">{{ title }}</h2>
@@ -42,6 +44,13 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 }
 .al-r { align-items: flex-end; text-align: right; }
 .al-c { align-items: center; text-align: center; }
+@media (min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .sec.pin { display: block; height: 300vh; height: 300svh; padding-block: 0; }
+  .sec.pin .sec-inner {
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; height: 100svh;
+    padding: clamp(76px, 12vh, 112px) 0 clamp(16px, 4vh, 55px);
+  }
+}
 /* Par défaut le wrapper est transparent (display:contents → aucun impact layout).
    En mode inversé (B4), il devient un panneau clair opaque : temps fort de
    contraste, texte sombre, zéro border-radius. Le canvas reste visible autour. */

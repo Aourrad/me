@@ -5,8 +5,8 @@
 - [x] T002 [US1] MethodSection.vue
 
 ## US2 : question à l'assistant
-- [ ] T003 [US2] Storyline et réseau : test/storyline.spec.ts puis storyline.ts
-- [ ] T004 [US2] e2e IA ; SectionBlock `pin`, AiOrchestra.vue
+- [x] T003 [US2] Storyline et réseau : test/storyline.spec.ts puis storyline.ts
+- [x] T004 [US2] e2e IA ; SectionBlock `pin`, AiOrchestra.vue
 
 ## US3 : outils
 - [ ] T005 [US3] `stack.items[].plain` : fixtures, garde, règles, Filament, tests

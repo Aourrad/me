@@ -27,6 +27,7 @@ describe('storyProgress', () => {
     expect(storyProgress(2)).toBeCloseTo(0.5) // constellations (Projets)
     expect(storyProgress(3)).toBeCloseTo(0.75) // grille formée au début de la Méthode, là où arrive le menu
     expect(storyProgress(4)).toBeCloseTo(0.75) // IA : grille
+    expect(storyProgress(4.75)).toBeCloseTo(0.75) // tenue pendant toute la scène IA épinglée
     expect(storyProgress(5)).toBe(1) // tore (Stack)
   })
   it('reste dans [0,1], monotone, et borné hors table', () => {
@@ -45,7 +46,7 @@ describe('storyProgress', () => {
 })
 
 describe('linksAmount (réseau, section IA seule)', () => {
-  it('monte à 3,8, tient, puis est éteint à 4,6', () => {
-    expect([3.5, 3.8, 3.9, 4, 4.3, 4.5, 4.6, 5].map(s => +linksAmount(s).toFixed(2))).toEqual([0, 0, 0.5, 1, 1, 0.5, 0, 0])
+  it('monte à 3,8, couvre l’épinglage, puis est éteint à 4,85', () => {
+    expect([3.5, 3.8, 3.9, 4, 4.3, 4.65, 4.75, 4.85, 5].map(s => +linksAmount(s).toFixed(2))).toEqual([0, 0, 0.5, 1, 1, 1, 0.5, 0, 0])
   })
 })

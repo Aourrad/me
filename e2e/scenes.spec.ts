@@ -41,3 +41,60 @@ test('Méthode : en mobile, pas d’épinglage et aucun débordement', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.close()
 })
+
+const node = '#ia .orc-node[aria-pressed="true"]'
+const nodeIndex = (page: Page) => page.locator(node).evaluate(el => [...el.closest('ol')!.querySelectorAll('.orc-node')].indexOf(el))
+const pinned = (page: Page) => page.locator('#ia .sec-inner')
+
+test('IA : les étapes suivent le défilement, avec le bloc d’architecture et la mention « Exemple »', async ({ page }) => {
+  await open(page)
+  const count = await page.locator('#ia .orc-node').count()
+  for (const i of [0, 1, 2, count - 1]) {
+    await scrollScene(page, 'ia', (i + 0.5) / count)
+    await expect.poll(() => nodeIndex(page)).toBe(i)
+    await expect(page.locator('#ia .orc-card.on')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#ia .orc-card.on .orc-demo')).toContainText('Exemple')
+  }
+  await scrollScene(page, 'ia', 1.5 / count)
+  await expect(page.locator('#ia .arch li.on')).toContainText(['Documents', 'Index', 'Recherche'])
+  await expect(pinned(page)).toHaveCSS('position', 'sticky')
+  expect(await page.locator('#ia').innerText()).not.toMatch(/\d\s?(ms|€|%)/)
+})
+
+test('IA : choisir une étape défile jusqu’à elle ; « Passer » mène à la Stack', async ({ page }) => {
+  await open(page)
+  await scrollScene(page, 'ia', 0.01)
+  await page.locator('#ia .orc-node').nth(3).click()
+  await page.waitForTimeout(2000)
+  expect(await nodeIndex(page)).toBe(3)
+  const skip = page.locator('#ia .skip-scene')
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => page.locator('#stack').evaluate(el => Math.abs(Math.round(el.getBoundingClientRect().top))), { timeout: 20000 }).toBeLessThan(3)
+})
+
+for (const [label, options] of [
+  ['mobile', { viewport: { width: 360, height: 640 } }],
+  ['mouvement réduit', { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' as const }],
+] as const) {
+  test(`IA : ${label}, sans épinglage, l’étape choisie s’affiche`, async ({ browser }) => {
+    const page = await browser.newPage(options)
+    await open(page)
+    await expect(pinned(page)).not.toHaveCSS('position', 'sticky')
+    await expect(page.locator('#ia .skip-scene')).toBeHidden()
+    const third = page.locator('#ia .orc-node').nth(2)
+    await third.click()
+    await expect(third).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#ia .orc-card.on')).toBeVisible()
+    await expect(page.locator('#ia .orc-card:visible')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(options.viewport.width)
+    await page.close()
+  })
+}
+
+test('IA : sans script, toutes les fiches sont lisibles', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto('/')
+  await expect(page.locator('#ia .orc-card:visible')).toHaveCount(await page.locator('#ia .orc-node').count())
+  await page.close()
+})
