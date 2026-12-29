@@ -27,9 +27,9 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        // Les seeders de démonstration réécrivent à chaque passage : jamais en production.
         $this->call([
-            ArticleSeeder::class,
-            PageSeeder::class,
+            ...app()->environment('production') ? [] : [ArticleSeeder::class, PageSeeder::class],
             HomeContentSeeder::class,
         ]);
     }
