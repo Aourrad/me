@@ -345,16 +345,6 @@ test('au repos : grain figé, scan joué une fois, wordmark sans boucle', async 
   expect((await style('.bp-live'))[0]).toBe('none')
 })
 
-test('la lecture automatique IA est suspendue au survol', async ({ page }) => {
-  await open(page)
-  await jump(page, 'ia')
-  await page.locator('#ia .orc-panel').hover()
-  const on = () => page.locator('#ia .orc-card.on h3').textContent()
-  const first = await on()
-  await page.waitForTimeout(4500)
-  expect(await on()).toBe(first)
-})
-
 test('au clavier, la carte projet prend zoom, bordure et flèche', async ({ page }) => {
   await open(page)
   await jump(page, 'projets')

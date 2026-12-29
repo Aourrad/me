@@ -92,7 +92,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }
 
   test(`« Me contacter » montre le nom et l'e-mail à ${viewport.width}x${viewport.height}`, async ({ browser }) => {
     const { ctx, page } = await openHome(browser, viewport)
-    await page.getByRole('link', { name: 'Me contacter' }).click()
+    await page.locator('#hero').getByRole('link', { name: 'Me contacter' }).click()
     for (const sel of ['.ftr-word', '.ftr-mail']) {
       await expect.poll(() => page.locator(sel).evaluate(visible), { message: sel }).toBe(true)
     }

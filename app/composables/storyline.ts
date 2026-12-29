@@ -29,7 +29,7 @@ export const STORY: ReadonlyArray<readonly [s: number, p: number]> = [
   [0, 0], [0.3, 0],
   [0.9, 0.25], [1.5, 0.25],
   [1.95, 0.5], [2.4, 0.5],
-  [3, 0.75], [4.6, 0.75],
+  [3, 0.75], [4.75, 0.75],
   [5, 1],
 ]
 
@@ -46,7 +46,7 @@ export function storyProgress(s: number): number {
   return end[1]
 }
 
-/** Intensité du réseau neuronal (0..1) : section IA seule, éteint à s = 4,6. */
+/** Intensité du réseau neuronal (0..1) : section IA seule, éteint à s = 4,85. */
 export function linksAmount(s: number): number {
-  return Math.max(0, Math.min(1, (s - 3.8) / 0.2, (4.6 - s) / 0.2))
+  return Math.max(0, Math.min(1, (s - 3.8) / 0.2, (4.85 - s) / 0.2))
 }

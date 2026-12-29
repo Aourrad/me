@@ -78,6 +78,20 @@ class HomeContentPageTest extends TestCase
         $this->getJson('/api/v1/home')->assertOk()->assertJsonMissingPath('faq')->assertJsonMissingPath('about.skills');
     }
 
+    public function test_emptied_plain_wording_is_left_out(): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        $item = array_key_first($page->get('data.stack.items'));
+
+        $page->set("data.stack.items.$item.plain", '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertOk()
+            ->assertJsonMissingPath('stack.items.0.plain')
+            ->assertJsonPath('stack.items.1.plain', $this->homeFixture()['stack']['items'][1]['plain']);
+    }
+
     public function test_fourth_step_is_refused(): void
     {
         $steps = HomeContentRules::normalize($this->homeFixture())['methode']['steps'];

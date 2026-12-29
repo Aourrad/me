@@ -87,6 +87,8 @@ const navLinks = [
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
+// Menu effacé quand le pied de page (qui a sa propre navigation) occupe l'écran.
+const navHidden = ref(false)
 const sheetEl = ref<HTMLElement | null>(null)
 const toggleEl = ref<HTMLButtonElement | null>(null)
 // Menu ouvert : seuls le burger et le volet restent atteignables, la page ne défile pas.
@@ -136,6 +138,7 @@ onMounted(() => {
     storyP.value = storyProgress(sectionS.value)
     links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
     const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
+    navHidden.value = revealed > 0.4 && !menuOpen.value
     glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
     if (footerH.value > 0 && y > fullMax - footerH.value * 0.8) footerRevealed.value = true
   }
@@ -329,6 +332,12 @@ function goToIndex(i: number) {
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.
 // Fallback natif conservé si Lenis absent (prefers-reduced-motion).
 provide('smoothScroll', scrollToSection)
+// Saut vers une position : passe par Lenis, sinon un saut du menu encore en cours l'emporterait.
+provide('jumpToY', (y: number) => {
+  pending = null
+  if (lenis) jumpTo(y)
+  else window.scrollTo({ top: y })
+})
 </script>
 
 <template>
@@ -353,7 +362,7 @@ provide('smoothScroll', scrollToSection)
     <!-- Barre de progression de scroll : largeur = progress (0..1) -->
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
-    <nav class="nav mono">
+    <nav class="nav mono" :class="{ gone: navHidden }" :inert="navHidden">
       <a
         v-for="l in navLinks" :key="l.id"
         :href="`#${l.id}`" :class="{ active: active === l.id }"
@@ -380,7 +389,7 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Bouton + menu plein écran (mobile uniquement, A6) -->
     <button
-      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen }" type="button"
+      ref="toggleEl" class="nav-toggle" :class="{ open: menuOpen, gone: navHidden }" :inert="navHidden" type="button"
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
     <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
@@ -392,7 +401,7 @@ provide('smoothScroll', scrollToSection)
 
     <!-- Rail latéral : miroir décoratif de la nav (aria-hidden), points carrés
          synchronisés au scroll-spy, clic = scroll fluide. Masqué en mobile. -->
-    <aside class="rail" aria-hidden="true">
+    <aside class="rail" :class="{ gone: navHidden }" :inert="navHidden" aria-hidden="true">
       <a
         v-for="l in navLinks" :key="`rail-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" :data-label="l.label"
@@ -440,7 +449,7 @@ provide('smoothScroll', scrollToSection)
       <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
 
       <SectionBlock
-        id="ia" :reveal-at="3.8" kicker="§04 · IA"
+        id="ia" pin :reveal-at="3.8" kicker="§04 · IA"
         :title="c.ia.title" :lead="c.ia.lead"
       >
         <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
@@ -454,6 +463,10 @@ provide('smoothScroll', scrollToSection)
       </div>
 
       <FaqSection v-if="c.faq" :faq="c.faq" />
+      <div class="to-contact">
+        <span class="guide" aria-hidden="true" />
+        <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
+      </div>
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
@@ -646,25 +659,38 @@ provide('smoothScroll', scrollToSection)
 .cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
-/* Section IA : tient dans UN écran. Hauteur = viewport, en-tête en haut (sous
-   la nav), la carte (AiOrchestra) prend la hauteur restante. Titre et
-   espacements indexés sur la hauteur ; le chapô disparaît si elle manque. */
-#ia {
-  height: 100vh; height: 100svh; min-height: 0; justify-content: flex-start;
-  padding-top: clamp(76px, 12vh, 112px); padding-bottom: clamp(16px, 4vh, 55px);
-}
+/* Section IA : épinglée (SectionBlock `pin`), titre et espacements indexés sur la hauteur. */
 #ia :deep(.kicker) { margin-bottom: clamp(8px, 1.6vh, 21px); }
-#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 22ch; }
+#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 28ch; }
 #ia :deep(.lead) { margin-top: clamp(8px, 1.4vh, 21px); }
-/* Écran bas ou étroit : l’intro cède sa place au schéma (le panneau décrit déjà le nœud actif). */
-@media (max-height: 760px), (max-width: 760px) { #ia :deep(.lead) { display: none; } }
-/* Écrans très bas (mobile paysage) : on rend la hauteur libre plutôt que d'écraser. */
-@media (max-height: 520px) { #ia { height: auto; } }
+/* Écran bas : l’intro cède sa place à la scène. */
+@media (min-width: 861px) and (max-height: 860px) { #ia :deep(.lead) { display: none; } }
 /* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
    affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
-.hold { height: 160vh; height: 160svh; }
-.hold > .sec { position: sticky; top: 0; }
-@media (max-width: 760px) { .hold { height: 140vh; height: 140svh; } }
+/* Épinglée seulement si les cartes tiennent dans l'écran ; ailleurs, défilement ordinaire. */
+@media (min-width: 1024px) and (min-height: 900px) {
+  .hold { padding-bottom: 60vh; padding-bottom: 60svh; }
+  .hold > .sec { position: sticky; top: 0; }
+}
+.nav.gone, .nav-toggle.gone, .rail.gone { opacity: 0; visibility: hidden; transition: opacity var(--dur-normal), visibility var(--dur-normal); }
+
+/* Filet qui conduit au contact. */
+.to-contact { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: var(--f4); padding-bottom: var(--f5); }
+.guide {
+  width: 1px; height: 26vh; transform-origin: top;
+  background: linear-gradient(180deg, transparent, var(--prime), var(--iris-soft));
+  box-shadow: 0 0 14px var(--prime);
+}
+/* Amélioration progressive : sans `animation-timeline`, le filet est fixe et le panneau reste en place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .guide { animation: guide-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    #stack :deep(.sec-inner) { animation: retreat linear both; animation-timeline: view(); animation-range: exit 40% exit 90%; }
+  }
+}
+@keyframes guide-grow { from { transform: scaleY(0); } }
+@keyframes retreat { to { transform: scale(.94); opacity: .3; } }
+
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
 /* Footer plus haut que l'écran : viser sa fin ferait sortir nom et e-mail par le haut. */

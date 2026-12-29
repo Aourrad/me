@@ -57,7 +57,8 @@ contenu embarqué. Panne, délai > 1500 ms ou contenu invalide → repli complet
 avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
 
 **Champs facultatifs** (`specs/004-contenu-projets/data-model.md`) : `about.skills` (domaines),
-`projets.items[].detail` (fiche en fenêtre modale, avec `schema` : `sso`, `cicd` ou `rag`) et `faq`.
+`projets.items[].detail` (fiche en fenêtre modale, avec `schema` : `sso`, `cicd` ou `rag`), `faq` et
+`stack.items[].plain` (« En clair », `specs/005-scenes/`).
 Absents : rien n'est affiché. Une carte avec fiche ouvre la fiche ; son lien y est repris.
 
 **Liens des cartes projets** : une carte n'est cliquable que si sa destination existe

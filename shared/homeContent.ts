@@ -16,7 +16,7 @@ export type HomeContent = {
   projets: { title: string, lead: string, items: Project[] }
   methode: { title: string, steps: { b: string, p: string }[] }
   ia: { title: string, lead: string, hub: HomeItem, nodes: HomeItem[] }
-  stack: { title: string, items: { k: string, d: string }[] }
+  stack: { title: string, items: { k: string, d: string, plain?: string }[] }
   colophon: { title: string, body: string }
   faq?: { title: string, items: { q: string, a: string }[] }
 }
@@ -50,7 +50,7 @@ const hubItem = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(
 const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && link(x.href)
   && opt(x, 'img', path) && opt(x, 'detail', detail)
 const step = (x: unknown) => isObj(x) && str(x.b, 40) && str(x.p, 300)
-const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160)
+const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160) && opt(x, 'plain', p => str(p, 160))
 
 export function isHomeContent(x: unknown): x is HomeContent {
   if (!isObj(x)) return false

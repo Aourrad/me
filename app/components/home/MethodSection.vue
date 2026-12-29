@@ -1,18 +1,28 @@
 <script setup lang="ts">
 /**
- * Section MÉTHODE : scrollytelling épinglé en 3 étapes (C4). Un blueprint
- * d'architecture s'assemble au fil du scroll ; l'étape suit la position dans
- * la section, via la boucle de scroll partagée (composables/scrollScenes).
+ * Section MÉTHODE : scène épinglée en plein écran. Au défilement, le schéma suit une personne qui se
+ * connecte à un portail (5 temps), reliés aux 3 étapes du contenu.
  */
 const props = defineProps<{ id: string, kicker: string, title: string, steps: { b: string, p: string }[] }>()
 
-// Nom d'étape du HUD, indexé par `step` (3 étapes fixes : le blueprint en dépend).
-// Noms du HUD dérivés des étapes (contenu CMS) ; numéros 01-03 fixés dans le code.
 const stageNames = computed(() => props.steps.map(s => s.b.toUpperCase()))
+// Temps → étape du contenu : cadrage (1), architecture (2 à 4), livraison (5).
+const STEP_OF = [0, 1, 1, 1, 2]
+const NODES = [
+  { beat: 1, name: 'La personne', tech: 'Son besoin', text: 'Qui ouvre le portail, que cherche-t-elle, qu’est-ce qui la bloque ?', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c1-4 4-6 8-6s7 2 8 6' },
+  { beat: 2, name: 'Son navigateur', tech: 'Interface Nuxt / Vue', text: 'Il demande la page du portail.', icon: 'M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01' },
+  { beat: 3, name: 'Vérification d’identité', tech: 'Keycloak', text: 'Une seule connexion confirme qui elle est.', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L15.5 10' },
+  { beat: 4, name: 'Service métier', tech: 'API Laravel / Node.js', text: 'Il contrôle ses droits avant de répondre.', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
+  { beat: 4, name: 'Informations', tech: 'Base de données', text: 'Seul ce qu’elle a le droit de voir est lu.', icon: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0' },
+]
+const DELIVERY = ['Tests automatiques', 'Mise en ligne', 'Surveillance', 'Retour arrière possible']
+
 const root = ref<HTMLElement | null>(null)
-const visual = ref<HTMLElement | null>(null)
-const step = ref(0)
+const beat = ref(1)
+const grow = ref(0)
+const step = computed(() => STEP_OF[beat.value - 1]!)
 const revealed = ref(false)
+const smoothScroll = inject<(e: MouseEvent, target: string) => void>('smoothScroll')
 
 const titleEl = ref<HTMLElement | null>(null)
 useTitleReveal(titleEl, 2.9)
@@ -20,324 +30,163 @@ useTitleReveal(titleEl, 2.9)
 onMounted(() => {
   const el = root.value
   if (!el) return
-  // Boucle de scroll partagée (scrollScenes) : étape = tiers de la progression
-  onBeforeUnmount(addScrollScene(el, (p) => { step.value = Math.min(2, Math.floor(p * 3)) }))
+  onBeforeUnmount(addScrollScene(el, (p) => {
+    beat.value = Math.min(5, Math.floor(p * 5) + 1)
+    grow.value = Math.min(1, p / 0.12)
+  }))
 
-  // Révélation à l'entrée (section haute : 280vh → seuil bas pour déclencher tôt)
   const io = new IntersectionObserver((es, ob) => {
     es.forEach(e => { if (e.isIntersecting) { revealed.value = true; ob.disconnect() } })
-  }, { threshold: 0.1 })
+  }, { threshold: 0.05 })
   io.observe(el)
   onBeforeUnmount(() => io.disconnect())
-
-  // Parallaxe curseur du blueprint : décoratif → off en prefers-reduced-motion.
-  const pv = visual.value
-  if (pv && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const onMove = (e: PointerEvent) => {
-      const r = pv.getBoundingClientRect()
-      pv.style.setProperty('--px', String((e.clientX - r.left) / r.width))
-      pv.style.setProperty('--py', String((e.clientY - r.top) / r.height))
-    }
-    const onLeave = () => { pv.style.setProperty('--px', '.5'); pv.style.setProperty('--py', '.5') }
-    pv.addEventListener('pointermove', onMove)
-    pv.addEventListener('pointerleave', onLeave)
-    onBeforeUnmount(() => {
-      pv.removeEventListener('pointermove', onMove)
-      pv.removeEventListener('pointerleave', onLeave)
-    })
-  }
 })
 </script>
 
 <template>
   <section :id="id" ref="root" class="plan-sec" :class="{ in: revealed }">
     <div class="plan-sticky">
-      <div class="plan-grid">
-        <!-- Blueprint système : schéma d'architecture qui s'assemble au fil
-             des 3 étapes (01 cadrage → 02 architecture → 03 livraison). -->
-        <div
-          ref="visual"
-          class="plan-visual"
-          :class="{ ge1: step >= 1, ge2: step >= 2 }"
-          :style="{ '--step': step }" aria-hidden="true"
-        >
-          <div class="pv-grid" />
-
-          <div class="bp-hud mono">
-            <span>SYS.MAP</span>
-            <span class="bp-stage-name"><i class="bp-live" />{{ stageNames[step] }}</span>
-          </div>
-
-          <svg class="bp-svg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">
-            <!-- liens (tracés progressivement) -->
-            <g class="bp-links" fill="none" stroke-linecap="round">
-              <line class="lnk s2 c-iris" x1="150" y1="150" x2="70" y2="72" pathLength="1" />
-              <line class="lnk s2 c-prime" x1="150" y1="150" x2="230" y2="72" pathLength="1" />
-              <line class="lnk s2 c-blue" x1="150" y1="150" x2="70" y2="228" pathLength="1" />
-              <line class="lnk mesh c-iris" x1="70" y1="72" x2="230" y2="72" pathLength="1" />
-              <line class="lnk s3 c-amber" x1="150" y1="150" x2="230" y2="228" pathLength="1" />
-            </g>
-
-            <!-- impulsion de déploiement (étape 03) -->
-            <circle class="bp-pulse s3" r="2.6" />
-
-            <!-- réticule de cadrage (étape 01) -->
-            <g class="bp-cross s1" fill="none">
-              <path class="ck" d="M110 134 V124 H120" pathLength="1" />
-              <path class="ck" d="M180 124 H190 V134" pathLength="1" />
-              <path class="ck" d="M110 166 V176 H120" pathLength="1" />
-              <path class="ck" d="M190 166 V176 H180" pathLength="1" />
-              <text class="ck-t" x="150" y="118">ISOLÉ</text>
-            </g>
-
-            <!-- nœuds (modules) -->
-            <g class="bp-nodes">
-              <g class="node core s1">
-                <rect x="123" y="135" width="54" height="30" />
-                <text class="nl" x="150" y="149">CORE</text>
-                <text class="ns" x="150" y="158">runtime</text>
-              </g>
-              <g class="node c-iris s2">
-                <rect x="43" y="57" width="54" height="30" />
-                <text class="nl" x="70" y="71">AUTH</text>
-                <text class="ns" x="70" y="80">keycloak</text>
-              </g>
-              <g class="node c-prime s2">
-                <rect x="203" y="57" width="54" height="30" />
-                <text class="nl" x="230" y="71">API</text>
-                <text class="ns" x="230" y="80">gateway</text>
-              </g>
-              <g class="node c-blue s2">
-                <rect x="43" y="213" width="54" height="30" />
-                <text class="nl" x="70" y="227">DATA</text>
-                <text class="ns" x="70" y="236">postgres</text>
-              </g>
-              <g class="node c-amber s3">
-                <rect x="203" y="213" width="54" height="30" />
-                <text class="nl" x="230" y="227">CDN</text>
-                <text class="ns" x="230" y="236">edge</text>
-              </g>
-            </g>
-
-            <!-- ligne de scan -->
-            <line class="bp-scan" x1="16" y1="0" x2="284" y2="0" />
-          </svg>
-
-          <div class="bp-foot mono">
-            <span>NODE {{ step + 1 }}/3</span>
-            <span class="bp-foot-r">{{ step === 2 ? '● DÉPLOYÉ' : '▷ BUILD' }}</span>
-          </div>
-        </div>
-        <div class="plan-copy">
-          <div class="kicker mono">{{ kicker }} · {{ String(step + 1).padStart(2, '0') }} / 03</div>
-          <h2 ref="titleEl" class="plan-title">{{ title }}</h2>
-          <ol class="steps">
-            <li v-for="(s, i) in steps" :key="i" :class="{ on: i === step }">
-              <span class="sn mono">{{ String(i + 1).padStart(2, '0') }}</span>
-              <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
-            </li>
-          </ol>
-        </div>
+      <div class="plan-copy">
+        <div class="kicker mono">{{ kicker }} · {{ String(step + 1).padStart(2, '0') }} / 03</div>
+        <h2 ref="titleEl" class="plan-title">{{ title }}</h2>
       </div>
+
+      <div class="plan-visual" :style="{ '--grow': grow }">
+        <div class="bp-hud mono">
+          <span>SYS.MAP · une connexion au portail</span>
+          <span class="bp-stage-name"><i class="bp-live" />{{ stageNames[step] }}</span>
+        </div>
+        <ol class="map" role="list">
+          <li v-for="n in NODES" :key="n.name" :data-beat="n.beat" :class="{ now: beat === n.beat, done: beat > n.beat }">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="n.icon" /></svg>
+            <b>{{ n.name }}</b>
+            <span class="tech mono">{{ n.tech }}</span>
+            <span class="say">{{ n.text }}</span>
+          </li>
+        </ol>
+        <div class="delivery" data-beat="5" :class="{ now: beat === 5 }">
+          <b class="mono">Mise en service</b>
+          <ul role="list"><li v-for="d in DELIVERY" :key="d">{{ d }}</li></ul>
+        </div>
+        <span class="bp-scan" aria-hidden="true" />
+      </div>
+
+      <ol class="steps">
+        <li v-for="(s, i) in steps" :key="i" :class="{ on: i === step }">
+          <span class="sn mono">{{ String(i + 1).padStart(2, '0') }}</span>
+          <div><b>{{ s.b }}</b><p>{{ s.p }}</p></div>
+        </li>
+      </ol>
+
+      <a class="skip-scene mono" href="#ia" data-cursor="Aller" @click="smoothScroll?.($event, '#ia')">Passer cette scène ↓</a>
     </div>
   </section>
 </template>
 
 <style scoped>
-.kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: var(--f4); }
+.kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--iris-soft); margin-bottom: 10px; }
 .kicker::before { content: ""; width: 34px; height: 1px; background: var(--prime-2); }
-/* Scrollytelling (C4) : la section est haute (3 beats) et son contenu reste
-   épinglé (sticky) le temps qu'on la traverse ; methodStep suit la position. */
-.plan-sec { position: relative; z-index: 10; height: 280vh; }
+.plan-sec { position: relative; z-index: 10; height: 400vh; }
 .plan-sticky {
   position: sticky; top: 0; height: 100vh; height: 100svh;
-  display: flex; align-items: center; padding: var(--f6) var(--gutter);
+  display: flex; flex-direction: column; gap: 14px;
+  padding: clamp(104px, 13vh, 120px) var(--gutter) clamp(10px, 2vh, 34px);
 }
-.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--f6); width: 100%; }
-/* --- Blueprint système (visuel MÉTHODE) ---
-   Panneau « écran » toujours sombre (indépendant du thème, comme un moniteur
-   technique) : un schéma d'architecture s'assemble au fil des 3 étapes.
-   Couleurs neutres fixées en dur (fond sombre imposé) ; accents via tokens. */
-.plan-visual {
-  position: relative; height: 62vh; border: 1px solid var(--line); overflow: hidden;
-  /* Variables locales thémées : écran sombre translucide en dark, blueprint
-     clair translucide en light. Le flou + l'alpha laissent transparaître les
-     particules du canvas derrière (profondeur). */
-  --bp-panel: rgba(5, 7, 14, .70);
-  --bp-glow: rgba(0, 229, 199, .06);
-  --bp-ink: #EAF0F5;
-  --bp-dim: #7E8AA0;
-  --bp-node: rgba(8, 12, 22, .82);
-  --bp-grid: rgba(234, 240, 245, .05);
-  background:
-    radial-gradient(120% 120% at 50% 0%, var(--bp-glow), transparent 55%),
-    var(--bp-panel);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  --px: .5; --py: .5; /* position curseur normalisée (0..1), pilotée en JS */
-  transition: border-color .5s ease, box-shadow .5s ease, background .5s ease,
-    -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease;
-}
-:root[data-theme="light"] .plan-visual {
-  --bp-panel: rgba(240, 243, 248, .55);
-  --bp-glow: rgba(0, 168, 143, .12);
-  --bp-ink: #0C1220;
-  --bp-dim: #55607A;
-  --bp-node: rgba(255, 255, 255, .68);
-  --bp-grid: rgba(12, 18, 32, .07);
-}
-.plan-visual:hover {
-  border-color: rgba(0, 229, 199, .45);
-  box-shadow: inset 0 0 90px rgba(0, 229, 199, .10), 0 24px 70px rgba(0, 0, 0, .30);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-}
-:root[data-theme="light"] .plan-visual:hover {
-  box-shadow: inset 0 0 90px rgba(0, 168, 143, .12), 0 24px 70px rgba(30, 42, 70, .16);
-}
-/* Grille blueprint de fond */
-.pv-grid {
-  position: absolute; inset: 0; opacity: .5; pointer-events: none;
-  background-image: linear-gradient(var(--bp-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
-  background-size: 30px 30px;
-  transition: opacity .5s ease;
-}
-.plan-visual:hover .pv-grid { opacity: .85; }
-/* Halo lumineux qui suit le curseur (conservé) */
-.plan-visual::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  transition: opacity .5s ease; mix-blend-mode: screen;
-  background: radial-gradient(220px 220px at calc(var(--px) * 100%) calc(var(--py) * 100%), rgba(0,229,199,.18), transparent 70%);
-}
-.plan-visual:hover::after { opacity: 1; }
-
-/* En-tête / pied HUD (mono) */
-.bp-hud, .bp-foot {
-  position: absolute; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between;
-  padding: 12px 14px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
-  color: var(--bp-dim); pointer-events: none; transition: color .4s ease;
-}
-.bp-hud { top: 0; } .bp-foot { bottom: 0; }
-.bp-stage-name { color: var(--prime-ink); display: inline-flex; align-items: center; gap: 7px; transition: color .4s ease; }
-.plan-visual.ge2 .bp-stage-name { color: var(--amber); }
-.bp-live { width: 5px; height: 5px; background: currentColor; box-shadow: 0 0 7px currentColor; }
-.plan-visual.ge2 .bp-foot-r { color: var(--prime-ink); }
-
-/* SVG : parallaxe curseur douce */
-.bp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; transition: transform .5s ease-out, filter .5s ease; }
-.plan-visual:hover .bp-svg {
-  transform: translate(calc((var(--px) - .5) * 10px), calc((var(--py) - .5) * 10px));
-  filter: saturate(1.14) brightness(1.07);
-}
-/* Couleurs d'accent (strokes) */
-.c-prime { stroke: var(--prime); } .c-iris { stroke: var(--iris-soft); }
-.c-blue { stroke: var(--prime-2); } .c-amber { stroke: var(--amber); }
-
-/* Liens : tracés au fil des étapes via stroke-dashoffset (pathLength=1) */
-.bp-links .lnk {
-  stroke-width: 1; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset .9s cubic-bezier(.16,1,.3,1), opacity .5s ease;
-}
-.plan-visual.ge1 .lnk.s2 { opacity: .72; stroke-dashoffset: 0; }
-.plan-visual.ge2 .lnk.s3 { opacity: .85; stroke-dashoffset: 0; }
-.lnk.mesh { stroke-dasharray: 2 3; }
-.plan-visual.ge1 .lnk.mesh { opacity: .3; }
-
-/* Réticule de cadrage (étape 01) */
-.bp-cross { opacity: 0; transition: opacity .6s ease; }
-.plan-sec.in .plan-visual .bp-cross.s1 { opacity: 1; }
-.bp-cross .ck {
-  stroke: var(--prime); stroke-width: 1.2; stroke-linecap: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset .8s cubic-bezier(.16,1,.3,1) .1s;
-}
-.plan-sec.in .plan-visual .bp-cross.s1 .ck { stroke-dashoffset: 0; }
-.ck-t { fill: var(--prime); font-family: "Geist Mono", monospace; font-size: 6px; letter-spacing: .22em; text-anchor: middle; }
-
-/* Nœuds (modules) : apparition en scale + fondu */
-.bp-nodes .node {
-  opacity: 0; transform: scale(.72); transform-box: fill-box; transform-origin: center;
-  transition: opacity .5s ease, transform .6s cubic-bezier(.16,1,.3,1);
-}
-.plan-sec.in .plan-visual .node.s1 { opacity: 1; transform: none; }
-.plan-visual.ge1 .node.s2 { opacity: 1; transform: none; }
-.plan-visual.ge2 .node.s3 { opacity: 1; transform: none; }
-.bp-nodes { transition: filter .5s ease; }
-.plan-visual:hover .bp-nodes { filter: drop-shadow(0 0 5px rgba(0, 229, 199, .18)); }
-.bp-nodes rect { fill: var(--bp-node); stroke: var(--prime); stroke-width: 1; transition: fill .4s ease, stroke-width .4s ease; }
-.plan-visual:hover .bp-nodes rect { stroke-width: 1.4; }
-.node.c-iris rect { stroke: var(--iris-soft); }
-.node.c-prime rect { stroke: var(--prime); }
-.node.c-blue rect { stroke: var(--prime-2); }
-.node.c-amber rect { stroke: var(--amber); }
-.bp-nodes .nl { fill: var(--bp-ink); font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; letter-spacing: .08em; text-anchor: middle; transition: fill .4s ease; }
-.bp-nodes .ns { fill: var(--bp-dim); font-family: "Geist Mono", monospace; font-size: 5px; letter-spacing: .1em; text-anchor: middle; text-transform: uppercase; transition: fill .4s ease; }
-.node.core .nl { fill: var(--prime); }
-
-/* Impulsion de déploiement (étape 03) : voyage CORE → CDN en boucle */
-.bp-pulse {
-  fill: var(--amber); opacity: 0; filter: drop-shadow(0 0 4px var(--amber));
-  offset-path: path("M150 150 L230 228");
-}
-.plan-visual.ge2 .bp-pulse { animation: bpDeploy 1.9s cubic-bezier(.5,0,.5,1) infinite; }
-@keyframes bpDeploy { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
-
-/* Ligne de scan (quand la section est active) */
-.bp-scan { stroke: var(--prime); stroke-width: 1; opacity: 0; }
-.plan-sec.in .plan-visual .bp-scan { animation: bpScan 5s ease-in-out 1; }
-@keyframes bpScan {
-  0% { transform: translateY(10px); opacity: 0; }
-  12% { opacity: .35; } 88% { opacity: .35; }
-  100% { transform: translateY(290px); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bp-svg, .bp-links .lnk, .bp-cross .ck, .bp-nodes .node, .bp-cross { transition: none; }
-  .plan-visual:hover .bp-svg { transform: none; }
-  .bp-scan, .plan-visual.ge2 .bp-pulse { animation: none; }
+.plan-title {
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(24px, min(3.2vw, 4.6vh), 44px);
+  letter-spacing: -.03em; line-height: 1.1;
 }
 .plan-title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .plan-title :deep(.word) { display: inline-block; }
-.plan-title {
-  position: relative; z-index: 1;
-  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px);
-  letter-spacing: -.03em; line-height: 1.05; width: max-content; max-width: 100%;
+
+/* --- Schéma --- */
+.plan-visual {
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: 34px var(--f4) var(--f4); border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(6px);
+  transform: scale(calc(.9 + .1 * var(--grow, 1)));
 }
-.steps { list-style: none; margin-top: var(--f5); display: flex; flex-direction: column; gap: var(--f4); }
-.steps li { display: flex; gap: var(--f4); align-items: flex-start; position: relative; padding-left: var(--f4); opacity: 0; transform: translateX(-16px); }
-.plan-sec.in .steps li { transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); opacity: 1; transform: none; }
-.plan-sec.in .steps li:nth-child(1) { transition-delay: .35s; }
-.plan-sec.in .steps li:nth-child(2) { transition-delay: .5s; }
-.plan-sec.in .steps li:nth-child(3) { transition-delay: .65s; }
-/* Mise en avant de l'étape active (C4) : les autres s'estompent */
-.steps li { transition: opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1); }
-.plan-sec.in .steps li.on { opacity: 1; }
-/* Estompées par la couleur, pas par l’opacité : contraste AA conservé. */
-.plan-sec.in .steps li:not(.on) :is(b, p, .sn) { color: var(--ink-dim); }
-.steps li.on .sn { color: var(--prime-ink); text-shadow: 0 0 10px rgba(0,229,199,.6); }
+.bp-hud {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim);
+}
+.bp-stage-name { color: var(--prime-ink); display: inline-flex; align-items: center; gap: 7px; }
+.bp-live { width: 5px; height: 5px; background: currentColor; }
+.map { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
+.map li {
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 12px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink-dim);
+}
+.map li:not(:last-child)::after { content: "→"; position: absolute; left: calc(100% + 6px); top: 50%; translate: 0 -50%; color: var(--ink-dim); }
+.map svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: square; }
+.map b { font-size: 15px; line-height: 1.25; }
+.tech { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.say { font-size: 13px; line-height: 1.5; }
+/* Inactif : estompé par la couleur, pas par l'opacité (contraste AA). */
+.map li.done { color: var(--ink); border-color: color-mix(in srgb, var(--prime) 40%, var(--line)); }
+.map li.done::after { color: var(--prime-ink); }
+.map li.now { color: var(--ink); border-color: var(--prime); box-shadow: 0 0 0 1px var(--prime), 0 0 26px color-mix(in srgb, var(--prime) 24%, transparent); }
+.map li.now svg, .map li.now .tech { color: var(--prime-ink); }
+.delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 10px var(--f4); padding: 10px 12px; border: 1px dashed var(--line); color: var(--ink-dim); }
+.delivery b { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.delivery ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.delivery li { font-size: 13px; padding: 3px 9px; border: 1px solid var(--line); }
+.delivery.now { color: var(--ink); border-color: var(--amber); }
+.delivery.now li { border-color: var(--amber); }
+.bp-scan { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--prime); opacity: 0; pointer-events: none; }
+.plan-sec.in .bp-scan { animation: bpScan 3s ease-in-out 1; }
+@keyframes bpScan { 0% { top: 0; opacity: 0; } 15%, 85% { opacity: .35; } 100% { top: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .map li, .delivery { transition: border-color var(--dur-normal), box-shadow var(--dur-normal), color var(--dur-normal), translate var(--dur-normal) var(--ease-out); }
+  .map li.now { translate: 0 -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-visual { transform: none; }
+  .plan-sec.in .bp-scan { animation: none; }
+}
+
+/* --- Étapes du contenu --- */
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--f4); }
+.steps li { display: flex; gap: 12px; padding-top: 10px; border-top: 2px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.steps li.on { border-color: var(--prime); }
+.sn { flex: none; font-size: 13px; color: var(--prime-ink); }
+.steps b { font-size: 16px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--ink-dim); }
+.steps p { font-size: 13px; line-height: 1.5; color: var(--ink-dim); }
 .steps li.on b { color: var(--ink); }
-/* Le visuel avance légèrement au fil des étapes */
-.plan-visual .pv-grid { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .5s ease; transform: translateY(calc(var(--step, 0) * -7px)); }
-.steps .sn { flex: none; font-size: 13px; color: var(--prime-ink); padding-top: 3px; width: 24px; }
-.steps b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 600; display: block; margin-bottom: 4px; }
-/* Voile de lisibilité derrière les étapes (la sphère traverse cette colonne). */
-.steps { background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 36px 18px color-mix(in srgb, var(--bg) 78%, transparent); }
-.steps p { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 34ch; }
-.steps li::before { content: ""; position: absolute; left: 0; top: 6px; bottom: calc(-1 * var(--f4)); width: 1px; background: linear-gradient(var(--prime), transparent); }
-.steps li:last-child::before { display: none; }
-/* Sans JS, `.in` n'arrive jamais : les étapes restent lisibles. */
-@media (scripting: none) {
-  .steps li { opacity: 1; transform: none; }
-}
-/* Écran bas, section épinglée : des lignes plus longues pour rester sous le menu. */
+.steps li.on p { color: var(--muted); }
+.skip-scene { align-self: flex-end; }
+
+/* Écran bas : le schéma garde l'essentiel. */
 @media (min-width: 861px) and (max-height: 800px) {
-  .steps { margin-top: var(--f4); }
-  .steps p { max-width: 52ch; }
+  .map li { padding: 10px; gap: 4px; }
+  .map b { font-size: 13px; }
+  .say, .steps p { font-size: 12px; line-height: 1.4; }
+  .delivery li { font-size: 12px; }
 }
-@media (max-width: 860px) {
-  /* Mobile : pas d'épinglage, la section reprend un flux normal empilé */
+@media (min-width: 861px) and (max-height: 700px) {
+  .plan-sticky { gap: 8px; }
+  .plan-visual { gap: 8px; padding: 30px 12px 10px; }
+  .map li { padding: 8px; gap: 2px; }
+  .map svg { width: 20px; height: 20px; }
+  .say, .steps p { font-size: 11.5px; line-height: 1.35; }
+  .delivery { padding: 6px 10px; }
+}
+
+/* Mobile, écran bas et sans script : pas d'épinglage, flux empilé, tout est lisible. */
+@media (max-width: 860px), (max-height: 599px) {
   .plan-sec { height: auto; }
-  .plan-sticky { position: static; height: auto; padding: var(--f6) var(--gutter); }
-  .plan-grid { grid-template-columns: minmax(0, 1fr); gap: var(--f5); }
-  .plan-visual { height: 34vh; }
+  .plan-sticky { position: static; height: auto; padding: var(--f6) var(--gutter); gap: var(--f4); }
+  .plan-visual { transform: none; flex: none; }
+  .map { grid-template-columns: minmax(0, 1fr); }
+  .map li:not(:last-child)::after { content: "↓"; left: 50%; top: calc(100% + 3px); translate: -50% 0; }
+  .map li.now { translate: none; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .skip-scene { display: none; }
+}
+@media (scripting: none) {
+  .plan-sec { height: auto; }
+  .plan-sticky { position: static; height: auto; }
+  .plan-visual { transform: none; flex: none; }
+  .skip-scene { display: none; }
 }
 </style>

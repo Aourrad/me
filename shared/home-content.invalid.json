@@ -313,5 +313,7 @@
     "name": "question en double",
     "path": "faq.items.1.q",
     "value": "Sur quels sujets pouvez-vous intervenir ?"
-  }
+  },
+  { "name": "outil : « En clair » vide", "path": "stack.items.0.plain", "value": "" },
+  { "name": "outil : « En clair » trop long", "path": "stack.items.0.plain", "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
 ]
