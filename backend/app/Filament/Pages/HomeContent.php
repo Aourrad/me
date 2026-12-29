@@ -7,6 +7,7 @@ use App\Support\HomeContentRules;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Tabs\Tab;
 use Filament\Forms\Components\TagsInput;
@@ -60,7 +61,16 @@ class HomeContent extends Page implements HasForms
 
         return $form->statePath('data')->schema([
             Tabs::make('Sections')->tabs([
-                Tab::make('À propos')->schema([$title('about.title'), $lead('about.lead')]),
+                Tab::make('À propos')->schema([
+                    $title('about.title'), $lead('about.lead'),
+                    Repeater::make('about.skills')->label('Domaines de compétences (aucun, ou 2 à 6)')->maxItems(6)->reorderable()->defaultItems(0)
+                        ->itemLabel(fn (array $state) => $state['k'] ?? null)
+                        ->schema([
+                            TextInput::make('k')->label('Domaine')->required()->maxLength(40),
+                            Textarea::make('d')->label('Description')->required()->maxLength(200)->rows(2),
+                            TagsInput::make('tags')->label('Outils (6 max, 30 car.)')->rules(['array', 'max:6']),
+                        ]),
+                ]),
                 Tab::make('Projets')->schema([
                     $title('projets.title'), $lead('projets.lead'),
                     Repeater::make('projets.items')->label('Projets')->minItems(1)->maxItems(6)->reorderable()
@@ -71,6 +81,15 @@ class HomeContent extends Page implements HasForms
                             Textarea::make('p')->label('Texte')->required()->maxLength(300)->rows(2),
                             TextInput::make('href')->label('Lien (https://…, /chemin ou #ancre)')->required()->regex(HomeContentRules::LINK),
                             TextInput::make('img')->label('Image (/chemin local, optionnel)')->regex(HomeContentRules::PATH),
+                            Section::make('Fiche détaillée (optionnelle : tout remplir ou tout laisser vide)')->statePath('detail')->collapsed()->schema([
+                                Textarea::make('problem')->label('Problème')->maxLength(400)->rows(3),
+                                Textarea::make('decision')->label('Décision')->maxLength(600)->rows(3),
+                                Textarea::make('result')->label('Résultat')->maxLength(400)->rows(2),
+                                TagsInput::make('tools')->label('Outils (1 à 8, 30 car.)')->rules(['array', 'max:8']),
+                                Select::make('schema')->label('Schéma animé')->options([
+                                    'sso' => 'Connexion unique', 'cicd' => 'Livraison', 'rag' => 'Recherche documentaire',
+                                ]),
+                            ]),
                         ]),
                 ]),
                 Tab::make('Méthode')->schema([
@@ -96,6 +115,15 @@ class HomeContent extends Page implements HasForms
                         ->schema([
                             TextInput::make('k')->label('Nom')->required()->maxLength(24),
                             TextInput::make('d')->label('Description (survol)')->required()->maxLength(160),
+                        ]),
+                ]),
+                Tab::make('Questions fréquentes')->schema([
+                    TextInput::make('faq.title')->label('Titre')->maxLength(120),
+                    Repeater::make('faq.items')->label('Questions (8 max)')->maxItems(8)->reorderable()->defaultItems(0)
+                        ->itemLabel(fn (array $state) => $state['q'] ?? null)
+                        ->schema([
+                            TextInput::make('q')->label('Question')->required()->maxLength(160),
+                            Textarea::make('a')->label('Réponse')->required()->maxLength(600)->rows(3),
                         ]),
                 ]),
                 Tab::make('Colophon')->schema([
@@ -136,7 +164,7 @@ class HomeContent extends Page implements HasForms
         $node = $this->data;
         $path = [];
 
-        foreach (explode('.', preg_replace('/(\.tags)\.\d+$/', '$1', Str::after($key, 'data.'))) as $segment) {
+        foreach (explode('.', preg_replace('/(\.(?:tags|tools))\.\d+$/', '$1', Str::after($key, 'data.'))) as $segment) {
             if (is_numeric($segment)) {
                 $segment = array_keys($node)[$segment];
             }

@@ -362,7 +362,7 @@ test('au clavier, la carte projet prend zoom, bordure et flèche', async ({ page
   await page.evaluate(() => {
     const data = (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$nuxt._asyncData.home.data
     const store = data.value
-    const items = store.content.projets.items.map((it: object, i: number) => i ? it : { ...it, href: 'https://example.org' })
+    const items = store.content.projets.items.map((it: object, i: number) => i ? it : { ...it, href: 'https://example.org', detail: undefined })
     data.value = { ...store, content: { ...store.content, projets: { ...store.content.projets, items } } }
   })
   const card = page.locator('#projets a.card')
@@ -547,6 +547,12 @@ test('changer la préférence à chaud conserve la position de défilement', asy
 test('carte sans destination : ni lien, ni curseur « ouvrir », ni zoom', async ({ page }) => {
   await open(page)
   await jump(page, 'projets')
+  await page.evaluate(() => {
+    const data = (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$nuxt._asyncData.home.data
+    const { content } = data.value
+    data.value = { ...data.value, content: { ...content, projets: { ...content.projets, items: content.projets.items.map((it: object) => ({ ...it, detail: undefined })) } } }
+  })
+  await page.waitForTimeout(1500)
   const cards = page.locator('#projets .card')
   await expect(cards).toHaveCount(3)
   await expect(page.locator('#projets a, #projets .card[href], #projets .card[tabindex], #projets [data-cursor], #projets .card .parrow')).toHaveCount(0)
@@ -561,7 +567,7 @@ const linkFirstCard = async (page: Page, href: string) => {
   await page.evaluate((href) => {
     const data = (document.querySelector('#__nuxt') as any).__vue_app__.config.globalProperties.$nuxt._asyncData.home.data
     const { content } = data.value
-    const items = content.projets.items.map((it: object, i: number) => i ? it : { ...it, href })
+    const items = content.projets.items.map((it: object, i: number) => i ? it : { ...it, href, detail: undefined })
     data.value = { ...data.value, content: { ...content, projets: { ...content.projets, items } } }
   }, href)
   await expect(page.locator('#projets a.card')).toHaveAttribute('href', href)

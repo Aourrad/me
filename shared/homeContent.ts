@@ -7,13 +7,18 @@
  */
 
 export type HomeItem = { k: string, h: string, p: string, tags: string[] }
+export type Skill = { k: string, d: string, tags: string[] }
+export const SCHEMAS = ['sso', 'cicd', 'rag'] as const
+export type ProjectDetail = { problem: string, decision: string, result: string, tools: string[], schema?: typeof SCHEMAS[number] }
+export type Project = { k: string, h: string, p: string, href: string, img?: string, detail?: ProjectDetail }
 export type HomeContent = {
-  about: { title: string, lead: string }
-  projets: { title: string, lead: string, items: { k: string, h: string, p: string, href: string, img?: string }[] }
+  about: { title: string, lead: string, skills?: Skill[] }
+  projets: { title: string, lead: string, items: Project[] }
   methode: { title: string, steps: { b: string, p: string }[] }
   ia: { title: string, lead: string, hub: HomeItem, nodes: HomeItem[] }
   stack: { title: string, items: { k: string, d: string }[] }
   colophon: { title: string, body: string }
+  faq?: { title: string, items: { q: string, a: string }[] }
 }
 
 type Obj = Record<string, unknown>
@@ -22,7 +27,9 @@ const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !
 const str = (x: unknown, max: number) => typeof x === 'string' && x.length >= 1 && [...x].length <= max
 const list = (x: unknown, min: number, max: number, item: (v: unknown) => boolean): x is unknown[] =>
   Array.isArray(x) && x.length >= min && x.length <= max && x.every(item)
-const uniqueK = (xs: unknown[]) => new Set(xs.map(x => (x as Obj).k)).size === xs.length
+const uniqueK = (xs: unknown[], key = 'k') => new Set(xs.map(x => (x as Obj)[key])).size === xs.length
+/** Champ facultatif : absent, ou conforme (null refusé). */
+const opt = (o: Obj, key: string, ok: (v: unknown) => boolean) => !(key in o) || ok(o[key])
 
 // lien : https://…, chemin local "/x" (pas "//"), ou ancre "#…". chemin : local uniquement.
 // Aucun blanc, et pas de "/\" : le navigateur retire tab/LF/CR et lit "\" comme "/", soit "//hôte".
@@ -33,16 +40,22 @@ const path = (x: unknown) => typeof x === 'string' && PATH.test(x)
 
 const head = (x: Obj, lead: boolean) => str(x.title, 120) && (!lead || str(x.lead, 400))
 const tags = (x: unknown) => list(x, 0, 4, t => str(t, 30))
+const skill = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.d, 200) && list(x.tags, 0, 6, t => str(t, 30))
+const skills = (x: unknown) => list(x, 2, 6, skill) && uniqueK(x)
+const detail = (x: unknown) => isObj(x) && str(x.problem, 400) && str(x.decision, 600) && str(x.result, 400)
+  && list(x.tools, 1, 8, t => str(t, 30)) && opt(x, 'schema', s => (SCHEMAS as readonly unknown[]).includes(s))
+const question = (x: unknown) => isObj(x) && str(x.q, 160) && str(x.a, 600)
+const faq = (x: unknown) => isObj(x) && str(x.title, 120) && list(x.items, 1, 8, question) && uniqueK(x.items as unknown[], 'q')
 const hubItem = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && tags(x.tags)
 const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && link(x.href)
-  && (!('img' in x) || path(x.img))
+  && opt(x, 'img', path) && opt(x, 'detail', detail)
 const step = (x: unknown) => isObj(x) && str(x.b, 40) && str(x.p, 300)
 const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160)
 
 export function isHomeContent(x: unknown): x is HomeContent {
   if (!isObj(x)) return false
   const { about, projets, methode, ia, stack, colophon } = x
-  return isObj(about) && head(about, true)
+  return isObj(about) && head(about, true) && opt(about, 'skills', skills) && opt(x, 'faq', faq)
     && isObj(projets) && head(projets, true) && list(projets.items, 1, 6, project) && uniqueK(projets.items)
     && isObj(methode) && head(methode, false) && list(methode.steps, 3, 3, step)
     && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, hubItem) && uniqueK(ia.nodes)

@@ -56,6 +56,10 @@ aussi contenu embarqué) et `shared/home-content.invalid.json` (variantes rejet�
 contenu embarqué. Panne, délai > 1500 ms ou contenu invalide → repli complet, raison visible
 avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
 
+**Champs facultatifs** (`specs/004-contenu-projets/data-model.md`) : `about.skills` (domaines),
+`projets.items[].detail` (fiche en fenêtre modale, avec `schema` : `sso`, `cicd` ou `rag`) et `faq`.
+Absents : rien n'est affiché. Une carte avec fiche ouvre la fiche ; son lien y est repris.
+
 **Liens des cartes projets** : une carte n'est cliquable que si sa destination existe
 (`app/utils/cardLink.ts`). `#projets` ou un chemin inconnu du routeur → lecture seule. Limites :
 un slug d'article inconnu ou une autre ancre restent des liens ; un fichier servi hors routeur

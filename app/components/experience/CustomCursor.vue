@@ -42,8 +42,8 @@ onMounted(() => {
 
   // Sans `:has()` (Firefox < 121) : il lèverait ici, et le curseur natif est masqué.
   const isTarget = (el: Element | null) => {
-    const t = el?.closest?.('a[data-cursor], .cta, a.card, .atropos') ?? null
-    return t?.classList.contains('atropos') && !t.querySelector('a.card') ? null : t
+    const t = el?.closest?.('a[data-cursor], .cta, a.card, .card.opens, .atropos') ?? null
+    return t?.classList.contains('atropos') && !t.querySelector('a.card, .card.opens') ? null : t
   }
 
   const loop = (now: number) => {

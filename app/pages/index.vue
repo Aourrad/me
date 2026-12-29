@@ -106,6 +106,14 @@ watch(menuOpen, (open) => {
 }, { flush: 'sync' })
 // Après le rendu : le volet n'est plus `inert`, ses liens peuvent prendre le focus.
 watch(menuOpen, (open) => { if (open) sheetEl.value?.querySelector('a')?.focus() }, { flush: 'post' })
+// Défilement figé tant qu'une fenêtre modale est ouverte.
+const modalOpen = () => !!document.querySelector('dialog[open]')
+provide('syncLock', () => {
+  const open = modalOpen()
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (open) lenis?.stop()
+  else lenis?.start()
+})
 function navClick(e: MouseEvent, id: string) {
   menuOpen.value = false // avant le saut : Lenis arrêté ignorerait scrollTo
   scrollToSection(e, `#${id}`)
@@ -125,7 +133,7 @@ onMounted(() => {
     const max = fullMax - footerH.value
     progress.value = max > 0 ? Math.min(1, y / max) : 0
     sectionS.value = sectionProgress(y, sectionTops)
-    storyP.value = storyProgress(sectionS.value, mqPinned.matches ? STORY : STORY_MOBILE)
+    storyP.value = storyProgress(sectionS.value)
     links.value = mqPinned.matches && matchMedia('(pointer: fine)').matches ? linksAmount(sectionS.value) : 0
     const revealed = footerH.value > 0 ? Math.min(1, Math.max(0, (y - fullMax + footerH.value) / footerH.value)) : 0
     glDim.value = 1 - 0.75 * (reduce ? Math.round(revealed) : revealed)
@@ -217,10 +225,11 @@ onMounted(() => {
   // rootMargin -50%/-50% réduit la zone d'observation à une ligne au milieu ;
   // une seule section pleine hauteur la traverse à la fois.
   const spy = new IntersectionObserver(
-    (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id }),
+    // La FAQ, hors menu, prolonge la dernière section.
+    (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id === 'faq' ? 'stack' : e.target.id }),
     { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
   )
-  navLinks.forEach(l => { const el = document.getElementById(l.id); if (el) spy.observe(el) })
+  for (const id of [...navLinks.map(l => l.id), 'faq']) { const el = document.getElementById(id); if (el) spy.observe(el) }
   onBeforeUnmount(() => spy.disconnect())
 
   // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
@@ -241,6 +250,7 @@ onMounted(() => {
   onBeforeUnmount(() => { narrow.removeEventListener('change', onNarrow); menuOpen.value = false })
 
   const onKey = (e: KeyboardEvent) => {
+    if (modalOpen()) return
     if (menuOpen.value) { if (e.key === 'Escape') menuOpen.value = false; return }
     // Défilement natif pendant un saut : Lenis réécrirait la position, on l'arrête.
     if (lenis && ['PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
@@ -251,8 +261,13 @@ onMounted(() => {
     const tag = (e.target as HTMLElement | null)?.tagName ?? ''
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
     const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
-    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goToIndex(here + 1) }
-    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(here - 1) }
+    // La FAQ suit la dernière section du menu : une fois dedans, ↓ défile normalement et ↑ revient à la Stack.
+    const inFaq = (document.getElementById('faq')?.getBoundingClientRect().top ?? Infinity) < innerHeight / 2
+    if (e.key === 'ArrowDown' || e.key === 'j') {
+      if (inFaq) return
+      e.preventDefault(); goToIndex(here + 1)
+    }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); goToIndex(inFaq ? here : here - 1) }
     else if (e.key === 'Escape') { e.preventDefault(); goToIndex(0) }
   }
   window.addEventListener('keydown', onKey)
@@ -282,33 +297,16 @@ function jumpTo(y: number) {
   })
 }
 
-/**
- * Où atterrir pour une section : son haut, sauf pour une scène épinglée dont le
- * premier état est incomplet. Méthode : on arrive sur la dernière étape
- * (blueprint assemblé, fraction de son défilement épinglé) plutôt que sur l'étape 0.
- */
-const LAND: Record<string, number> = { methode: 0.75 }
-function landY(id: string): number | null {
+const topOf = (id: string) => {
   const el = document.getElementById(id)
-  if (!el) return null
-  const top = el.getBoundingClientRect().top + scrollY
-  return top + (LAND[id] ?? 0) * Math.max(0, el.offsetHeight - innerHeight)
+  return el ? el.getBoundingClientRect().top + scrollY : null
 }
 
 function scrollToSection(e: MouseEvent, target: string) {
-  const id = target.slice(1)
-  // Chemin reduced-motion (pas de Lenis) : l'ancre native suffit, sauf scène à atterrissage décalé
-  if (!lenis) {
-    if (!LAND[id]) return
-    const y = landY(id)
-    if (y == null) return
-    e.preventDefault()
-    window.scrollTo({ top: y })
-    return
-  }
+  // Sans Lenis (mouvement réduit), l'ancre native suffit.
+  if (!lenis) return
   e.preventDefault()
-  const el = document.getElementById(id)
-  const y = landY(id) ?? (el ? el.getBoundingClientRect().top + scrollY : null)
+  const y = topOf(target.slice(1))
   pending = null
   if (y != null) jumpTo(y)
 }
@@ -321,7 +319,7 @@ function scrollToSection(e: MouseEvent, target: string) {
 function goToIndex(i: number) {
   const idx = Math.max(0, Math.min(navLinks.length - 1, i))
   const id = navLinks[idx].id
-  const y = landY(id)
+  const y = topOf(id)
   if (y == null) return
   pending = idx
   if (lenis) jumpTo(y)
@@ -420,6 +418,7 @@ provide('smoothScroll', scrollToSection)
           </a>
           <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
           <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
+          <QuickView :content="c" />
         </div>
       </SectionBlock>
 
@@ -427,6 +426,7 @@ provide('smoothScroll', scrollToSection)
         id="about" align="r" :reveal-at="0.85" kicker="§01 · À PROPOS"
         :title="c.about.title" :lead="c.about.lead"
       >
+        <SkillGrid v-if="c.about.skills" :items="c.about.skills" />
         <NuxtLink class="link-2 about-link mono" to="/parcours" data-cursor="Voir">Voir mon parcours →</NuxtLink>
       </SectionBlock>
 
@@ -452,6 +452,8 @@ provide('smoothScroll', scrollToSection)
           <StackList :items="c.stack.items" />
         </SectionBlock>
       </div>
+
+      <FaqSection v-if="c.faq" :faq="c.faq" />
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>

@@ -184,7 +184,7 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   const html = plain(await (await request.get('/')).text())
   for (const text of [
     'Développeur full stack &amp; DevOps. Je développe des portails métiers',
-    'Onze ans à gérer une équipe, puis le choix du code.',
+    'Des applications métiers, de l’écran à la mise en production.',
     'Trois problèmes que j’ai eu à résoudre.',
     'Comment je passe du besoin à la mise en service.',
     'Comment vérifier la réponse d’un assistant ?',
@@ -249,3 +249,24 @@ for (const [width, height] of [[360, 640], [390, 844], [1440, 900]] as const) {
     await ctx.close()
   })
 }
+
+test('menu « Méthode » : arrive au début de la section, étape 01', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await page.locator('.nav a[href="#methode"]').click()
+  await expect.poll(() => page.locator('#methode').evaluate(el => Math.round(el.getBoundingClientRect().top)), { timeout: 20000 }).toBe(0)
+  await expect(page.locator('#methode .steps li').first()).toHaveClass(/on/)
+  await expect(page.locator('.gl-layer')).toHaveAttribute('data-story', '0.750')
+})
+
+test('à propos : quatre domaines de compétences, rendus au serveur, sans débordement', async ({ browser, request }) => {
+  const html = await (await request.get('/')).text()
+  for (const k of ['Interfaces et API', 'Identité et accès', 'Déploiement', 'Assistants documentaires']) expect(html).toContain(k)
+  for (const [width, height] of [[360, 640], [1440, 900]] as const) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await page.goto('/')
+    await expect(page.locator('#about .skills > li')).toHaveCount(4)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.close()
+  }
+})

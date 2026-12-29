@@ -3,5 +3,25 @@
     "name": "title de 120 caractères avec emoji",
     "path": "about.title",
     "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🚀"
+  },
+  {
+    "name": "sans domaines",
+    "path": "about.skills",
+    "value": "__delete__"
+  },
+  {
+    "name": "sans fiche",
+    "path": "projets.items.0.detail",
+    "value": "__delete__"
+  },
+  {
+    "name": "fiche sans schéma",
+    "path": "projets.items.0.detail.schema",
+    "value": "__delete__"
+  },
+  {
+    "name": "sans FAQ",
+    "path": "faq",
+    "value": "__delete__"
   }
 ]

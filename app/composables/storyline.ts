@@ -24,17 +24,8 @@ export function sectionProgress(y: number, tops: number[]): number {
 
 // Ordre des sections : 0 Profil, 1 À propos, 2 Projets, 3 Méthode, 4 IA, 5 Stack.
 // Formes du moteur : 0 nébuleuse, .25 sphère, .5 constellations, .75 grille, 1 tore.
-// La grille est formée à 3.48 : c'est là qu'atterrit le menu sur la Méthode épinglée.
+// La grille est formée à 3 : le menu arrive au début de la Méthode.
 export const STORY: ReadonlyArray<readonly [s: number, p: number]> = [
-  [0, 0], [0.3, 0],
-  [0.9, 0.25], [1.5, 0.25],
-  [1.95, 0.5], [3, 0.5],
-  [3.48, 0.75], [4.6, 0.75],
-  [5, 1],
-]
-
-// Sans épinglage (≤ 860 px) : la grille est formée dès l'entrée dans Méthode.
-export const STORY_MOBILE: typeof STORY = [
   [0, 0], [0.3, 0],
   [0.9, 0.25], [1.5, 0.25],
   [1.95, 0.5], [2.4, 0.5],
@@ -43,7 +34,8 @@ export const STORY_MOBILE: typeof STORY = [
 ]
 
 /** Interpolation linéaire par morceaux sur STORY (bornée aux extrémités). */
-export function storyProgress(s: number, table = STORY): number {
+export function storyProgress(s: number): number {
+  const table = STORY
   const first = table[0]!, end = table[table.length - 1]!
   if (s <= first[0]) return first[1]
   if (s >= end[0]) return end[1]
