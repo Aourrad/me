@@ -16,7 +16,7 @@
 
 ## Phase 4: US4 poste neuf
 
-- [ ] T006 [US4] Droits dans `entrypoint.sh`
+- [x] T006 [US4] Droits dans `entrypoint.sh`
 
 ## Phase 5
 
