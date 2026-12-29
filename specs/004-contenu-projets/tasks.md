@@ -23,3 +23,4 @@
 ## Finition
 - [x] T009 Accessibilité, tailles, thèmes, sans script, README, guide (perf.mjs : non mesuré, pas de GPU)
 - [x] T010 Correctifs de la revue de code (6 constats, reviews/2026-12-29-code-review.md) ; inscrite a posteriori
+- [x] T011 Revue Copilot de la PR 3 : dépendances `required_with` préfixées ; focus conservé au balayage

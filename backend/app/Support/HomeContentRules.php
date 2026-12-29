@@ -99,7 +99,10 @@ class HomeContentRules
             'faq.items.*.a' => ['required', 'string', 'max:600'],
         ];
 
-        return collect($rules)->mapWithKeys(fn ($r, $k) => [$prefix.$k => $r])->all();
+        // Les champs cités par `required_with` portent le même préfixe que les clés, sinon la règle ne joue jamais.
+        return collect($rules)->mapWithKeys(fn ($r, $k) => [
+            $prefix.$k => preg_replace('/^required_with:/', 'required_with:'.$prefix, $r),
+        ])->all();
     }
 
     /**

@@ -22,13 +22,16 @@ let goal: number | null = null
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// La diapositive quittée devient inerte : le focus qu'elle porte retomberait sur la page.
+function select(n: number) {
+  if (n !== current.value && track.value?.contains(document.activeElement)) track.value.focus({ preventScroll: true })
+  current.value = n
+}
 function go(n: number, smooth = true) {
   const el = track.value
   if (!el) return
-  current.value = Math.max(0, Math.min(sheets.value.length - 1, n))
+  select(Math.max(0, Math.min(sheets.value.length - 1, n)))
   goal = current.value
-  // La diapositive quittée devient inerte : le focus qu'elle porte retomberait sur la page.
-  if (el.contains(document.activeElement)) el.focus({ preventScroll: true })
   el.scrollTo({ left: current.value * el.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'instant' })
 }
 function onScroll() {
@@ -38,7 +41,7 @@ function onScroll() {
     if (Math.abs(el.scrollLeft - goal * el.clientWidth) < 2) goal = null
     return
   }
-  current.value = Math.round(el.scrollLeft / el.clientWidth)
+  select(Math.round(el.scrollLeft / el.clientWidth))
 }
 const release = () => { goal = null }
 

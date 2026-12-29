@@ -48,6 +48,24 @@ class HomeContentPageTest extends TestCase
             ->assertHasErrors(['data.faq.items']);
     }
 
+    public function test_faq_without_title_is_refused(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.faq.title', '')
+            ->call('save')
+            ->assertHasErrors(['data.faq.title']);
+    }
+
+    public function test_incomplete_project_detail_is_refused(): void
+    {
+        $page = Livewire::test(HomeContent::class);
+        $item = array_key_first($page->get('data.projets.items'));
+
+        $page->set("data.projets.items.$item.detail.decision", '')
+            ->call('save')
+            ->assertHasErrors(["data.projets.items.$item.detail.decision"]);
+    }
+
     public function test_optional_blocks_can_all_be_emptied(): void
     {
         Livewire::test(HomeContent::class)

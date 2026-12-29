@@ -67,6 +67,18 @@ test('flèches : le focus reste dans la fenêtre quand la diapositive quittée l
   await expect(dialog(page)).toBeVisible()
 })
 
+test('balayage ou molette : le focus porté par la diapositive quittée reste dans la fenêtre', async ({ page }) => {
+  await open(page)
+  await more(page, 0).click()
+  const track = dialog(page).locator('.track')
+  // Aucun lien dans les fiches de démo : on en ajoute un à la première.
+  await track.locator('article').first().evaluate(a => a.insertAdjacentHTML('beforeend', '<a href="#x">lien</a>'))
+  await track.locator('a').focus()
+  await track.evaluate(el => { el.dispatchEvent(new WheelEvent('wheel')); el.scrollLeft = el.clientWidth })
+  await expect(dialog(page)).toContainText('2 / 3')
+  await expect(track).toBeFocused()
+})
+
 test('lancer une carte n’ouvre pas sa fiche', async ({ page }) => {
   await open(page)
   const box = (await page.locator('#projets .card').first().boundingBox())!
