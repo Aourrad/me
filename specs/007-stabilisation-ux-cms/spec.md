@@ -1,6 +1,6 @@
 # Feature Specification: Stabilisation technique et corrections UX
 
-**Feature Branch**: `007-stabilisation-ux-cms` · **Created**: 2026-12-29 · **Status**: Brouillon, en attente de validation
+**Feature Branch**: `007-stabilisation-ux-cms` · **Created**: 2026-12-29 · **Status**: Implémenté
 
 **Input**: mission ÉPURE V3, section 5.
 

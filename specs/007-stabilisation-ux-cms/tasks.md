@@ -36,7 +36,7 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T015 [US7] `DatabaseSeeder` sans démonstration en production ; `backend/README.md`
 
 ## Phase 9: Clôture
-- [ ] T016 Toutes les suites, captures après, mesures, revues code et sécurité, rapport
+- [x] T016 Toutes les suites, captures après, mesures, revues code et sécurité, rapport
 
 ## Phase 10: Convergence
 - [x] T017 Rendre opaques sous 760 px les cartes laissant voir les particules derrière leurs libellés per US6/SC-004 (partial)
