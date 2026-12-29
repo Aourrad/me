@@ -30,3 +30,10 @@
 - [x] T011 Edge : ni cookie ni jeton vers Umami
 - [x] T012 Umami : adresse IP prise de l'edge
 - [x] T013 Collecte : corps limité et débit borné
+
+## Phase Revue Copilot (PR 5)
+
+- [x] T014 Mesure : compter aussi les cartes ouvertes par leur lien
+- [x] T015 Plan du site : articles listés même si la home CMS est coupée
+- [x] T016 Robots et plan du site : même garde de contenu que les pages
+- [x] T017 Adresse : port borné à 65535, des deux côtés

@@ -14,6 +14,6 @@ describe('siteOrigin', () => {
 
 describe('champ site', () => {
   it('est accepté vide, complet ou absent', () => {
-    for (const site of [{}, { url: 'https://exemple.fr:8443', googleVerification: 'abc_DEF-123' }]) expect(isHomeContent({ ...base, site })).toBe(true)
+    for (const site of [{}, { url: 'https://exemple.fr:65535', googleVerification: 'abc_DEF-123' }]) expect(isHomeContent({ ...base, site })).toBe(true)
   })
 })

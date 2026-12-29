@@ -1,7 +1,7 @@
 /** Accueil, parcours et articles publiés : jamais les articles de démonstration. */
 export default defineEventHandler(async (event) => {
   const origin = await publicOrigin(event)
-  const base = cmsBase(event)
+  const base = apiBase(event)
   const articles = base
     ? await $fetch<{ slug: string }[]>(`${base}/api/v1/articles`, { signal: AbortSignal.timeout(3000), retry: 0 }).catch(() => [])
     : []
