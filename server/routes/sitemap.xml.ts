@@ -1,0 +1,12 @@
+/** Accueil, parcours et articles publiés : jamais les articles de démonstration. */
+export default defineEventHandler(async (event) => {
+  const origin = await publicOrigin(event)
+  const base = apiBase(event)
+  const articles = base
+    ? await $fetch<{ slug: string }[]>(`${base}/api/v1/articles`, { signal: AbortSignal.timeout(3000), retry: 0 }).catch(() => [])
+    : []
+  const paths = ['/', '/parcours', ...(articles.length ? ['/articles'] : []), ...articles.map(a => `/articles/${encodeURIComponent(a.slug)}`)]
+  setHeader(event, 'content-type', 'application/xml; charset=utf-8')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+    paths.map(p => `  <url><loc>${origin}${p}</loc></url>`).join('\n')}\n</urlset>\n`
+})

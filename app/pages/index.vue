@@ -13,9 +13,8 @@ import { EASING, LENIS, jumpDuration } from '~/utils/motion'
  */
 
 const pageTitle = profile.seoTitle
-// og:image doit être une URL absolue : on la dérive de l'origine de la requête
-// (aucun domaine à configurer).
-const origin = useRequestURL().origin
+// og:image doit être une URL absolue.
+const origin = await useSiteOrigin()
 useHead({
   title: pageTitle,
   // Données structurées schema.org : carte d'identité lisible par les moteurs.
@@ -23,13 +22,22 @@ useHead({
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: profile.name,
-      jobTitle: profile.role,
-      email: `mailto:${profile.email}`,
-      address: { '@type': 'PostalAddress', addressRegion: profile.location, addressCountry: 'FR' },
-      url: origin,
-      sameAs: [profile.github, profile.linkedin].filter(Boolean),
+      '@graph': [
+        { '@type': 'WebSite', name: 'ÉPURE', url: `${origin}/`, inLanguage: 'fr' },
+        {
+          '@type': 'ProfilePage',
+          url: `${origin}/`,
+          mainEntity: {
+            '@type': 'Person',
+            name: profile.name,
+            jobTitle: profile.role,
+            email: `mailto:${profile.email}`,
+            address: { '@type': 'PostalAddress', addressRegion: profile.location, addressCountry: 'FR' },
+            url: `${origin}/`,
+            sameAs: [profile.github, profile.linkedin].filter(Boolean),
+          },
+        },
+      ],
     }),
   }],
 })

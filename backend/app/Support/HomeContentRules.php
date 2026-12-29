@@ -9,6 +9,11 @@ namespace App\Support;
  */
 class HomeContentRules
 {
+    // Miroir de shared/site.ts : une origine https seule, et un code sans balise.
+    private const SITE_URL = '#^https://[A-Za-z0-9.-]+(:(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?$#D';
+
+    private const SITE_TOKEN = '/^[A-Za-z0-9_-]{1,100}$/D';
+
     /**
      * https://…, chemin local "/x" (pas "//"), ou ancre "#…". Aucun blanc, et pas de "/\" :
      * le navigateur retire tab/LF/CR et lit "\" comme "/", soit "//hôte".
@@ -92,6 +97,10 @@ class HomeContentRules
             'colophon.title' => ['required', 'string', 'max:120'],
             'colophon.body' => ['required', 'string', 'max:600'],
 
+            'site' => ['sometimes', 'required', 'array'],
+            'site.url' => ['sometimes', 'required', 'string', 'max:200', 'regex:'.self::SITE_URL],
+            'site.googleVerification' => ['sometimes', 'required', 'string', 'regex:'.self::SITE_TOKEN],
+
             'faq' => ['sometimes', 'required', 'array'],
             'faq.title' => ['required_with:faq', 'string', 'max:120'],
             'faq.items' => ['required_with:faq', 'array', 'list', 'min:1', 'max:8'],
@@ -151,6 +160,16 @@ class HomeContentRules
 
             return $item;
         }, $list($data['stack']['items'] ?? []));
+
+        $site = array_filter($data['site'] ?? [], fn ($v) => filled($v));
+        if (isset($site['url'])) {
+            $site['url'] = rtrim($site['url'], '/');
+        }
+        if ($site) {
+            $data['site'] = $site;
+        } else {
+            unset($data['site']);
+        }
 
         return $data;
     }

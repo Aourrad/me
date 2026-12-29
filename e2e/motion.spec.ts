@@ -127,12 +127,15 @@ test('deux appuis rapides sur « suivant » avancent de deux sections', async ({
   await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'projets'))
 })
 
-test('un saut court se termine en moins d’une seconde', async ({ page }) => {
+test('un saut court arrive sans traîner', async ({ page }) => {
   await open(page)
+  // Le moteur 3D arrive après l'affichage : son initialisation ne doit pas tomber dans la seconde mesurée.
+  await expect.poll(() => page.locator('.gl-layer canvas.gl').evaluate((c: HTMLCanvasElement) => c.width)).not.toBe(300)
   const target = await topOf(page, 'about')
   await page.locator('.nav a', { hasText: 'À propos' }).click()
-  await page.waitForTimeout(1000)
-  expect(Math.abs((await scrollY(page)) - target)).toBeLessThan(2)
+  // Durée prévue : 0,7 s (test unitaire `jumpDuration`). La marge absorbe les images lentes d'une CI sans GPU,
+  // tout en restant sous le saut le plus long (1,65 s).
+  await expect.poll(async () => Math.abs((await scrollY(page)) - target), { timeout: 1500, intervals: [100] }).toBeLessThan(2)
 })
 
 for (const input of ['PageUp', 'molette'] as const) {

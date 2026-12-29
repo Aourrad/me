@@ -40,6 +40,12 @@ if [ "$APP_ENV" = "production" ]; then
     php artisan optimize 2>/dev/null || true
     # Les commandes ci-dessus tournent en root ; php-fpm écrit en www-data.
     chown -R www-data:www-data storage bootstrap/cache
+else
+    # Dev : le code est monté depuis le poste. On ouvre l'écriture au groupe de php-fpm sans
+    # changer le propriétaire, pour que les fichiers restent modifiables sur le poste.
+    chgrp -R www-data storage bootstrap/cache
+    chmod -R ug+rwX storage bootstrap/cache
+    find storage bootstrap/cache -type d -exec chmod g+s {} +
 fi
 
 exec "$@"

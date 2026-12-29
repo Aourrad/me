@@ -92,6 +92,26 @@ class HomeContentPageTest extends TestCase
             ->assertJsonPath('stack.items.1.plain', $this->homeFixture()['stack']['items'][1]['plain']);
     }
 
+    public function test_site_address_is_saved_without_trailing_slash_and_left_out_when_empty(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.site.url', 'https://exemple.fr/')
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->getJson('/api/v1/home')->assertJsonPath('site.url', 'https://exemple.fr');
+
+        Livewire::test(HomeContent::class)->set('data.site.url', '')->call('save')->assertHasNoErrors();
+        $this->getJson('/api/v1/home')->assertJsonMissingPath('site');
+    }
+
+    public function test_address_with_a_path_is_refused(): void
+    {
+        Livewire::test(HomeContent::class)
+            ->set('data.site.url', 'https://exemple.fr/page')
+            ->call('save')
+            ->assertHasErrors(['data.site.url']);
+    }
+
     public function test_fourth_step_is_refused(): void
     {
         $steps = HomeContentRules::normalize($this->homeFixture())['methode']['steps'];
