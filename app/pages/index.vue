@@ -654,9 +654,11 @@ provide('smoothScroll', scrollToSection)
 @media (min-width: 861px) and (max-height: 860px) { #ia :deep(.lead) { display: none; } }
 /* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
    affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
-.hold { height: 160vh; height: 160svh; }
-.hold > .sec { position: sticky; top: 0; }
-@media (max-width: 760px) { .hold { height: 140vh; height: 140svh; } }
+/* Épinglée seulement si les cartes tiennent dans l'écran ; ailleurs, défilement ordinaire. */
+@media (min-width: 1024px) and (min-height: 900px) {
+  .hold { padding-bottom: 60vh; padding-bottom: 60svh; }
+  .hold > .sec { position: sticky; top: 0; }
+}
 /* Ancre de contact : posée au tout bas du scroll (marge = hauteur du footer). */
 .contact-anchor { position: absolute; bottom: calc(-1 * var(--footer-h, 0px)); left: 0; width: 1px; height: 1px; }
 /* Footer plus haut que l'écran : viser sa fin ferait sortir nom et e-mail par le haut. */

@@ -98,3 +98,16 @@ test('IA : sans script, toutes les fiches sont lisibles', async ({ browser }) =>
   await expect(page.locator('#ia .orc-card:visible')).toHaveCount(await page.locator('#ia .orc-node').count())
   await page.close()
 })
+
+test('Stack : descriptions et « En clair » sans survol ; les outils employés ensemble s’allument', async ({ page }) => {
+  await open(page)
+  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
+  await page.locator('#stack').scrollIntoViewIfNeeded()
+  await expect(page.locator('#stack .trust-d')).toHaveCount(6)
+  await expect(card('KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
+  await expect(card('KEYCLOAK').locator('.trust-d')).toBeVisible()
+  await card('KEYCLOAK').focus()
+  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
+  await expect(card('LARAVEL')).toHaveClass(/lit/)
+  await expect(card('DOCKER')).not.toHaveClass(/lit/)
+})

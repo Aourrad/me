@@ -114,7 +114,8 @@ class HomeContent extends Page implements HasForms
                         ->itemLabel(fn (array $state) => $state['k'] ?? null)
                         ->schema([
                             TextInput::make('k')->label('Nom')->required()->maxLength(24),
-                            TextInput::make('d')->label('Description (survol)')->required()->maxLength(160),
+                            TextInput::make('d')->label('Description')->required()->maxLength(160),
+                            TextInput::make('plain')->label('En clair (facultatif)')->maxLength(160),
                         ]),
                 ]),
                 Tab::make('Questions fréquentes')->schema([

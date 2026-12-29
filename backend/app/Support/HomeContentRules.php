@@ -86,6 +86,7 @@ class HomeContentRules
             'stack.items' => ['required', 'array', 'list', 'min:3', 'max:8'],
             ...$item('stack.items', 24),
             'stack.items.*.d' => ['required', 'string', 'max:160'],
+            'stack.items.*.plain' => ['sometimes', 'required', 'string', 'max:160'],
 
             'colophon' => ['required', 'array'],
             'colophon.title' => ['required', 'string', 'max:120'],
@@ -143,7 +144,13 @@ class HomeContentRules
         $data['methode']['steps'] = $list($data['methode']['steps'] ?? []);
         $data['ia']['nodes'] = array_map(fn ($n) => [...$n, 'tags' => array_values($n['tags'] ?? [])], $list($data['ia']['nodes'] ?? []));
         $data['ia']['hub']['tags'] = array_values($data['ia']['hub']['tags'] ?? []);
-        $data['stack']['items'] = $list($data['stack']['items'] ?? []);
+        $data['stack']['items'] = array_map(function ($item) {
+            if (blank($item['plain'] ?? null)) {
+                unset($item['plain']);
+            }
+
+            return $item;
+        }, $list($data['stack']['items'] ?? []));
 
         return $data;
     }

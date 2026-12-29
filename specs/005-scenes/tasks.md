@@ -9,8 +9,8 @@
 - [x] T004 [US2] e2e IA ; SectionBlock `pin`, AiOrchestra.vue
 
 ## US3 : outils
-- [ ] T005 [US3] `stack.items[].plain` : fixtures, garde, règles, Filament, tests
-- [ ] T006 [US3] app/utils/stack.ts + test ; StackList.vue
+- [x] T005 [US3] `stack.items[].plain` : fixtures, garde, règles, Filament, tests
+- [x] T006 [US3] app/utils/stack.ts + test ; StackList.vue
 
 ## US4 : vers le contact
 - [ ] T007 [US4] Repère après la FAQ, menu effacé, retrait du panneau ; e2e

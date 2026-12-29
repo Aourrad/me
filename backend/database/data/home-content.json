@@ -179,27 +179,33 @@
     "items": [
       {
         "k": "VUE / NUXT",
-        "d": "Interfaces de portails clients et rendu serveur de ce portfolio."
+        "d": "Interfaces de portails clients et rendu serveur de ce portfolio.",
+        "plain": "Les écrans que vous voyez et sur lesquels vous cliquez."
       },
       {
         "k": "LARAVEL / NODE.JS",
-        "d": "Applications métiers et API."
+        "d": "Applications métiers et API.",
+        "plain": "La partie invisible qui enregistre et renvoie les informations."
       },
       {
         "k": "KEYCLOAK",
-        "d": "Authentification commune à plusieurs services."
+        "d": "Authentification commune à plusieurs services.",
+        "plain": "Une seule connexion pour toutes les applications."
       },
       {
         "k": "DOCKER / KUBERNETES",
-        "d": "Conteneurisation et déploiement avec Rancher."
+        "d": "Conteneurisation et déploiement avec Rancher.",
+        "plain": "Chaque application voyage avec tout ce qu’il lui faut, et tourne pareil partout."
       },
       {
         "k": "GITLAB CI/CD",
-        "d": "Vérifications et déploiements automatisés."
+        "d": "Vérifications et déploiements automatisés.",
+        "plain": "Chaque modification est vérifiée avant d’être mise en ligne."
       },
       {
         "k": "ANSIBLE / TERRAFORM",
-        "d": "Configuration et provisionnement des environnements."
+        "d": "Configuration et provisionnement des environnements.",
+        "plain": "Les serveurs sont configurés à partir d’une recette écrite."
       }
     ]
   },
