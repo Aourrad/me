@@ -422,7 +422,7 @@ provide('jumpToY', (y: number) => {
 
     <main>
       <SectionBlock
-        id="hero" kicker="§00 · PROFIL"
+        id="hero" heading="h1" kicker="§00 · PROFIL"
         :title="`${profile.name}.`"
         :lead="`${profile.role}. ${profile.tagline}`"
       >

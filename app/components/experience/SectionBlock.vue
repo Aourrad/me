@@ -20,7 +20,9 @@ const props = withDefaults(defineProps<{
   revealAt?: number
   /** Scène défilée : la section s'allonge et son contenu reste à l'écran. */
   pin?: boolean
-}>(), { align: 'l', revealAt: 0, pin: false })
+  /** `h1` pour le titre de la page, sans changer son apparence. */
+  heading?: 'h1' | 'h2'
+}>(), { align: 'l', revealAt: 0, pin: false, heading: 'h2' })
 
 // Épinglée seulement une fois montée : sans scripts, rien ne ferait avancer la scène.
 const mounted = ref(false)
@@ -34,7 +36,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
   <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin: pin && mounted, anim, entered }]">
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
-      <h2 ref="titleEl" class="title">{{ title }}</h2>
+      <component :is="heading" ref="titleEl" class="title">{{ title }}</component>
       <p v-if="lead" class="lead">{{ lead }}</p>
       <slot />
     </div>

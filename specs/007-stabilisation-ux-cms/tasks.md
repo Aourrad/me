@@ -19,7 +19,7 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T008 [US3] `useArticle.ts` et pages articles ; `error.vue` pour 502/503/504 ; supprimer `useCmsContent.ts`
 
 ## Phase 5: US4 H1
-- [ ] T009 [US4] e2e : un seul H1, hiérarchie ; prop de niveau dans `SectionBlock.vue`
+- [x] T009 [US4] e2e : un seul H1, hiérarchie ; prop de niveau dans `SectionBlock.vue`
 
 ## Phase 6: US5 menu en fin de page
 - [ ] T010 [US5] Reproduire, relever les mesures, noter la cause dans `research.md` (R5)
