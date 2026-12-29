@@ -26,7 +26,7 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T011 [US5] Corriger la cause ; 30 passages de suite, avec et sans WebGL
 
 ## Phase 7: US6 mobile
-- [ ] T012 [US6] Contrastes mesurés avant ; voile local ; mesure après, 2 thèmes, 360 à 760 px
+- [x] T012 [US6] Contrastes mesurés avant ; voile local ; mesure après, 2 thèmes, 360 à 760 px
 
 ## Phase 8: US7 contenus
 - [ ] T013 [US7] Tests PHPUnit : import additif, simulation, contenu invalide, restauration, seed de production

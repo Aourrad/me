@@ -182,3 +182,8 @@ body { overflow-x: hidden; }
 .skip-scene { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
 .skip-scene:hover, .skip-scene:focus-visible { color: var(--ink); }
 .skip-scene:focus-visible { outline: 1px solid var(--prime); outline-offset: 4px; }
+
+/* Mobile : les particules passent derrière les surtitres ; voile local plutôt que moins de particules. */
+@media (max-width: 760px) {
+  main .kicker { background: var(--bg); box-shadow: 0 0 16px 10px var(--bg); }
+}
