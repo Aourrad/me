@@ -21,4 +21,5 @@
 - [x] T008 [US5] FaqSection.vue, textes, e2e
 
 ## Finition
-- [ ] T009 Accessibilité, tailles, thèmes, sans script, perf.mjs, README, guide
+- [x] T009 Accessibilité, tailles, thèmes, sans script, README, guide (perf.mjs : non mesuré, pas de GPU)
+- [x] T010 Correctifs de la revue de code (6 constats, reviews/2026-12-29-code-review.md) ; inscrite a posteriori
