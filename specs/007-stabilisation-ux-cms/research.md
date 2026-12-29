@@ -1,0 +1,34 @@
+# Research
+
+## R1 SYS.MAP
+`app/components/home/MethodSection.vue` : « Service métier » et « Informations » portent `beat: 4`, et
+`now: beat === n.beat`. **Décision** : 6 temps, `methodState(p)` pure dans `app/utils/method.ts`. Hauteur 400vh
+conservée : chaque temps passe de 60 à 50vh. **Écarté** : un sous-index dans le temps 4 (deux sources d'état).
+
+## R2 Stack
+`StackList.vue` allume les outils liés (`stack.ts`, champ `with`) ; `:hover` peut ajouter une seconde carte.
+**Décision** : un index actif `survol ?? focus ?? choix`, une seule classe, un bouton par carte avec
+`aria-pressed`, suppression de `with`.
+
+## R3 Journal
+`useArticle.ts` : `if (!base)` renvoie la démonstration ; en production `apiBase` est vide côté navigateur.
+**Décision** : API si `cmsEnabled` ou base non vide. `cmsEnabled` seul ne suffit pas : `e2e/seo-cms.spec.ts`
+sert des articles avec CMS coupé et base renseignée. Délai 3 s par `AbortSignal` (même raison que
+`fetchHome`). `useCmsPage` a le même défaut et aucun appelant : supprimé.
+
+## R4 H1
+`SectionBlock` rend toujours un `h2`. **Décision** : prop de niveau, classe `.title` inchangée.
+
+## R5 Footer (hypothèse)
+À 1280×720 le pied de page dépasse l'écran. La butée de défilement de Lenis, rafraîchie avec retard après un
+changement de hauteur, pourrait arrêter le saut avant le seuil de 40 %. **Non reproduit.** Étape 1 : boucle de
+reproduction qui relève `scrollY`, `lenis.limit`, `footerH`, `fullMax` à l'arrivée.
+
+## R6 Lisibilité mobile
+`.gl-layer` est à 0,65 d'opacité sous 760 px ; seuls le chapô et certains liens ont un voile. **Décision** :
+étendre le voile (`color-mix` sur `--bg`) aux blocs de texte ; mesurer avant de toucher à l'opacité.
+
+## R7 Contenus
+`HomeContentSeeder` ne remplit que si la base est vide ; `ArticleSeeder` et `PageSeeder` réécrivent à chaque
+`db:seed`. **Décision** : démonstration hors production ; import additif en simulation par défaut ; versions en
+base. **Écarté** : paquet de versionnage (dépendance pour une seule ligne de base).

@@ -1,0 +1,37 @@
+# Tasks: Stabilisation
+
+Chaque US : test qui échoue, correction, vérification navigateur, commit.
+
+## Phase 1: Préparation
+- [x] T001 État initial et captures dans `specs/007-stabilisation-ux-cms/baseline/`
+
+## Phase 2: US1 schéma
+- [ ] T002 [US1] `test/method.spec.ts` : avant, sur et après chaque seuil, sens inverse compris
+- [ ] T003 [US1] `app/utils/method.ts` (`methodState`) et `MethodSection.vue` à 6 temps
+- [ ] T004 [US1] Réécrire l'e2e « cinq temps » ; noter le remplacement dans 005 FR-001
+
+## Phase 3: US2 Stack
+- [ ] T005 [US2] Réécrire les 2 e2e Stack : survol, clic, focus, tap, une seule carte
+- [ ] T006 [US2] `StackList.vue` : index actif unique ; retirer `with` et son test ; noter dans 005 US3
+
+## Phase 4: US3 Journal
+- [ ] T007 [US3] `e2e/journal.spec.ts` avec fausse API : clic, actualisation, 404, 502, 503, 504, CMS coupé
+- [ ] T008 [US3] `useArticle.ts` et pages articles ; `error.vue` pour 502/503/504 ; supprimer `useCmsContent.ts`
+
+## Phase 5: US4 H1
+- [ ] T009 [US4] e2e : un seul H1, hiérarchie ; prop de niveau dans `SectionBlock.vue`
+
+## Phase 6: US5 menu en fin de page
+- [ ] T010 [US5] Reproduire, relever les mesures, noter la cause dans `research.md` (R5)
+- [ ] T011 [US5] Corriger la cause ; 30 passages de suite, avec et sans WebGL
+
+## Phase 7: US6 mobile
+- [ ] T012 [US6] Contrastes mesurés avant ; voile local ; mesure après, 2 thèmes, 360 à 760 px
+
+## Phase 8: US7 contenus
+- [ ] T013 [US7] Tests PHPUnit : import additif, simulation, contenu invalide, restauration, seed de production
+- [ ] T014 [US7] Migration, modèle, sauvegarde à l'enregistrement, commande, restauration Filament
+- [ ] T015 [US7] `DatabaseSeeder` sans démonstration en production ; `backend/README.md`
+
+## Phase 9: Clôture
+- [ ] T016 Toutes les suites, captures après, mesures, revues code et sécurité, rapport
