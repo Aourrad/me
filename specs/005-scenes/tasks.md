@@ -17,3 +17,7 @@
 
 ## Finition
 - [x] T008 Tailles, thèmes, contrastes, README, guide
+
+## Phase Convergence
+
+- [x] T009 [US4] Lien « Me contacter » au bout du filet, avec son test (US4/AC1, partial)

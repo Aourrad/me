@@ -121,8 +121,11 @@ for (const [label, viewport, menu] of [
   test(`Fin de page (${label}) : le filet mène au contact, le menu s’efface puis revient`, async ({ browser }) => {
     const page = await browser.newPage({ viewport })
     await open(page)
-    await expect(page.locator('.guide')).toBeAttached()
-    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    await page.locator('.to-contact a').click()
+    await expect(page.locator('.ftr-mail')).toBeInViewport({ timeout: 20000 })
+    // Fin du défilement animé avant de continuer, sinon il reprend la main.
+    let last = -1
+    await expect.poll(async () => { const y = await page.evaluate(() => scrollY); const still = y === last; last = y; return still }, { intervals: [500], timeout: 20000 }).toBe(true)
     await expect(page.locator(menu)).toHaveAttribute('inert', '')
     await expect(page.locator(menu)).toBeHidden()
     await expect(page.locator('.theme-toggle')).toBeVisible()

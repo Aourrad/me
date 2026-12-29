@@ -457,7 +457,10 @@ provide('smoothScroll', scrollToSection)
       </div>
 
       <FaqSection v-if="c.faq" :faq="c.faq" />
-      <div class="guide" aria-hidden="true" />
+      <div class="to-contact">
+        <span class="guide" aria-hidden="true" />
+        <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
+      </div>
 
       <!-- Journal retiré pour l'instant (composant JournalPreview conservé). -->
     </main>
@@ -666,8 +669,9 @@ provide('smoothScroll', scrollToSection)
 .nav.gone, .nav-toggle.gone, .rail.gone { opacity: 0; visibility: hidden; transition: opacity var(--dur-normal), visibility var(--dur-normal); }
 
 /* Filet qui conduit au contact. */
+.to-contact { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: var(--f4); padding-bottom: var(--f5); }
 .guide {
-  position: relative; z-index: 10; width: 1px; height: 26vh; margin: 0 auto; transform-origin: top;
+  width: 1px; height: 26vh; transform-origin: top;
   background: linear-gradient(180deg, transparent, var(--prime), var(--iris-soft));
   box-shadow: 0 0 14px var(--prime);
 }
