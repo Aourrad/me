@@ -31,7 +31,7 @@ le schéma d'architecture correspondant.
 ### User Story 3 - Comprendre les outils sans être technicien (Priority: P2)
 
 1. **Given** la Stack, **Then** chaque outil montre sans survol : icône, nom, usage et « En clair ».
-2. **Given** un outil survolé ou focalisé, **Then** les outils employés avec lui sont mis en évidence.
+2. **Given** un outil survolé, focalisé ou choisi, **Then** lui seul est mis en évidence (remplace la mise en évidence groupée, voir `specs/007-stabilisation-ux-cms` US2).
 3. **Given** un contenu sans « En clair », **Then** la carte reste correcte.
 
 ### User Story 4 - Être guidé vers le contact (Priority: P3)

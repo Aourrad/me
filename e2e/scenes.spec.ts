@@ -106,17 +106,40 @@ test('IA : sans script, toutes les fiches sont lisibles', async ({ browser }) =>
   await page.close()
 })
 
-test('Stack : descriptions et « En clair » sans survol ; les outils employés ensemble s’allument', async ({ page }) => {
+const card = (page: Page, name: string) => page.locator('#stack .trust-i', { hasText: name })
+const onCards = (page: Page) => page.locator('#stack .trust-i.on')
+
+test('Stack : descriptions sans survol ; survol, clic et clavier n’allument qu’une carte', async ({ page }) => {
   await open(page)
-  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
   await page.locator('#stack').scrollIntoViewIfNeeded()
   await expect(page.locator('#stack .trust-d')).toHaveCount(6)
-  await expect(card('KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
-  await expect(card('KEYCLOAK').locator('.trust-d')).toBeVisible()
-  await card('KEYCLOAK').focus()
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
-  await expect(card('LARAVEL')).toHaveClass(/lit/)
-  await expect(card('DOCKER')).not.toHaveClass(/lit/)
+  await expect(card(page, 'KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
+  await expect(card(page, 'KEYCLOAK').locator('.trust-d')).toBeVisible()
+  const only = async (name: string) => {
+    await expect(onCards(page)).toHaveCount(1)
+    await expect(onCards(page)).toContainText(name)
+  }
+  await card(page, 'KEYCLOAK').locator('button').click()
+  await only('KEYCLOAK')
+  await card(page, 'DOCKER').hover()
+  await only('DOCKER')
+  await page.mouse.move(2, 2)
+  await only('KEYCLOAK')
+  await card(page, 'VUE / NUXT').hover()
+  await page.keyboard.press('Tab') // le clavier l'emporte sur le pointeur immobile
+  await only('DOCKER')
+})
+
+test('Stack : au tactile, seule la carte touchée est choisie', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  await open(page)
+  for (const name of ['KEYCLOAK', 'GITLAB']) {
+    await card(page, name).locator('button').tap()
+    await expect(onCards(page)).toHaveCount(1)
+    await expect(onCards(page)).toContainText(name)
+    await expect(page.locator('#stack button[aria-pressed="true"]')).toHaveCount(1)
+  }
+  await page.close()
 })
 
 for (const [label, viewport, menu] of [
@@ -201,17 +224,4 @@ test('IA : choix en petit écran puis agrandissement, la fiche suit de nouveau l
   await page.setViewportSize({ width: 1280, height: 720 })
   await scrollScene(page, 'ia', 0.01)
   await expect.poll(() => nodeIndex(page)).toBe(0)
-})
-
-test('Stack : la mise en évidence tient tant que le survol ou le focus reste', async ({ page }) => {
-  await open(page)
-  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
-  await page.locator('#stack').scrollIntoViewIfNeeded()
-  await card('KEYCLOAK').focus()
-  await card('KEYCLOAK').dispatchEvent('mouseenter')
-  await card('KEYCLOAK').dispatchEvent('mouseleave')
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
-  await card('KEYCLOAK').dispatchEvent('mouseenter')
-  await card('KEYCLOAK').blur()
-  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
 })

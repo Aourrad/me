@@ -11,8 +11,8 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T004 [US1] Réécrire l'e2e « cinq temps » ; noter le remplacement dans 005 FR-001
 
 ## Phase 3: US2 Stack
-- [ ] T005 [US2] Réécrire les 2 e2e Stack : survol, clic, focus, tap, une seule carte
-- [ ] T006 [US2] `StackList.vue` : index actif unique ; retirer `with` et son test ; noter dans 005 US3
+- [x] T005 [US2] Réécrire les 2 e2e Stack : survol, clic, focus, tap, une seule carte
+- [x] T006 [US2] `StackList.vue` : index actif unique ; retirer `with` et son test ; noter dans 005 US3
 
 ## Phase 4: US3 Journal
 - [ ] T007 [US3] `e2e/journal.spec.ts` avec fausse API : clic, actualisation, 404, 502, 503, 504, CMS coupé
