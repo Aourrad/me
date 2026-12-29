@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
  * Aperçu du Journal sur l'accueil : 3 articles récents → /articles.
- * API CMS avec repli mock ; non-awaité (Nuxt résout l'asyncData au SSR).
+ * API CMS, démonstration sans API ; non-awaité (Nuxt résout l'asyncData au SSR).
  */
 defineProps<{ id: string, title: string }>()
-const base = resolveApiBase()
-const { data: journal } = useAsyncData('home-journal', async () => (await fetchArticleList(base)).slice(0, 3))
+const api = resolveArticleApi()
+const { data: journal } = useAsyncData('home-journal', async () => (await fetchArticleList(api)).slice(0, 3))
 </script>
 
 <template>

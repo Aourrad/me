@@ -15,8 +15,8 @@ Chaque US : test qui échoue, correction, vérification navigateur, commit.
 - [x] T006 [US2] `StackList.vue` : index actif unique ; retirer `with` et son test ; noter dans 005 US3
 
 ## Phase 4: US3 Journal
-- [ ] T007 [US3] `e2e/journal.spec.ts` avec fausse API : clic, actualisation, 404, 502, 503, 504, CMS coupé
-- [ ] T008 [US3] `useArticle.ts` et pages articles ; `error.vue` pour 502/503/504 ; supprimer `useCmsContent.ts`
+- [x] T007 [US3] `e2e/journal.spec.ts` avec fausse API : clic, actualisation, 404, 502, 503, 504, CMS coupé
+- [x] T008 [US3] `useArticle.ts` et pages articles ; `error.vue` pour 502/503/504 ; supprimer `useCmsContent.ts`
 
 ## Phase 5: US4 H1
 - [ ] T009 [US4] e2e : un seul H1, hiérarchie ; prop de niveau dans `SectionBlock.vue`

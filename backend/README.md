@@ -67,7 +67,7 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
-les interfaces `Article` / `CmsPage` du frontend.
+l'interface `Article` du frontend.
 
 ## Démarrage (dev)
 

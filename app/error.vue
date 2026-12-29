@@ -8,14 +8,15 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 const is404 = computed(() => props.error?.statusCode === 404)
-const title = computed(() => (is404.value ? 'Page introuvable' : 'Une erreur est survenue'))
+const isDown = computed(() => [502, 503, 504].includes(props.error?.statusCode ?? 0))
+const title = computed(() => (is404.value ? 'Page introuvable' : isDown.value ? 'Service momentanément indisponible' : 'Une erreur est survenue'))
 const sub = computed(() =>
   is404.value
     ? 'Ce contenu a été déplacé, renommé, ou n’a jamais existé.'
     : 'Quelque chose s’est cassé de notre côté. Réessayez dans un instant.',
 )
 
-useHead({ title: `${props.error?.statusCode ?? 500} — ÉPURE` })
+useHead({ title: `${props.error?.statusCode ?? 500} — ÉPURE`, meta: [{ name: 'robots', content: 'noindex' }] })
 
 const goHome = () => clearError({ redirect: '/' })
 </script>
