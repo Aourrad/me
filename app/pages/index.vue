@@ -332,6 +332,12 @@ function goToIndex(i: number) {
 // Partagé avec les composants enfants (footer) pour un scroll fluide cohérent.
 // Fallback natif conservé si Lenis absent (prefers-reduced-motion).
 provide('smoothScroll', scrollToSection)
+// Saut vers une position : passe par Lenis, sinon un saut du menu encore en cours l'emporterait.
+provide('jumpToY', (y: number) => {
+  pending = null
+  if (lenis) jumpTo(y)
+  else window.scrollTo({ top: y })
+})
 </script>
 
 <template>

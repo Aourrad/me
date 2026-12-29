@@ -28,3 +28,10 @@
 - [x] T011 Méthode : dépiler sous 600 px de haut
 - [x] T012 Méthode : garder les phrases du schéma à toute hauteur
 - [x] T013 Stack : retrait tardif du panneau
+
+## Phase Revue Copilot (PR 4)
+
+- [x] T014 IA : ni épinglage ni fiche masquée avant le montage (scripts non chargés)
+- [x] T015 IA : le choix d’une étape passe par le contrôleur de défilement partagé
+- [x] T016 IA : resynchroniser la fiche après un changement de mode d’épinglage
+- [x] T017 Stack : survol et focus indépendants

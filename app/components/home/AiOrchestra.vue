@@ -13,6 +13,9 @@ const smoothScroll = inject<(e: MouseEvent, target: string) => void>('smoothScro
 const all = computed(() => [props.hub, ...props.nodes])
 const active = ref(0)
 const root = ref<HTMLElement | null>(null)
+// Avant le montage (ou sans scripts), aucune fiche n'est masquée.
+const ready = ref(false)
+const jumpToY = inject<(y: number) => void>('jumpToY')
 
 // Illustrations par position ; au-delà des quatre prévues, visuel générique.
 const KINDS = ['ask', 'search', 'answer', 'cite', 'measure']
@@ -33,16 +36,18 @@ function pick(i: number) {
   const section = root.value?.closest('section')
   if (!section || !matchMedia(PIN).matches) return
   const top = section.getBoundingClientRect().top + scrollY
-  scrollTo({ top: top + (section.clientHeight - innerHeight) * ((i + 0.5) / all.value.length), behavior: 'smooth' })
+  jumpToY?.(top + (section.clientHeight - innerHeight) * ((i + 0.5) / all.value.length))
 }
 
 onMounted(() => {
+  ready.value = true
   const section = root.value?.closest('section')
   if (!section) return
   const pinned = matchMedia(PIN)
   let last = 0
   const stop = addScrollScene(section, (p) => {
-    if (!pinned.matches) return
+    // Hors épinglage le clic choisit : on oublie l'étape pour resynchroniser au retour.
+    if (!pinned.matches) { last = -1; return }
     const i = Math.min(all.value.length - 1, Math.floor(p * all.value.length))
     // N'écrit qu'au changement d'étape : un clic n'est pas écrasé par la frame suivante.
     if (i !== last) active.value = last = i
@@ -68,7 +73,7 @@ onMounted(() => {
     <div class="orc-panel">
       <article
         v-for="(it, i) in all" :id="`orc-p-${i}`" :key="it.k"
-        class="orc-card" :class="{ on: i === active }" :hidden="i !== active"
+        class="orc-card" :class="{ on: i === active }" :hidden="ready && i !== active"
       >
         <div class="orc-txt">
           <span class="orc-k mono">{{ it.k }}</span>
@@ -207,9 +212,8 @@ onMounted(() => {
 @keyframes typeIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes grow { from { transform: scaleX(0); } }
 
-/* Sans script : toutes les fiches, les unes sous les autres. */
+/* Sans script : les fiches, toutes visibles, se suivent sans schéma mis en avant. */
 @media (scripting: none) {
-  .orc .orc-card[hidden] { display: grid; }
   .arch li.on { box-shadow: none; }
 }
 @media (max-width: 1023px), (max-height: 599px), (prefers-reduced-motion: reduce), (scripting: none) {

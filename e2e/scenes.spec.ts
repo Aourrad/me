@@ -165,3 +165,48 @@ for (const [width, height] of [[861, 521], [900, 700], [932, 430], [960, 500], [
     await page.close()
   })
 }
+
+test('IA : scripts non chargés, ni épinglage ni fiche masquée', async ({ page }) => {
+  await page.route(/\/_nuxt\/.*\.js/, r => r.abort())
+  await page.goto('/')
+  await expect(pinned(page)).not.toHaveCSS('position', 'sticky')
+  await expect(page.locator('#ia .orc-card:visible')).toHaveCount(await page.locator('#ia .orc-node').count())
+})
+
+test('arrivée sur /#stack : la Stack reste en place quand l’IA s’allonge au montage', async ({ page }) => {
+  await page.goto('/#stack')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await expect.poll(() => page.locator('#stack').evaluate(el => Math.abs(Math.round(el.getBoundingClientRect().top)))).toBeLessThan(3)
+})
+
+test('IA : une étape choisie pendant un saut du menu l’emporte', async ({ page }) => {
+  await open(page)
+  await scrollScene(page, 'ia', 0.01)
+  await page.locator('.nav a', { hasText: 'Profil' }).click()
+  await page.locator('#ia .orc-node').nth(3).dispatchEvent('click')
+  await page.waitForTimeout(2500)
+  expect(await nodeIndex(page)).toBe(3)
+  await expect(page.locator('#ia .orc-card.on')).toBeInViewport()
+})
+
+test('IA : choix en petit écran puis agrandissement, la fiche suit de nouveau le défilement', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page)
+  await page.locator('#ia .orc-node').nth(2).click()
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await scrollScene(page, 'ia', 0.01)
+  await expect.poll(() => nodeIndex(page)).toBe(0)
+})
+
+test('Stack : la mise en évidence tient tant que le survol ou le focus reste', async ({ page }) => {
+  await open(page)
+  const card = (name: string) => page.locator('#stack .trust-i', { hasText: name })
+  await page.locator('#stack').scrollIntoViewIfNeeded()
+  await card('KEYCLOAK').focus()
+  await card('KEYCLOAK').dispatchEvent('mouseenter')
+  await card('KEYCLOAK').dispatchEvent('mouseleave')
+  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
+  await card('KEYCLOAK').dispatchEvent('mouseenter')
+  await card('KEYCLOAK').blur()
+  await expect(card('VUE / NUXT')).toHaveClass(/lit/)
+})

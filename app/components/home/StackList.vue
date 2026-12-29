@@ -4,8 +4,10 @@ import { stackTool } from '~/utils/stack'
 
 const props = defineProps<{ items: { k: string, d: string, plain?: string }[] }>()
 const tools = computed(() => props.items.map(t => stackTool(t.k)))
+// Survol et focus séparés : l'un qui s'arrête n'éteint pas l'autre.
 const hovered = ref(-1)
-const lit = (i: number) => !!tools.value[hovered.value]?.with.includes(tools.value[i]!.id)
+const focused = ref(-1)
+const lit = (i: number) => [hovered.value, focused.value].some(h => tools.value[h]?.with.includes(tools.value[i]!.id))
 </script>
 
 <template>
@@ -13,7 +15,7 @@ const lit = (i: number) => !!tools.value[hovered.value]?.with.includes(tools.val
     <li
       v-for="(t, i) in items" :key="t.k" class="trust-i" :class="{ lit: lit(i) }" tabindex="0"
       data-enter :style="{ '--i': i + 1 }"
-      @mouseenter="hovered = i" @mouseleave="hovered = -1" @focus="hovered = i" @blur="hovered = -1"
+      @mouseenter="hovered = i" @mouseleave="hovered = -1" @focus="focused = i" @blur="focused = -1"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="tools[i]!.icon" /></svg>
       <span class="trust-k mono">{{ t.k }}</span>

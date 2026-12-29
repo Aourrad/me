@@ -22,12 +22,16 @@ const props = withDefaults(defineProps<{
   pin?: boolean
 }>(), { align: 'l', revealAt: 0, pin: false })
 
+// Épinglée seulement une fois montée : sans scripts, rien ne ferait avancer la scène.
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
+
 const titleEl = ref<HTMLElement | null>(null)
 const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 </script>
 
 <template>
-  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin, anim, entered }]">
+  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin: pin && mounted, anim, entered }]">
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <h2 ref="titleEl" class="title">{{ title }}</h2>
@@ -44,7 +48,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 }
 .al-r { align-items: flex-end; text-align: right; }
 .al-c { align-items: center; text-align: center; }
-@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .sec.pin { display: block; height: 300vh; height: 300svh; padding-block: 0; }
   .sec.pin .sec-inner {
     display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; height: 100svh;
