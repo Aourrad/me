@@ -7,7 +7,7 @@ export type Service = {
 /** `sure` : la liste fait foi. Faux en panne : un slug absent n'est alors pas une page inexistante. */
 export type ServiceResult = { items: Service[], sure: boolean }
 
-type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
+export type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
 
 const TEXTS = ['slug', 'name', 'title', 'need', 'lead', 'body', 'description'] as const
 const text = (x: unknown) => typeof x === 'string' && x.trim() !== ''

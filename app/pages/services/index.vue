@@ -1,0 +1,50 @@
+<script setup lang="ts">
+/** Prestations : une entrée par besoin, avec les mots du visiteur. */
+const { data } = await useServices('services', r => r.items.map(({ slug, name, title, need, lead }) => ({ slug, name, title, need, lead })))
+
+const title = `Services — ${profile.name}`
+const description = 'Site internet, application web, conseil, hébergement, accompagnement : choisissez ce qui ressemble à votre besoin.'
+const origin = await useSiteOrigin()
+useHead({
+  title,
+  script: [
+    { type: 'application/ld+json', innerHTML: breadcrumb(origin, ['Accueil', '/'], ['Services', '/services']) },
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        itemListElement: (data.value ?? []).map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${origin}/services/${s.slug}` })),
+      }),
+    },
+  ],
+})
+useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `${origin}/og-image.png`, twitterCard: 'summary_large_image' })
+</script>
+
+<template>
+  <PageShell kicker="SERVICES" title="De quoi avez-vous besoin ?">
+    <p class="lead">Partez de la phrase qui vous ressemble. Si aucune ne convient, décrivez-moi votre situation avec vos mots.</p>
+    <ul v-if="data?.length" class="services" role="list">
+      <li v-for="s in data" :key="s.slug">
+        <NuxtLink :to="`/services/${s.slug}`" data-cursor="Lire">
+          <span class="need">«&nbsp;{{ s.need }}&nbsp;»</span>
+          <h2>{{ s.name }}</h2>
+          <span class="text">{{ s.lead }}</span>
+        </NuxtLink>
+      </li>
+    </ul>
+    <div class="go"><NuxtLink class="cta" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink></div>
+  </PageShell>
+</template>
+
+<style scoped>
+.services { list-style: none; margin-top: var(--f6); border-bottom: 1px solid var(--line); }
+.services a { display: block; padding: var(--f5) 0; border-top: 1px solid var(--line); text-decoration: none; transition: border-color .3s; }
+.services a:hover, .services a:focus-visible { border-color: var(--prime); }
+.services a:focus-visible { outline: 1px solid var(--prime); outline-offset: -1px; }
+.need { color: var(--prime-ink); font-size: 15px; }
+h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
+.text { color: var(--muted); line-height: 1.6; }
+.go { margin-top: var(--f6); }
+</style>

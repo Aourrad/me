@@ -12,6 +12,7 @@ defineProps<{ kicker: string, title: string }>()
       <ThemeToggle />
     </header>
     <main class="wrap">
+      <slot name="trail" />
       <h1 class="title">{{ title }}</h1>
       <slot />
     </main>
