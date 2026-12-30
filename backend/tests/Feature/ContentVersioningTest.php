@@ -39,6 +39,20 @@ class ContentVersioningTest extends TestCase
         return Page::create(['slug' => 'home', 'title' => 'Home', 'sections' => $sections]);
     }
 
+    public function test_import_links_waiting_cards_and_keeps_chosen_links(): void
+    {
+        $old = $this->source;
+        $old['projets']['items'][0]['href'] = '#projets';
+        $old['projets']['items'][1]['href'] = 'https://exemple.fr';
+        $old['projets']['items'][2]['href'] = '#projets';
+        $old['projets']['items'][2]['h'] = 'Projet ajouté dans l’admin';
+        $page = $this->home($old);
+
+        $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
+
+        $this->assertSame(['/projets/identite-centralisee', 'https://exemple.fr', '#projets'], array_column($page->refresh()->sections['projets']['items'], 'href'));
+    }
+
     public function test_import_is_a_dry_run_by_default(): void
     {
         $page = $this->home($this->oldContent());

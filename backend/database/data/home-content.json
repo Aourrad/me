@@ -57,7 +57,7 @@
         "k": "PROJET · 01",
         "h": "Un accès pour plusieurs applications",
         "p": "Une seule connexion pour retrouver tous ses services, au lieu d’un compte par application.",
-        "href": "#projets",
+        "href": "/projets/identite-centralisee",
         "detail": {
           "problem": "Quand chaque application gère sa propre connexion, une même personne jongle entre plusieurs comptes et les droits se vérifient à plusieurs endroits.",
           "decision": "J’ai intégré Keycloak à des applications métiers : un service commun vérifie l’identité, et chaque application s’appuie sur lui.",
@@ -74,7 +74,7 @@
         "k": "PROJET · 02",
         "h": "Du code à la production",
         "p": "Mettre une nouvelle version en ligne sans suite de manipulations à la main.",
-        "href": "#projets",
+        "href": "/projets/industrialisation-devops",
         "detail": {
           "problem": "Une mise en production faite à la main est longue à refaire et facile à rater.",
           "decision": "J’ai mis en place des pipelines GitLab CI/CD et décrit la configuration des environnements avec Docker, Ansible et Terraform.",
@@ -92,7 +92,7 @@
         "k": "PROJET · 03",
         "h": "Un assistant qui cite ses sources",
         "p": "Poser une question, obtenir une réponse et pouvoir vérifier de quels documents elle vient.",
-        "href": "#projets",
+        "href": "/projets/assistant-documentaire",
         "detail": {
           "problem": "Comment retrouver les documents utiles à une question métier et permettre au lecteur de vérifier la réponse ?",
           "decision": "L’assistant cherche d’abord les passages pertinents, les transmet au modèle avec la question, puis relie la réponse à ses sources.",

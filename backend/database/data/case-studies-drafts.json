@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "identite-centralisee",
+    "name": "Connexion unique",
+    "title": "Un accès pour plusieurs applications",
+    "lead": "Une seule connexion pour retrouver tous ses services, au lieu d’un compte par application.",
+    "description": "Étude de cas : relier des applications métiers à un service d’identité commun pour n’avoir qu’une seule connexion.",
+    "context": null,
+    "problem": "Quand chaque application gère sa propre connexion, une même personne jongle entre plusieurs comptes et les droits se vérifient à plusieurs endroits.",
+    "audience": null,
+    "role": "J’ai intégré Keycloak à des applications métiers.",
+    "solution": "Un service commun vérifie l’identité, et chaque application s’appuie sur lui.",
+    "results": [
+      "Les utilisateurs retrouvent leurs services avec une seule connexion"
+    ],
+    "constraints": [],
+    "architecture": null,
+    "decisions": [],
+    "tools": [
+      "Keycloak",
+      "OAuth2",
+      "SSO"
+    ],
+    "difficulties": [],
+    "lessons": null,
+    "next": null,
+    "services": [
+      "application-web",
+      "architecture-conseil"
+    ]
+  },
+  {
+    "slug": "industrialisation-devops",
+    "name": "Du code à la production",
+    "title": "Mettre en ligne sans manipulations à la main",
+    "lead": "Mettre une nouvelle version en ligne sans suite de manipulations à la main.",
+    "description": "Étude de cas : automatiser les vérifications et le déploiement, et décrire la configuration des environnements par écrit.",
+    "context": null,
+    "problem": "Une mise en production faite à la main est longue à refaire et facile à rater.",
+    "audience": null,
+    "role": "J’ai mis en place les pipelines et décrit la configuration des environnements.",
+    "solution": "Des pipelines GitLab CI/CD vérifient et déploient le code. La configuration des environnements est décrite avec Docker, Ansible et Terraform.",
+    "results": [
+      "Les vérifications et le déploiement sont automatisés",
+      "La configuration des environnements est écrite, donc reproductible"
+    ],
+    "constraints": [],
+    "architecture": null,
+    "decisions": [],
+    "tools": [
+      "GitLab CI/CD",
+      "Docker",
+      "Ansible",
+      "Terraform"
+    ],
+    "difficulties": [],
+    "lessons": null,
+    "next": null,
+    "services": [
+      "infrastructure-hebergement"
+    ]
+  },
+  {
+    "slug": "assistant-documentaire",
+    "name": "Assistant documentaire",
+    "title": "Un assistant qui cite ses sources",
+    "lead": "Poser une question, obtenir une réponse et pouvoir vérifier de quels documents elle vient.",
+    "description": "Étude de cas : un assistant qui répond à partir de documents et relie chaque réponse à ses sources.",
+    "context": null,
+    "problem": "Comment retrouver les documents utiles à une question métier et permettre au lecteur de vérifier la réponse ?",
+    "audience": null,
+    "role": "Je conçois la recherche documentaire et le lien entre la réponse et ses sources.",
+    "solution": "L’assistant cherche d’abord les passages pertinents, les transmet au modèle avec la question, puis relie la réponse à ses sources.",
+    "results": [],
+    "constraints": [],
+    "architecture": null,
+    "decisions": [],
+    "tools": [
+      "RAG",
+      "LightRAG",
+      "LiteLLM"
+    ],
+    "difficulties": [],
+    "lessons": null,
+    "next": "Travail en cours : je suis aussi le temps de réponse et le coût de chaque requête pour comparer les configurations.",
+    "services": [
+      "intelligence-artificielle"
+    ]
+  }
+]

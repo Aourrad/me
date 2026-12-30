@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ArticleController;
+use App\Http\Controllers\Api\CaseStudyController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\ProjectRequestController;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('articles', [ArticleController::class, 'index']);
     Route::get('articles/{article:slug}', [ArticleController::class, 'show']);
+    Route::get('case-studies', [CaseStudyController::class, 'index']);
     Route::get('home', [HomeController::class, 'show']);
     Route::get('pages/{page:slug}', [PageController::class, 'show']);
     Route::get('services', [ServiceController::class, 'index']);
