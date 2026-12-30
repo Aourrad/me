@@ -86,10 +86,10 @@ class ProjectRequestMailTest extends TestCase
 
     public function test_receipts_are_capped_but_never_the_request_nor_the_notification(): void
     {
-        foreach (['victime@test.local', 'Victime+1@test.local', 'victime+2@test.local'] as $email) {
+        foreach (['la.victime@gmail.com', 'LaVictime+1@gmail.com', 'l.a.victime@googlemail.com'] as $email) {
             $this->assertSame('Envoyés', $this->deposit($email)->mailState());
         }
-        $capped = $this->deposit('victime+3@test.local');
+        $capped = $this->deposit('lavictime+3@gmail.com');
         $this->assertSame('Non envoyés : plafond d’accusés atteint', $capped->mailState());
         $this->assertNotNull($capped->notified_at);
         $this->assertNull($capped->acknowledged_at);

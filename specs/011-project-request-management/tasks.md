@@ -35,6 +35,7 @@ Chaque US : test qui échoue, code, vérification, commit.
 - [x] T019 E-mails : plafonds d'accusés, délai SMTP, cause affichée ; limite par e-mail retirée de la route
 - [x] T020 API et edge : JSON exigé, liste de prestations bornée, téléphone, 64 Ko avec barre finale, `EDGE_TRUSTED_PROXY` obligatoire
 - [x] T021 Admin : recherche hors de l'URL, export entre guillemets et tracé
+- [x] T022 Second passage : type JSON exact, `email:strict`, clé d'accusé normalisée pour Gmail
 
 ## Phase 8: Clôture
 - [x] T016 Toutes les suites, parcours en navigateur sur la pile réelle (Laravel + Nuxt + Mailpit), analyze, converge, revues

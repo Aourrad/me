@@ -18,3 +18,10 @@ Préexistant, hors lot : 25 Mo acceptés sur les autres `/api/` ; ports de déve
 `v-html` de `BlockRenderer.vue` ; pas de second facteur sur `/admin`.
 
 Non vérifié : `npm audit`, `composer audit`, ouverture de l'export dans un tableur.
+
+## Second passage, automatique, après l'ouverture de la PR
+
+| Gravité | Constat | Suite |
+|---|---|---|
+| moyenne | F1 incomplet : `text/plain; a=/json` passait pour du JSON | Corrigé (T022) : type exact |
+| moyenne | M2 incomplet : points Gmail, `googlemail.com`, commentaires et guillemets dans l'adresse | Corrigé (T022) : validation stricte, clé normalisée |

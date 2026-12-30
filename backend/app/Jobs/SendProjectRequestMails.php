@@ -38,8 +38,8 @@ class SendProjectRequestMails implements ShouldQueue
 
         $reference = $this->request->reference;
         $error = null;
-        // Haché : la clé est écrite dans le cache. « +suffixe » et guillemets mènent à la même boîte.
-        $address = preg_replace('/\+[^@]*(?=@)|"/', '', mb_strtolower($this->request->email));
+        // Haché : la clé est écrite dans le cache. « +suffixe » et, chez Gmail, les points mènent à la même boîte.
+        $address = preg_replace(['/\+[^@]*(?=@)/', '/\.(?=.*@)/', '/@googlemail\.com$/'], ['', '', '@gmail.com'], mb_strtolower($this->request->email));
         $limits = ['receipts|'.sha1($address) => self::RECEIPTS_PER_ADDRESS, 'receipts' => self::RECEIPTS_PER_DAY];
         $capped = false;
 

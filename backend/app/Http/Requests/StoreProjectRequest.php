@@ -12,7 +12,8 @@ class StoreProjectRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         // Un formulaire HTML d'un autre site ne peut pas envoyer de JSON sans l'accord de CORS.
-        abort_unless($this->isJson(), 415);
+        // Type exact : isJson() accepterait « text/plain; a=/json », que CORS laisse passer.
+        abort_unless(preg_match('#^application/json\s*(;|$)#i', (string) $this->header('Content-Type')), 415);
 
         // `max:20` n'arrête pas les règles par élément (une requête SQL chacune) : on borne avant.
         if (is_array($types = $this->input('project_types'))) {
@@ -42,7 +43,7 @@ class StoreProjectRequest extends FormRequest
             'customer_type' => ['required', Rule::in(array_keys(ProjectRequest::CUSTOMER_TYPES))],
             'company' => ['nullable', 'string'],
             'name' => ['required', 'string'],
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email:strict'],
             'phone' => ['nullable', 'required_if:preferred_contact,phone', 'string', 'regex:/^[0-9+().\s\p{Z}-]{6,}$/u'],
             'preferred_contact' => ['required', Rule::in(array_keys(ProjectRequest::CONTACTS))],
             'availability' => ['nullable', 'string'],

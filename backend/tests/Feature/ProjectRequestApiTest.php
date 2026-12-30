@@ -73,6 +73,8 @@ class ProjectRequestApiTest extends TestCase
             'description courte' => ['description', 'Un site'],
             'description longue' => ['description', '5001'],
             'e-mail' => ['email', 'camille'],
+            'e-mail avec commentaire' => ['email', 'camille(x)@test.local'],
+            'e-mail entre guillemets' => ['email', '"camille"@test.local'],
             'e-mail tableau' => ['email', ['a@b.fr']],
             'téléphone fantaisiste' => ['phone', '<script>'],
             'adresse javascript' => ['existing_url', 'javascript:alert(1)'],
@@ -130,7 +132,15 @@ class ProjectRequestApiTest extends TestCase
     {
         $this->post('/api/v1/project-requests', $this->payload())->assertUnsupportedMediaType();
         $this->post('/api/v1/project-requests', ['a' => 'b'])->assertUnsupportedMediaType(); // avant la validation
+        foreach (['text/plain; a=/json', 'text/plain; application/json', 'application/jsonp'] as $type) {
+            $this->postJson('/api/v1/project-requests', $this->payload(), ['Content-Type' => $type])->assertUnsupportedMediaType();
+        }
         $this->assertDatabaseCount('project_requests', 0);
+    }
+
+    public function test_json_with_a_charset_is_accepted(): void
+    {
+        $this->postJson('/api/v1/project-requests', $this->payload(), ['Content-Type' => 'application/json; charset=utf-8'])->assertCreated();
     }
 
     public function test_a_pasted_phone_with_non_breaking_spaces_is_accepted(): void
