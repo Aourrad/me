@@ -89,6 +89,11 @@ le droit de montrer le projet). Garde et repli : `shared/caseStudies.ts`, copie 
 Pour retirer durablement ÉPURE, la dépublier et l'enlever aussi des deux copies. Le dépôt est public : compléter les brouillons dans
 l'admin, jamais dans `case-studies-drafts.json`. Spec : `specs/012-project-case-studies/`.
 
+**Journal** : `/articles` lit `GET /api/v1/articles` (page Filament « Journal »). Publier exige date, résumé, catégorie et prestation ;
+brouillons et dates futures restent invisibles. « Journal » n'apparaît au pied de l'accueil et au plan du site qu'avec un article
+publié. Les articles de démonstration ne sont visibles qu'avec `npm run dev` sans API. Déploiement : `php artisan migrate`.
+Spec : `specs/013-journal-seo-acquisition/`.
+
 **IA** : `/intelligence-artificielle` lit le même contenu que l'accueil (`ia` et `iaPage`, onglets Filament « IA » et « Page IA »).
 `php artisan content:import --replace=ia` montre le remplacement d'un bloc déjà en base ; `--apply` l'écrit, version précédente restaurable.
 

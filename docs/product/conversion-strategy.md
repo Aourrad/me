@@ -18,6 +18,7 @@ aucun délai de réponse annoncé tant qu'il n'est pas décidé.
 | Événement | Propriété autorisée |
 |---|---|
 | `service-consulte` | catégorie |
+| `article-consulte` | catégorie (liste fixe) |
 | `formulaire-ouvert`, `formulaire-debut`, `formulaire-etape` | étape |
 | `formulaire-envoye`, `formulaire-erreur` | catégorie, type d'erreur |
 | `projet`, `contact`, `linkedin` | nom du projet ou emplacement |
