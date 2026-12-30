@@ -65,6 +65,7 @@ const social = [
             <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
           </svg>
         </a>
+        <p class="ftr-ask"><NuxtLink class="link-2 mono" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink></p>
       </div>
 
       <nav class="ftr-cols" aria-label="Pied de page">
@@ -100,6 +101,8 @@ const social = [
 
     <div class="ftr-base mono">
       <span>© {{ year }} {{ profile.name }} · {{ profile.location }}</span>
+      <NuxtLink to="/mentions-legales">Mentions légales</NuxtLink>
+      <NuxtLink to="/confidentialite">Confidentialité</NuxtLink>
       <span class="ftr-coord">48.8566°N · 2.3522°E</span>
     </div>
   </footer>
@@ -208,6 +211,7 @@ const social = [
 }
 .ftr-mail:hover::after { transform: scaleX(1); }
 .ftr-mail:hover .parrow { transform: translate(3px, -3px); }
+.ftr-ask { margin-top: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
 
@@ -246,6 +250,8 @@ const social = [
   margin-top: var(--f5); padding-top: var(--f4); border-top: 1px solid var(--line);
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim);
 }
+.ftr-base a { color: var(--muted); text-decoration: none; }
+.ftr-base a:hover, .ftr-base a:focus-visible { color: var(--ink); }
 .ftr-coord { margin-left: auto; color: var(--ink-dim); }
 
 @media (max-width: 860px) {

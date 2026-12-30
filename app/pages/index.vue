@@ -651,13 +651,6 @@ provide('jumpToY', (y: number) => {
    centrerait sinon le CTA via ses marges auto). */
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
 .about-link { margin-top: var(--f5); }
-.cta {
-  display: inline-flex; align-items: center; gap: 12px;
-  background: var(--prime); color: #060810; font-weight: 500; font-size: 15px; padding: 16px 32px;
-  text-decoration: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  transition: background .2s, transform .25s cubic-bezier(.16,1,.3,1);
-}
-.cta:hover { background: var(--prime-2); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
 /* Section IA : épinglée (SectionBlock `pin`), titre et espacements indexés sur la hauteur. */
