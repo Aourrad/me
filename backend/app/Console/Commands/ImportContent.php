@@ -8,10 +8,11 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
-/** Ajoute au contenu en base les champs apparus dans la source, sans jamais rien remplacer. */
+/** Ajoute au contenu en base les champs apparus dans la source. Ne remplace que les blocs nommés par --replace. */
 class ImportContent extends Command
 {
-    protected $signature = 'content:import {--apply : Écrire ; sans cette option, simulation}';
+    protected $signature = 'content:import {--apply : Écrire ; sans cette option, simulation}
+        {--replace=* : Bloc à remplacer par la version livrée (ex. ia)}';
 
     protected $description = 'Ajouter au contenu de la home les champs facultatifs manquants';
 
@@ -31,7 +32,18 @@ class ImportContent extends Command
         }
 
         $source = json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR);
+        if ($unknown = array_diff($this->option('replace'), array_keys($source))) {
+            $this->error('Bloc inconnu : '.implode(', ', $unknown));
+
+            return self::FAILURE;
+        }
         [$result, $added] = $this->merge($page->sections, $source);
+        foreach ($this->option('replace') as $block) {
+            if ($result[$block] != $source[$block]) {
+                $result[$block] = $source[$block];
+                $added[] = "$block (remplacé)";
+            }
+        }
 
         $this->line("Version courante : {$page->content_version}");
         if (! $added) {
@@ -67,7 +79,7 @@ class ImportContent extends Command
     {
         $added = [];
 
-        foreach (['hero', 'footer', 'parcours', 'faq'] as $block) {
+        foreach (['hero', 'footer', 'parcours', 'iaPage', 'faq'] as $block) {
             if (! isset($content[$block]) && isset($source[$block])) {
                 $content[$block] = $source[$block];
                 $added[] = $block;

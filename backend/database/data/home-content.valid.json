@@ -38,5 +38,7 @@
     "name": "sans parcours",
     "path": "parcours",
     "value": "__delete__"
-  }
+  },
+  {"name": "sans page IA", "path": "iaPage", "value": "__delete__"},
+  {"name": "univers sans exemple ni intérêt", "path": "ia.nodes.0", "value": {"k": "IA.01", "h": "a", "p": "b", "tags": []}}
 ]

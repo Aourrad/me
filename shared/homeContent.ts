@@ -9,6 +9,9 @@
 import { SITE_TOKEN, SITE_URL } from './site'
 
 export type HomeItem = { k: string, h: string, p: string, tags: string[] }
+/** Univers de la section IA ; exemple et intérêt absents des contenus d'avant le lot 010. */
+export type AiNode = HomeItem & { example?: string, benefit?: string }
+export type Note = { k: string, d: string }
 export type Skill = { k: string, d: string, tags: string[] }
 export const SCHEMAS = ['sso', 'cicd', 'rag'] as const
 export type ProjectDetail = { problem: string, decision: string, result: string, tools: string[], schema?: typeof SCHEMAS[number] }
@@ -19,12 +22,13 @@ export type HomeDefaults = {
   hero: { tagline: string, lead: string, mark: string }
   footer: { title: string, body: string }
   parcours: { items: Experience[] }
+  iaPage: { title: string, lead: string, notions: Note[], rules: Note[] }
 }
 export type HomeContent = Partial<HomeDefaults> & {
   about: { title: string, lead: string, skills?: Skill[] }
   projets: { title: string, lead: string, items: Project[] }
   methode: { title: string, steps: { b: string, p: string }[] }
-  ia: { title: string, lead: string, hub: HomeItem, nodes: HomeItem[] }
+  ia: { title: string, lead: string, hub: HomeItem, nodes: AiNode[] }
   stack: { title: string, items: { k: string, d: string, plain?: string }[] }
   colophon: { title: string, body: string }
   faq?: { title: string, items: { q: string, a: string }[] }
@@ -59,6 +63,10 @@ const faq = (x: unknown) => isObj(x) && str(x.title, 120) && list(x.items, 1, 8,
 const matches = (re: RegExp, max: number) => (x: unknown) => str(x, max) && re.test(x as string)
 const site = (x: unknown) => isObj(x) && opt(x, 'url', matches(SITE_URL, 200)) && opt(x, 'googleVerification', matches(SITE_TOKEN, 100))
 const hubItem = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && tags(x.tags)
+const aiNode = (x: unknown) => hubItem(x) && opt(x as Obj, 'example', v => str(v, 200)) && opt(x as Obj, 'benefit', v => str(v, 200))
+const note = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.d, 300)
+const notes = (x: unknown, max: number) => list(x, 1, max, note) && uniqueK(x)
+const iaPage = (x: unknown) => isObj(x) && head(x, true) && notes(x.notions, 10) && notes(x.rules, 8)
 const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(x.p, 300) && link(x.href)
   && opt(x, 'img', path) && opt(x, 'detail', detail)
 const step = (x: unknown) => isObj(x) && str(x.b, 40) && str(x.p, 300)
@@ -72,10 +80,10 @@ export function isHomeContent(x: unknown): x is HomeContent {
   if (!isObj(x)) return false
   const { about, projets, methode, ia, stack, colophon } = x
   return isObj(about) && head(about, true) && opt(about, 'skills', skills) && opt(x, 'faq', faq) && opt(x, 'site', site)
-    && opt(x, 'hero', hero) && opt(x, 'footer', footer) && opt(x, 'parcours', parcours)
+    && opt(x, 'hero', hero) && opt(x, 'footer', footer) && opt(x, 'parcours', parcours) && opt(x, 'iaPage', iaPage)
     && isObj(projets) && head(projets, true) && list(projets.items, 1, 6, project) && uniqueK(projets.items)
     && isObj(methode) && head(methode, false) && list(methode.steps, 3, 3, step)
-    && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, hubItem) && uniqueK(ia.nodes)
+    && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, aiNode) && uniqueK(ia.nodes)
     && isObj(stack) && head(stack, false) && list(stack.items, 3, 8, tech) && uniqueK(stack.items)
     && isObj(colophon) && str(colophon.title, 120) && str(colophon.body, 600)
 }

@@ -24,8 +24,8 @@ describe('fetchHome', () => {
     expect(fetch).toHaveBeenCalledWith('http://api-nginx/api/v1/home', { signal: expect.any(AbortSignal), retry: 0 })
   })
 
-  it('contenu d’avant le lot 008 : seuls les blocs absents viennent de l’embarqué', async () => {
-    const { hero: _, footer: __, parcours: ___, ...old } = { ...valid, about: { ...valid.about, title: 'Titre en base' } }
+  it('contenu d’avant les lots 008 et 010 : seuls les blocs absents viennent de l’embarqué', async () => {
+    const { hero: _, footer: __, parcours: ___, iaPage: ____, ...old } = { ...valid, about: { ...valid.about, title: 'Titre en base' } }
     const r = await fetchHome({ enabled: true, base: '', fetch: vi.fn().mockResolvedValue(old) })
     expect(r).toEqual({ content: { ...valid, about: { ...valid.about, title: 'Titre en base' } }, source: 'cms' })
   })
