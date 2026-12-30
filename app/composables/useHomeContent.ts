@@ -46,5 +46,7 @@ export function useHomeContent() {
   const base = resolveApiBase()
   return useAsyncData('home', () => fetchHome({ enabled, base, fetch: $fetch as Fetcher }), {
     default: (): HomeResult => ({ content, source: 'static' }),
+    // app.vue et la page la lisent toutes deux : sans cela, le serveur la redemande à chaque lecture.
+    getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key],
   })
 }
