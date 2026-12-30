@@ -6,8 +6,7 @@
  * kicker mono, hairlines --line, soulignés animés, zéro border-radius
  * (le point de statut est un carré, pas un disque), typo Space Grotesk / Geist Mono.
  *
- * Les listes de liens sont en dur pour le prototype (comme index.vue) ;
- * elles seront mappables 1:1 sur un bloc CMS « footer ».
+ * L'invitation vient du contenu (bloc `footer`) ; les listes de liens restent dans le code.
  */
 const year = new Date().getFullYear()
 
@@ -17,10 +16,9 @@ const year = new Date().getFullYear()
 const props = defineProps<{
   revealed?: boolean
   nav: { id: string, label: string }[]
-  // Colophon (contenu CMS) et provenance du contenu affiché (voir useHomeContent).
-  colophon: { title: string, body: string }
+  // Invitation (contenu CMS) et provenance du contenu affiché, détaillée sur /coulisses.
+  ask: { title: string, body: string }
   source: 'cms' | 'fallback' | 'static'
-  reason?: string
 }>()
 const shown = ref(false)
 watch(() => props.revealed, (v) => { if (v) shown.value = true })
@@ -28,9 +26,6 @@ watch(() => props.revealed, (v) => { if (v) shown.value = true })
 // Wordmark éclaté en lettres pour l'animation en cascade (chaque lettre porte
 // son index --i : décalage du dégradé continu + délai d'animation).
 const letters = [...profile.monogram]
-
-const debug = useDebugFlag()
-const sourceLabel = computed(() => props.source === 'cms' ? 'Contenu servi par Laravel + Filament' : 'Contenu embarqué')
 
 // Scroll fluide fourni par la page (Lenis). Optionnel : si absent (SSR ou
 // prefers-reduced-motion), le clic retombe sur l'ancre native.
@@ -44,7 +39,7 @@ const social = [
 </script>
 
 <template>
-  <footer class="ftr">
+  <footer class="ftr" :data-source="source">
     <div class="ftr-glow" aria-hidden="true" />
 
     <div class="ftr-top">
@@ -56,8 +51,10 @@ const social = [
             class="ltr" :style="`--i:${i}`" aria-hidden="true"
           ><span class="g">{{ ch }}</span></span>
         </h2>
-        <p class="ftr-tag">
-          {{ profile.role }}. {{ profile.tagline }}
+        <h3 class="ftr-ask">{{ ask.title }}</h3>
+        <p class="ftr-tag">{{ ask.body }}</p>
+        <p class="ftr-go">
+          <NuxtLink class="cta" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink>
         </p>
         <a class="ftr-mail" :href="`mailto:${profile.email}`" data-cursor="Écrire">
           {{ profile.email }}
@@ -65,7 +62,6 @@ const social = [
             <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
           </svg>
         </a>
-        <p class="ftr-ask"><NuxtLink class="link-2 mono" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink></p>
       </div>
 
       <nav class="ftr-cols" aria-label="Pied de page">
@@ -75,6 +71,7 @@ const social = [
             <li v-for="l in nav" :key="l.id">
               <a :href="`#${l.id}`" data-cursor="Aller" @click="smoothScroll?.($event, `#${l.id}`)">{{ l.label }}</a>
             </li>
+            <li><NuxtLink to="/parcours" data-cursor="Voir">Parcours</NuxtLink></li>
           </ul>
         </div>
         <div class="ftr-col">
@@ -88,21 +85,11 @@ const social = [
       </nav>
     </div>
 
-    <!-- Colophon : texte interpolé (jamais v-html), source exacte dans data-source -->
-    <section class="ftr-colo" :data-source="source" aria-labelledby="ftr-colo-h">
-      <h3 id="ftr-colo-h" class="col-h mono">{{ colophon.title }}</h3>
-      <p class="ftr-colo-body">{{ colophon.body }}</p>
-      <p class="ftr-colo-meta mono">
-        <span>{{ sourceLabel }}</span>
-        <span v-if="debug && reason" class="ftr-colo-reason">· {{ reason }}</span>
-        <a v-if="profile.repo" :href="profile.repo" target="_blank" rel="noopener" data-cursor="Voir">Code source ↗</a>
-      </p>
-    </section>
-
     <div class="ftr-base mono">
       <span>© {{ year }} {{ profile.name }} · {{ profile.location }}</span>
       <NuxtLink to="/mentions-legales">Mentions légales</NuxtLink>
       <NuxtLink to="/confidentialite">Confidentialité</NuxtLink>
+      <NuxtLink to="/coulisses">Coulisses</NuxtLink>
       <span class="ftr-coord">48.8566°N · 2.3522°E</span>
     </div>
   </footer>
@@ -194,8 +181,12 @@ const social = [
 @keyframes ltrIn { to { opacity: 1; filter: blur(0); transform: none; } }
 .ftr-word:hover { gap: .05em; }
 .ftr-word:hover .ltr .g { filter: brightness(1.18) saturate(1.15); }
+.ftr-ask {
+  margin-top: var(--f4); color: var(--ink); line-height: 1.15;
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; letter-spacing: -.02em; font-size: clamp(24px, 3vw, 40px);
+}
 .ftr-tag {
-  margin-top: var(--f4); max-width: 42ch;
+  margin-top: 13px; max-width: 42ch;
   font-size: clamp(15px, 1.3vw, 18px); line-height: 1.618; color: var(--muted);
 }
 .ftr-mail {
@@ -211,7 +202,7 @@ const social = [
 }
 .ftr-mail:hover::after { transform: scaleX(1); }
 .ftr-mail:hover .parrow { transform: translate(3px, -3px); }
-.ftr-ask { margin-top: var(--f4); }
+.ftr-go { margin-top: var(--f4); }
 .parrow { width: 12px; height: 12px; flex: none; transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
 .parrow path { fill: none; stroke: var(--prime); stroke-width: 1.4; }
 
@@ -233,16 +224,6 @@ const social = [
 }
 .ftr-col a:hover { color: var(--ink); }
 .ftr-col a:hover::after { width: 100%; }
-
-/* --- Colophon --- */
-.ftr-colo { margin-top: var(--f5); max-width: 72ch; }
-.ftr-colo-body { color: var(--muted); font-size: 15px; line-height: 1.6; }
-.ftr-colo-meta {
-  display: flex; flex-wrap: wrap; gap: 8px var(--f4); margin-top: var(--f4);
-  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim);
-}
-.ftr-colo-meta a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
-.ftr-colo-meta a:hover, .ftr-colo-meta a:focus-visible { color: var(--ink); border-color: var(--prime); }
 
 /* --- Ligne de bas de page --- */
 .ftr-base {

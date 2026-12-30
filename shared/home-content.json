@@ -1,6 +1,11 @@
 {
+  "hero": {
+    "tagline": "Donnons vie à votre projet numérique.",
+    "lead": "Une idée, un besoin ou un projet à faire évoluer ? Je vous accompagne de la première réflexion à la mise en ligne.",
+    "mark": "Développement web · Applications · DevOps · IA"
+  },
   "about": {
-    "title": "Des applications métiers, de l’écran à la mise en production.",
+    "title": "Comprendre votre besoin avant de choisir la technologie.",
     "lead": "Développeur web depuis 2019, je conçois les écrans, les services qui les alimentent et la façon de les déployer. Avant le code, onze ans à diriger une équipe m’ont appris à partir du besoin de la personne qui utilise l’outil.",
     "skills": [
       {
@@ -45,7 +50,7 @@
     ]
   },
   "projets": {
-    "title": "Trois problèmes que j’ai eu à résoudre.",
+    "title": "Des problèmes concrets, et ce que j’ai fait.",
     "lead": "Trois besoins concrets, ce que j’ai décidé pour chacun et ce que cela change. Ouvrez une fiche pour le détail.",
     "items": [
       {
@@ -103,7 +108,7 @@
     ]
   },
   "methode": {
-    "title": "Comment je passe du besoin à la mise en service.",
+    "title": "De votre besoin à la mise en service.",
     "steps": [
       {
         "b": "Cadrage",
@@ -175,7 +180,7 @@
     ]
   },
   "stack": {
-    "title": "Les outils derrière mes projets.",
+    "title": "Les outils que j’utilise.",
     "items": [
       {
         "k": "VUE / NUXT",
@@ -234,7 +239,45 @@
       },
       {
         "q": "Comment vous contacter ?",
-        "a": "Par e-mail ou LinkedIn : les deux liens sont en bas de page."
+        "a": "Par le formulaire « Parlons de votre projet », par e-mail ou sur LinkedIn : les liens sont en bas de page."
+      }
+    ]
+  },
+  "footer": {
+    "title": "Une idée en tête ?",
+    "body": "Chaque projet commence par une conversation. Expliquez-moi ce que vous aimeriez réaliser."
+  },
+  "parcours": {
+    "items": [
+      {
+        "period": "Depuis septembre 2023",
+        "company": "Foliateam",
+        "role": "Fullstack Developer / DevOps",
+        "text": "Applications internes et portails clients avec Vue.js et Laravel. Pipelines GitLab CI/CD, Docker, Ansible, Terraform et intégration de Keycloak pour le SSO."
+      },
+      {
+        "period": "Janvier 2022 – septembre 2023",
+        "company": "Visual World",
+        "role": "Développeur Full Stack",
+        "text": "Applications Vue.js, Node.js et MongoDB. Authentification avec Keycloak et OAuth2 Proxy. Déploiements Kubernetes avec Rancher."
+      },
+      {
+        "period": "Juin 2020 – juin 2022",
+        "company": "Zen Value",
+        "role": "Développeur web FullStack",
+        "text": "Développement Vue.js et Node.js, conteneurisation avec Docker et Docker Compose."
+      },
+      {
+        "period": "Juillet – octobre 2019",
+        "company": "Freelance",
+        "role": "Développeur web",
+        "text": "Conception, refonte et publication de sites avec JavaScript, PHP et WordPress."
+      },
+      {
+        "period": "Novembre 2007 – octobre 2018",
+        "company": "Caves Saint Gilles",
+        "role": "Responsable centre de profit",
+        "text": "Management d’équipe, gestion des commandes et des stocks."
       }
     ]
   }

@@ -115,7 +115,7 @@ const open = async (page: Page) => {
   await page.goto('/')
   await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
 }
-const active = (page: Page) => page.locator('.nav a.active')
+const active = (page: Page) => page.locator('.rail a.active')
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY))
 const topOf = (page: Page, id: string) =>
   page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY))
@@ -142,7 +142,7 @@ for (const input of ['PageUp', 'molette'] as const) {
   test(`un saut est interrompu par ${input}`, async ({ page }) => {
     await open(page)
     const target = await topOf(page, 'stack')
-    await page.locator('.nav a', { hasText: 'Stack' }).click()
+    await page.locator('.rail a[data-label="Stack"]').click()
     await page.waitForTimeout(300)
     if (input === 'PageUp') await page.keyboard.press('PageUp')
     else await page.mouse.wheel(0, -200)
@@ -158,7 +158,7 @@ test('inversion rapide et clics enchaînés : la dernière intention gagne', asy
   const peak = await scrollY(page)
   await page.mouse.wheel(0, -2000)
   await expect.poll(() => scrollY(page)).toBeLessThan(peak)
-  for (const label of ['À propos', 'Stack', 'Projets']) await page.locator('.nav a', { hasText: label }).click()
+  for (const label of ['À propos', 'IA', 'Réalisations']) await page.locator('.nav a', { hasText: label }).click()
   await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'projets'))
 })
 
@@ -167,8 +167,8 @@ test('section déjà affichée et dernière section : pas de mouvement', async (
   await page.keyboard.press('ArrowUp')
   await page.waitForTimeout(600)
   expect(await scrollY(page)).toBe(0)
-  await page.locator('.nav a', { hasText: 'Stack' }).click()
-  await expect(active(page)).toHaveText('Stack')
+  await page.locator('.rail a[data-label="Stack"]').click()
+  await expect(active(page)).toHaveAttribute('data-label', 'Stack')
   await page.waitForTimeout(2000)
   const at = await scrollY(page)
   await page.keyboard.press('ArrowDown')
@@ -297,8 +297,8 @@ test('menu mobile : inerte fermé, focus contenu et défilement bloqué ouvert, 
   await expect(toggle).toBeFocused()
   await expect(page.locator('main')).toHaveJSProperty('inert', false)
   await toggle.click()
-  await sheet.locator('a', { hasText: 'Stack' }).click()
-  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'stack'))
+  await sheet.locator('a', { hasText: 'IA' }).click()
+  await expect.poll(() => scrollY(page), { timeout: 5000 }).toBe(await topOf(page, 'ia'))
 })
 
 test('une seule transition par navigation', async ({ page }) => {

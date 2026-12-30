@@ -13,7 +13,14 @@ export type Skill = { k: string, d: string, tags: string[] }
 export const SCHEMAS = ['sso', 'cicd', 'rag'] as const
 export type ProjectDetail = { problem: string, decision: string, result: string, tools: string[], schema?: typeof SCHEMAS[number] }
 export type Project = { k: string, h: string, p: string, href: string, img?: string, detail?: ProjectDetail }
-export type HomeContent = {
+export type Experience = { period: string, company: string, role: string, text: string }
+/** Blocs toujours affichés : absents du contenu, la version embarquée les remplace (useHomeContent). */
+export type HomeDefaults = {
+  hero: { tagline: string, lead: string, mark: string }
+  footer: { title: string, body: string }
+  parcours: { items: Experience[] }
+}
+export type HomeContent = Partial<HomeDefaults> & {
   about: { title: string, lead: string, skills?: Skill[] }
   projets: { title: string, lead: string, items: Project[] }
   methode: { title: string, steps: { b: string, p: string }[] }
@@ -56,11 +63,16 @@ const project = (x: unknown) => isObj(x) && str(x.k, 40) && str(x.h, 80) && str(
   && opt(x, 'img', path) && opt(x, 'detail', detail)
 const step = (x: unknown) => isObj(x) && str(x.b, 40) && str(x.p, 300)
 const tech = (x: unknown) => isObj(x) && str(x.k, 24) && str(x.d, 160) && opt(x, 'plain', p => str(p, 160))
+const hero = (x: unknown) => isObj(x) && str(x.tagline, 120) && str(x.lead, 400) && str(x.mark, 120)
+const footer = (x: unknown) => isObj(x) && str(x.title, 120) && str(x.body, 400)
+const experience = (x: unknown) => isObj(x) && str(x.period, 60) && str(x.company, 60) && str(x.role, 80) && str(x.text, 400)
+const parcours = (x: unknown) => isObj(x) && list(x.items, 1, 12, experience)
 
 export function isHomeContent(x: unknown): x is HomeContent {
   if (!isObj(x)) return false
   const { about, projets, methode, ia, stack, colophon } = x
   return isObj(about) && head(about, true) && opt(about, 'skills', skills) && opt(x, 'faq', faq) && opt(x, 'site', site)
+    && opt(x, 'hero', hero) && opt(x, 'footer', footer) && opt(x, 'parcours', parcours)
     && isObj(projets) && head(projets, true) && list(projets.items, 1, 6, project) && uniqueK(projets.items)
     && isObj(methode) && head(methode, false) && list(methode.steps, 3, 3, step)
     && isObj(ia) && head(ia, true) && hubItem(ia.hub) && list(ia.nodes, 3, 6, hubItem) && uniqueK(ia.nodes)

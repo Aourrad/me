@@ -1,12 +1,7 @@
 <script setup lang="ts">
-/** Parcours : page fixe, hors CMS (specs/003, D6). Textes : docs/designs/003. */
-const experiences = [
-  { period: 'Depuis septembre 2023', company: 'Foliateam', role: 'Fullstack Developer / DevOps', text: 'Applications internes et portails clients avec Vue.js et Laravel. Pipelines GitLab CI/CD, Docker, Ansible, Terraform et intégration de Keycloak pour le SSO.' },
-  { period: 'Janvier 2022 – septembre 2023', company: 'Visual World', role: 'Développeur Full Stack', text: 'Applications Vue.js, Node.js et MongoDB. Authentification avec Keycloak et OAuth2 Proxy. Déploiements Kubernetes avec Rancher.' },
-  { period: 'Juin 2020 – juin 2022', company: 'Zen Value', role: 'Développeur web FullStack', text: 'Deux périodes regroupées. Développement Vue.js et Node.js, conteneurisation avec Docker et Docker Compose.' },
-  { period: 'Juillet – octobre 2019', company: 'Freelance', role: 'Développeur web', text: 'Conception, refonte et publication de sites avec JavaScript, PHP et WordPress.' },
-  { period: 'Novembre 2007 – octobre 2018', company: 'Caves Saint Gilles', role: 'Responsable centre de profit', text: 'Management d’équipe, gestion des commandes et des stocks.' },
-]
+/** Parcours : expériences éditables dans l'admin ; introduction, formation et langues restent ici. */
+const { data: home } = await useHomeContent()
+const experiences = computed(() => home.value.content.parcours.items)
 
 const title = `Parcours — ${profile.name}`
 const description = `Du management d'équipe au développement full stack et DevOps : expériences, formation et langues d'${profile.name}.`
@@ -31,7 +26,7 @@ useSeoMeta({
     </p>
 
     <ol class="steps" role="list">
-      <li v-for="x in experiences" :key="x.company">
+      <li v-for="x in experiences" :key="x.company + x.period">
         <p class="period mono">{{ x.period }}</p>
         <h2>{{ x.company }} · {{ x.role }}</h2>
         <p>{{ x.text }}</p>

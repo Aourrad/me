@@ -1,5 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
+const plain = (s: string) => s.replace(/&nbsp;|\u00a0/g, ' ')
+
 // `.nav a.active` existe dès le HTML SSR : il ne prouve pas que le JS est monté.
 // `--footer-h` n'est posé que par onMounted (listeners clavier et scroll-spy compris).
 const mounted = (page: Page) => expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
@@ -7,7 +9,7 @@ const mounted = (page: Page) => expect(page.locator('.content')).toHaveAttribute
 test('le texte des sections est rendu (SSR / SEO)', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#methode')).toContainText('MÉTHODE')
-  await expect(page.locator('#projets')).toContainText('PROJETS')
+  await expect(page.locator('#projets')).toContainText('RÉALISATIONS')
 })
 
 test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
@@ -15,7 +17,7 @@ test('scroll-spy : l’item actif change au scroll', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await ctx.newPage()
   await page.goto('/')
-  const studio = page.locator('.nav a', { hasText: 'Profil' })
+  const studio = page.locator('.nav a', { hasText: 'Accueil' })
   await mounted(page)
   await expect(studio).toHaveClass(/active/) // actif en haut de page
   // Une section précise, pas le bas de page : là, seul le footer est à l'écran.
@@ -35,26 +37,73 @@ test('reduced-motion : la navigation clavier fait défiler (scroll natif, A5)', 
   await ctx.close()
 })
 
-test('home CMS : contenu embarqué sans backend, structure et colophon dans le HTML', async ({ request }) => {
+test('home CMS : contenu embarqué sans backend, structure et provenance dans le HTML', async ({ request }) => {
   // Rendu SSR brut (sans JS) : le texte doit être dans le DOM (constitution I).
   const html = await (await request.get('/')).text()
   expect(html).toContain('data-source="static"')
   const ids = [...html.matchAll(/<section[^>]*\sid="(hero|about|projets|methode|ia|stack)"/g)].map(m => m[1])
   expect(ids).toEqual(['hero', 'about', 'projets', 'methode', 'ia', 'stack'])
-  expect(html).toContain('Sous le capot')
-  expect(html).toContain('Contenu embarqué')
   expect(html).toContain('CADRAGE') // HUD Méthode dérivé de steps[i].b
-  expect(html).toContain('href="https://github.com/Aourrad/me"') // FR-011
 })
 
-// Ouvre la page montée, avec un colophon de 600 caractères (SC-006) si demandé.
-async function openHome(browser: Browser, viewport: { width: number, height: number }, longColophon = true) {
+test('coulisses : colophon, provenance et code source, liés depuis le pied de page', async ({ page, request }) => {
+  const html = plain(await (await request.get('/coulisses')).text())
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+  for (const text of ['Sous le capot', 'En 2020, j’ai présenté mon CV', 'Contenu embarqué', 'href="https://github.com/Aourrad/me"']) expect(html, text).toContain(text)
+  await page.goto('/')
+  await mounted(page)
+  await page.locator('.ftr-base a[href="/coulisses"]').evaluate((a: HTMLAnchorElement) => a.click())
+  await expect(page.locator('h1')).toHaveText('Sous le capot')
+})
+
+test('menu : Contact mène au formulaire, Stack et Services absents, Stack gardée au rail et au clavier', async ({ page }) => {
+  await page.goto('/')
+  await mounted(page)
+  await expect(page.locator('.nav a')).toHaveText(['Accueil', 'À propos', 'Réalisations', 'Méthode', 'IA', 'Contact'])
+  await expect(page.locator('.rail a')).toHaveCount(6)
+  await page.locator('.nav a', { hasText: 'Contact' }).click()
+  await expect(page).toHaveURL(/\/contact$/)
+})
+
+for (const width of [761, 860, 1024]) {
+  test(`menu à ${width} px : une ligne, sans toucher la bascule de thème, même avec Services`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 })
+    await page.goto('/')
+    await mounted(page)
+    const box = await page.evaluate(() => {
+      const nav = document.querySelector('.nav')!
+      const extra = nav.lastElementChild!.cloneNode() as HTMLElement
+      extra.textContent = 'Services'
+      nav.append(extra) // septième entrée, prévue au lot 009
+      const n = nav.getBoundingClientRect()
+      return { left: n.left, gap: document.querySelector('.theme-toggle')!.getBoundingClientRect().left - n.right, tops: new Set([...nav.children].map(a => Math.round(a.getBoundingClientRect().top))).size }
+    })
+    expect(box.left).toBeGreaterThanOrEqual(8)
+    expect(box.gap).toBeGreaterThanOrEqual(8)
+    expect(box.tops).toBe(1)
+  })
+}
+
+for (const [width, height] of [[360, 640], [375, 720], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]] as const) {
+  test(`premier écran à ${width}x${height} : accroche et bouton visibles sans défiler`, async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height } })
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await mounted(page)
+    for (const sel of ['h1', '#hero .tagline', '#hero .lead', '.hero-actions > .cta']) await expect(page.locator(sel), sel).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await ctx.close()
+  })
+}
+
+// Ouvre la page montée, avec une invitation de 400 caractères (la borne du contrat) si demandé.
+async function openHome(browser: Browser, viewport: { width: number, height: number }, longAsk = true) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport })
   const page = await ctx.newPage()
   await page.goto('/')
   await mounted(page)
-  if (longColophon) {
-    await page.locator('.ftr-colo-body').evaluate(el => { el.textContent = 'Colophon. '.repeat(60) })
+  if (longAsk) {
+    await page.locator('.ftr-tag').evaluate(el => { el.textContent = 'Invitation '.repeat(40).slice(0, 400) })
     // La page a remesuré le footer agrandi.
     await expect.poll(() => page.evaluate(() => {
       const h = document.querySelector<HTMLElement>('.ftr')!.offsetHeight
@@ -72,9 +121,9 @@ const visible = (n: Element) => {
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
-  test(`footer entièrement atteignable à ${viewport.width}x${viewport.height} (colophon de 600 caractères)`, async ({ browser }) => {
+  test(`footer entièrement atteignable à ${viewport.width}x${viewport.height} (invitation de 400 caractères)`, async ({ browser }) => {
     const { ctx, page } = await openHome(browser, viewport)
-    for (const sel of ['.ftr-word', '.ftr-mail', '.ftr-colo-body', '.ftr-base']) {
+    for (const sel of ['.ftr-word', '.ftr-mail', '.ftr-ask', '.ftr-tag', '.ftr-go', '.ftr-base']) {
       // Atteignable = au moins une position de scroll le montre en entier.
       const reached = await page.evaluate(([sel, visible]) => {
         const n = document.querySelector(sel)!
@@ -92,7 +141,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }
 
   test(`« Me contacter » montre le nom et l'e-mail à ${viewport.width}x${viewport.height}`, async ({ browser }) => {
     const { ctx, page } = await openHome(browser, viewport)
-    await page.locator('#hero').getByRole('link', { name: 'Me contacter' }).click()
+    await page.locator('.to-contact a').click()
     for (const sel of ['.ftr-word', '.ftr-mail']) {
       await expect.poll(() => page.locator(sel).evaluate(visible), { message: sel }).toBe(true)
     }
@@ -104,7 +153,7 @@ test('footer plus haut que l’écran : révélé sous le contenu, puis le reste
   const { ctx, page } = await openHome(browser, { width: 1280, height: 720 })
   const ftr = () => page.locator('.ftr').evaluate((el) => {
     const r = el.getBoundingClientRect()
-    return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: r.height }
+    return { top: Math.round(r.top) + 0, bottom: Math.round(r.bottom), height: r.height }
   })
   expect((await ftr()).height).toBeGreaterThan(720)
   // Mi-révélation : le contenu couvre la moitié haute, le footer est déjà épinglé en haut.
@@ -178,18 +227,19 @@ test('textes longs à 360x640 : aucune description de la Stack n’est coupée',
 })
 
 /* ---- 003 : identité (T006) ---- */
-const plain = (s: string) => s.replace(/&nbsp;|\u00a0/g, ' ')
-
 test('identité : textes, métadonnées et actions du hero dans le HTML serveur', async ({ request }) => {
   const html = plain(await (await request.get('/')).text())
   for (const text of [
-    'Développeur full stack &amp; DevOps. Je développe des portails métiers',
-    'Des applications métiers, de l’écran à la mise en production.',
-    'Trois problèmes que j’ai eu à résoudre.',
-    'Comment je passe du besoin à la mise en service.',
+    'Donnons vie à votre projet numérique.',
+    'Une idée, un besoin ou un projet à faire évoluer ?',
+    'Développement web · Applications · DevOps · IA',
+    'Comprendre votre besoin avant de choisir la technologie.',
+    'Des problèmes concrets, et ce que j’ai fait.',
+    'De votre besoin à la mise en service.',
     'Comment vérifier la réponse d’un assistant ?',
-    'Les outils derrière mes projets.',
-    'En 2020, j’ai présenté mon CV',
+    'Les outils que j’utilise.',
+    'Une idée en tête ?',
+    'Chaque projet commence par une conversation.',
     '<title>Amirouche Ourrad — Développement full stack, DevOps et architecture logicielle</title>',
     'content="Portails métiers, authentification centralisée et déploiement automatisé.',
     '"addressRegion":"Île-de-France"',
@@ -199,8 +249,7 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   expect(html).not.toContain('addressLocality')
   expect(html).not.toMatch(/\bParis\b/)
   expect(html).not.toMatch(/href="\/projets\//)
-  expect(html).toMatch(/<a class="cta" href="#projets"[^>]*>\s*(<!--[^>]*-->)?\s*Voir mes projets/)
-  expect(html).toMatch(/<a class="link-2 mono" href="#contact"[^>]*>\s*Me contacter/)
+  expect(html.slice(html.indexOf('id="hero"'))).toMatch(/^[\s\S]*?<a href="\/contact" class="cta"[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
 })
 
 /* ---- 003 : parcours (T016) ---- */
@@ -213,9 +262,10 @@ test('parcours : tout le contenu dans le HTML serveur, métadonnées propres', a
   expect(html.match(/<ol[\s\S]*?<\/ol>/)![0].match(/<li[\s>]/g)).toHaveLength(5)
   for (const text of [
     '<title>Parcours — Amirouche Ourrad</title>', 'content="Du management d\'équipe',
-    'Du terrain au développement logiciel', 'Foliateam', 'Visual World', 'Zen Value', 'Deux périodes regroupées.',
+    'Du terrain au développement logiciel', 'Foliateam', 'Visual World', 'Zen Value',
     'Freelance', 'Caves Saint Gilles', 'CIFAP', 'IFOCOP', 'Français et anglais professionnels.',
   ]) expect(html, text).toContain(text)
+  expect(html).not.toContain('Deux périodes regroupées')
   expect(html).not.toMatch(/Architecte|AI Engineer|CECRL|\b[ABC][12]\b(?=[ .,])/)
 })
 

@@ -1,13 +1,14 @@
-import { isHomeContent, type HomeContent } from '~~/shared/homeContent'
+import { isHomeContent, type HomeContent, type HomeDefaults } from '~~/shared/homeContent'
 import embedded from '~~/shared/home-content.json'
 
 export type HomeSource = 'cms' | 'fallback' | 'static'
 export type HomeReason = 'timeout' | 'http' | 'network' | 'invalid'
-export type HomeResult = { content: HomeContent, source: HomeSource, reason?: HomeReason }
+export type HomeResult = { content: HomeContent & HomeDefaults, source: HomeSource, reason?: HomeReason }
 
 type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
 
-const content = embedded as HomeContent
+const content = embedded as HomeContent & HomeDefaults
+const { hero, footer, parcours } = content
 
 function reasonOf(err: unknown): HomeReason {
   const e = err as { statusCode?: number, response?: unknown, cause?: { name?: string }, name?: string }
@@ -17,7 +18,8 @@ function reasonOf(err: unknown): HomeReason {
 }
 
 /**
- * Contenu de la home : tout le CMS ou tout l'embarqué (jamais de mélange).
+ * Contenu de la home : tout le CMS ou tout l'embarqué (jamais de mélange),
+ * sauf les blocs apparus plus tard et toujours affichés : absents, ils viennent de l'embarqué.
  * `base` vide + CMS actif = même origine (URL relative), cas de la prod.
  */
 export async function fetchHome(opts: { enabled: boolean, base: string, fetch: Fetcher }): Promise<HomeResult> {
@@ -27,7 +29,7 @@ export async function fetchHome(opts: { enabled: boolean, base: string, fetch: F
   try {
     // `signal` et non `timeout` : ofetch désarme son délai dès les en-têtes, le corps resterait sans limite.
     const data = await opts.fetch(`${opts.base}/api/v1/home`, { signal: AbortSignal.timeout(1500), retry: 0 })
-    if (isHomeContent(data)) return { content: data, source: 'cms' }
+    if (isHomeContent(data)) return { content: { hero, footer, parcours, ...data }, source: 'cms' }
     reason = 'invalid'
   }
   catch (err) {

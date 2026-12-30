@@ -67,9 +67,11 @@ class ImportContent extends Command
     {
         $added = [];
 
-        if (! isset($content['faq']) && isset($source['faq'])) {
-            $content['faq'] = $source['faq'];
-            $added[] = 'faq';
+        foreach (['hero', 'footer', 'parcours', 'faq'] as $block) {
+            if (! isset($content[$block]) && isset($source[$block])) {
+                $content[$block] = $source[$block];
+                $added[] = $block;
+            }
         }
         if (! isset($content['about']['skills']) && isset($source['about']['skills'])) {
             $content['about']['skills'] = $source['about']['skills'];

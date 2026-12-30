@@ -225,7 +225,7 @@ test('arrivée sur /#stack : la Stack reste en place quand l’IA s’allonge au
 test('IA : une étape choisie pendant un saut du menu l’emporte', async ({ page }) => {
   await open(page)
   await scrollScene(page, 'ia', 0.01)
-  await page.locator('.nav a', { hasText: 'Profil' }).click()
+  await page.locator('.nav a', { hasText: 'Accueil' }).click()
   await page.locator('#ia .orc-node').nth(3).dispatchEvent('click')
   await page.waitForTimeout(2500)
   expect(await nodeIndex(page)).toBe(3)

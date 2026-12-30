@@ -28,7 +28,7 @@ class ContentVersioningTest extends TestCase
     private function oldContent(): array
     {
         $old = $this->source;
-        unset($old['faq'], $old['about']['skills'], $old['projets']['items'][0]['detail'], $old['stack']['items'][0]['plain']);
+        unset($old['hero'], $old['footer'], $old['parcours'], $old['faq'], $old['about']['skills'], $old['projets']['items'][0]['detail'], $old['stack']['items'][0]['plain']);
         $old['about']['title'] = 'Titre saisi en base';
 
         return $old;

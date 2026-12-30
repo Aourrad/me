@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<{
   id: string
   kicker?: string
   title: string
+  /** Accroche, entre le titre et le chapô. */
+  tagline?: string
   lead?: string
   align?: 'l' | 'r' | 'c'
   /** Rend le contenu dans un panneau clair (rythme de contraste, B4) */
@@ -37,6 +39,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <component :is="heading" ref="titleEl" class="title">{{ title }}</component>
+      <p v-if="tagline" class="tagline">{{ tagline }}</p>
       <p v-if="lead" class="lead">{{ lead }}</p>
       <slot />
     </div>
@@ -141,6 +144,11 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 .sec.anim:not(.entered) :deep([data-enter]) { opacity: 0; translate: 0 16px; }
 .al-c .title { margin-left: auto; margin-right: auto; }
 .al-r .title { margin-left: auto; }
+.tagline {
+  position: relative; z-index: 1; /* au-dessus du voile du chapô */
+  margin-top: var(--f4); max-width: 24ch; line-height: 1.2; color: var(--ink);
+  font-family: "Space Grotesk", sans-serif; font-weight: 500; letter-spacing: -.02em; font-size: clamp(22px, 2.9vw, 36px);
+}
 .lead {
   margin-top: var(--f4); font-size: clamp(16px, 1.4vw, 20px); color: var(--muted);
   max-width: 56ch; line-height: 1.618;

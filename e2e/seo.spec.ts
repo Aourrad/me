@@ -29,6 +29,7 @@ test('robots et plan du site', async ({ request, baseURL }) => {
   expect(xml).toContain(`<loc>${origin}/</loc>`)
   expect(xml).toContain(`<loc>${origin}/parcours</loc>`)
   expect(xml).toContain(`<loc>${origin}/contact</loc>`)
+  expect(xml).toContain(`<loc>${origin}/coulisses</loc>`)
   expect(xml).not.toContain('/articles/')
 })
 
@@ -43,7 +44,7 @@ test('le moteur 3D n’est pas dans le chargement initial, puis s’affiche', as
 })
 
 test('un X-Forwarded-Host forgé ne change aucune adresse', async ({ request }) => {
-  for (const path of ['/', '/parcours', '/contact', '/sitemap.xml', '/robots.txt']) {
+  for (const path of ['/', '/parcours', '/contact', '/coulisses', '/sitemap.xml', '/robots.txt']) {
     const body = await (await request.get(path, { headers: { 'x-forwarded-host': 'pirate.example' } })).text()
     expect(body, path).not.toContain('pirate.example')
   }
