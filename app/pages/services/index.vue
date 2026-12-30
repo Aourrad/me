@@ -33,6 +33,7 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
         </NuxtLink>
       </li>
     </ul>
+    <p class="ai">Une question sur l’intelligence artificielle ? <NuxtLink to="/intelligence-artificielle">Voir ce qu’elle peut faire pour vous</NuxtLink></p>
     <div class="go"><NuxtLink class="cta" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink></div>
   </PageShell>
 </template>
@@ -45,5 +46,6 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
 .need { color: var(--prime-ink); font-size: 15px; }
 .services a h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
 .text { color: var(--muted); line-height: 1.6; }
+.ai { margin-top: var(--f5); }
 .go { margin-top: var(--f6); }
 </style>

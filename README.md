@@ -79,6 +79,9 @@ un slug d'article inconnu ou une autre ancre restent des liens ; un fichier serv
 **Services** : `/services` et `/services/[slug]` lisent `GET /api/v1/services` (page Filament « Services » : textes, ordre,
 publication en un clic). Garde et repli : `shared/services.ts`, copie embarquée `shared/services.json` identique à
 `backend/database/data/services.json`. La migration crée cinq fiches publiées et trois brouillons.
+
+**IA** : `/intelligence-artificielle` lit le même contenu que l'accueil (`ia` et `iaPage`, onglets Filament « IA » et « Page IA »).
+`php artisan content:import --replace=ia` montre le remplacement d'un bloc déjà en base ; `--apply` l'écrit, version précédente restaurable.
 La copie embarquée s'affiche quand l'API est en panne : pour retirer durablement une de ces cinq prestations, la dépublier et
 l'enlever aussi des deux copies. Spec : `specs/009-digital-services/`.
 
