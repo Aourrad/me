@@ -43,7 +43,7 @@ onMounted(() => trackEvent('service-consulte', { categorie: service.slug }))
       </nav>
     </template>
 
-    <p class="need">«&nbsp;{{ service.need }}&nbsp;»</p>
+    <div class="need">«&nbsp;{{ service.need }}&nbsp;»</div>
     <p class="lead">{{ service.lead }}</p>
     <div class="body"><p v-for="(p, i) in paragraphs" :key="i">{{ p }}</p></div>
 
@@ -75,8 +75,8 @@ onMounted(() => trackEvent('service-consulte', { categorie: service.slug }))
 .trail { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--f5); }
 .trail ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 0; }
 .trail li + li::before { content: "/"; margin: 0 10px; color: var(--ink-dim); }
-.trail a { color: var(--ink); text-decoration: none; padding: 7px 0; }
-.trail a:hover, .trail a:focus-visible { text-decoration: underline; text-decoration-color: var(--prime); text-underline-offset: 4px; }
+.trail li a { color: var(--ink); text-decoration: none; padding: 7px 0; }
+.trail li a:hover, .trail li a:focus-visible { text-decoration: underline; text-decoration-color: var(--prime); text-underline-offset: 4px; }
 .need { margin-top: var(--f4); color: var(--prime-ink); font-size: clamp(18px, 2vw, 22px); }
 .body { margin-top: var(--f5); }
 .body p { color: var(--muted); line-height: 1.7; }

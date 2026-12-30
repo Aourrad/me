@@ -58,6 +58,8 @@ test('de l’accueil au formulaire : fiche ouverte, prestation cochée, consulta
   await page.locator('main a[href="/services/application-web"]').click()
   await expect(page.locator('h1')).toHaveText('Une application adaptée à votre besoin')
   expect(await page.evaluate(() => (window as any).__events)).toContainEqual(['service-consulte', { categorie: 'application-web' }])
+  // Encre sombre dans les deux thèmes : le style des liens de PageShell ne doit pas l'emporter.
+  await expect(page.locator('main .cta')).toHaveCSS('color', 'rgb(6, 8, 16)')
   await page.locator('main .cta').click()
   await page.waitForURL('**/contact?type=application-web')
   await expect(page.locator('input[value="application-web"]')).toBeChecked()

@@ -44,7 +44,7 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
 .services a:hover, .services a:focus-visible { border-color: var(--prime); }
 .services a:focus-visible { outline: 1px solid var(--prime); outline-offset: -1px; }
 .need { color: var(--prime-ink); font-size: 15px; }
-h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
+.services a h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
 .text { color: var(--muted); line-height: 1.6; }
 .go { margin-top: var(--f6); }
 </style>
