@@ -24,6 +24,11 @@ trait TransformsBlocks
         $type = $block['type'] ?? 'paragraph';
         $data = $block['data'] ?? [];
 
+        // Rendu en v-html : le texte saisi est assaini avant de quitter l'API.
+        if ($type === 'paragraph') {
+            $data['html'] = str((string) ($data['html'] ?? ''))->sanitizeHtml()->toString();
+        }
+
         if ($type === 'image' && ! empty($data['src'])) {
             $data['src'] = $this->mediaUrl($data['src']);
         }
@@ -38,7 +43,8 @@ trait TransformsBlocks
             }, $data['items']);
         }
 
-        return array_merge(['type' => $type], $data);
+        // Le type du bloc l'emporte : une clé `type` dans les données ne contourne pas l'assainissement.
+        return array_merge($data, ['type' => $type]);
     }
 
     protected function mediaUrl(string $path): string

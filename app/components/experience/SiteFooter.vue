@@ -19,6 +19,8 @@ const props = defineProps<{
   // Invitation (contenu CMS) et provenance du contenu affiché, détaillée sur /coulisses.
   ask: { title: string, body: string }
   source: 'cms' | 'fallback' | 'static'
+  // Au moins un article publié.
+  journal?: boolean
 }>()
 const shown = ref(false)
 watch(() => props.revealed, (v) => { if (v) shown.value = true })
@@ -73,6 +75,7 @@ const social = [
             </li>
             <li><NuxtLink to="/services" data-cursor="Voir">Services</NuxtLink></li>
             <li><NuxtLink to="/parcours" data-cursor="Voir">Parcours</NuxtLink></li>
+            <li v-if="journal"><NuxtLink to="/articles" data-cursor="Lire">Journal</NuxtLink></li>
           </ul>
         </div>
         <div class="ftr-col">

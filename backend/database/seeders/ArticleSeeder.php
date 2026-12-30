@@ -23,6 +23,8 @@ class ArticleSeeder extends Seeder
         return [
             [
                 'slug' => 'systeme-de-particules-webgl',
+                'category' => 'web-mobile',
+                'service' => 'application-web',
                 'kicker' => 'JOURNAL · INGÉNIERIE',
                 'title' => 'Anatomie d’un système de particules WebGL',
                 'excerpt' => 'Comment un nuage de quelques milliers d’instances morphe au fil du scroll — du signal brut à une structure lisible, sans sacrifier le budget FPS.',
@@ -54,6 +56,8 @@ class ArticleSeeder extends Seeder
             ],
             [
                 'slug' => 'bloom-maison-sans-postprocessing',
+                'category' => 'architecture',
+                'service' => 'application-web',
                 'kicker' => 'JOURNAL · WEBGL',
                 'title' => 'Un bloom maison, sans librairie',
                 'excerpt' => 'Pourquoi on a retiré la lib postprocessing pour reconstruire un bloom léger — compatible SSR et three r0.171.',
@@ -73,6 +77,8 @@ class ArticleSeeder extends Seeder
             ],
             [
                 'slug' => 'degradation-fps-reversible',
+                'category' => 'conseils',
+                'service' => 'application-web',
                 'kicker' => 'JOURNAL · PERFORMANCE',
                 'title' => 'Une dégradation FPS réversible',
                 'excerpt' => 'Quand le framerate chute, le système se simplifie par paliers — puis revient à pleine qualité dès que possible.',

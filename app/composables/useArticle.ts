@@ -3,7 +3,7 @@
  *
  * Un article est une liste ordonnée de blocs
  * typés que le frontend mappe sur des composants (BlockRenderer). En production
- * ils viennent de l'API Laravel ; sans API, un contenu de démonstration.
+ * ils viennent de l'API Laravel. Sans API, un contenu de démonstration, en développement seulement.
  *
  * Types de blocs supportés : heading · paragraph · quote · list · image ·
  * gallery · schema · prototype.
@@ -41,10 +41,18 @@ export interface Article {
   readingTime: number
   cover: { tone: Tone; label?: string; src?: string }
   blocks: ArticleBlock[]
+  category?: { key: string, label: string } | null
+  /** Slug de prestation (ou `intelligence-artificielle`) et d'étude de cas. */
+  service?: string | null
+  study?: string | null
+  locale?: string
+  description?: string
 }
 
 const demo: Article = {
   slug: 'systeme-de-particules-webgl',
+  category: { key: 'web-mobile', label: 'Web et mobile' },
+  service: 'application-web',
   kicker: 'JOURNAL · INGÉNIERIE',
   title: 'Anatomie d’un système de particules WebGL',
   excerpt:
@@ -116,6 +124,8 @@ const demo: Article = {
 
 const bloom: Article = {
   slug: 'bloom-maison-sans-postprocessing',
+  category: { key: 'architecture', label: 'Architecture' },
+  service: 'application-web',
   kicker: 'JOURNAL · WEBGL',
   title: 'Un bloom maison, sans librairie',
   excerpt:
@@ -141,6 +151,8 @@ const bloom: Article = {
 
 const fps: Article = {
   slug: 'degradation-fps-reversible',
+  category: { key: 'conseils', label: 'Conseils' },
+  service: 'application-web',
   kicker: 'JOURNAL · PERFORMANCE',
   title: 'Une dégradation FPS réversible',
   excerpt:
@@ -160,25 +172,14 @@ const fps: Article = {
   ],
 }
 
-const articles: Record<string, Article> = {
-  [demo.slug]: demo,
-  [bloom.slug]: bloom,
-  [fps.slug]: fps,
-}
-
-/** Renvoie l’article correspondant au slug, ou l’article de démo par défaut. */
-export function getArticle(slug?: string): Article {
-  return (slug && articles[slug]) || demo
-}
+// Jamais en production (FR-002) : la condition retire la démonstration du bundle.
+const articles: Record<string, Article> = import.meta.dev
+  ? { [demo.slug]: demo, [bloom.slug]: bloom, [fps.slug]: fps }
+  : {}
 
 /** Recherche stricte : `undefined` si le slug n’existe pas (→ 404). */
 export function findArticle(slug?: string): Article | undefined {
   return slug ? articles[slug] : undefined
-}
-
-/** Autres articles (hors slug courant), les plus récents d’abord. */
-export function otherArticles(slug: string, count = 2): Article[] {
-  return listArticles().filter(a => a.slug !== slug).slice(0, count)
 }
 
 /** Liste des articles, les plus récents d’abord. */
@@ -217,10 +218,10 @@ export function resolveArticleApi(): string | null {
   return enabled || base ? base : null
 }
 
-async function getJson(url: string): Promise<unknown> {
+async function getJson(url: string, ms = 3000): Promise<unknown> {
   try {
     // `signal` et non `timeout` : voir fetchHome.
-    return await $fetch<unknown>(url, { signal: AbortSignal.timeout(3000), retry: 0 })
+    return await $fetch<unknown>(url, { signal: AbortSignal.timeout(ms), retry: 0 })
   } catch (err) {
     const e = err as { statusCode?: number, name?: string, cause?: { name?: string } }
     const timeout = e.name === 'TimeoutError' || e.cause?.name === 'TimeoutError'
@@ -235,9 +236,9 @@ const isCard = (x: unknown): x is Article => {
 }
 
 /** Liste des articles (démonstration si `api` est `null`). */
-export async function fetchArticleList(api: string | null): Promise<Article[]> {
+export async function fetchArticleList(api: string | null, ms?: number): Promise<Article[]> {
   if (api === null) return listArticles()
-  const data = await getJson(`${api}/api/v1/articles`).catch((err) => {
+  const data = await getJson(`${api}/api/v1/articles`, ms).catch((err) => {
     throw err.statusCode === 404 ? createError({ statusCode: 503 }) : err
   })
   if (!Array.isArray(data) || !data.every(isCard)) throw invalid()

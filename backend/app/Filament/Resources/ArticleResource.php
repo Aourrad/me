@@ -4,6 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArticleResource\Pages;
 use App\Models\Article;
+use App\Models\CaseStudy;
+use App\Models\Service;
+use Closure;
 use Filament\Forms;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -58,8 +61,11 @@ class ArticleResource extends Resource
                     Forms\Components\TextInput::make('kicker')
                         ->placeholder('JOURNAL · INGÉNIERIE'),
                     Forms\Components\TextInput::make('author')
-                        ->default('Studio ÉPURE'),
+                        ->default('Amirouche Ourrad'),
                     Forms\Components\Textarea::make('excerpt')
+                        ->label('Résumé')
+                        ->required(self::published())
+                        ->maxLength(300)
                         ->rows(2)
                         ->columnSpanFull(),
                     Forms\Components\TextInput::make('reading_time')
@@ -71,10 +77,30 @@ class ArticleResource extends Resource
                         ->label('Statut')
                         ->options(['draft' => 'Brouillon', 'published' => 'Publié'])
                         ->default('draft')
+                        ->live()
                         ->required(),
                     Forms\Components\DatePicker::make('published_at')
                         ->label('Date de publication')
+                        ->helperText('Une date future garde l’article invisible jusque-là.')
+                        ->required(self::published())
                         ->native(false),
+                ]),
+
+            Forms\Components\Section::make('Classement et liens')
+                ->columns(3)
+                ->schema([
+                    Forms\Components\Select::make('category')
+                        ->label('Catégorie')
+                        ->options(Article::CATEGORIES)
+                        ->required(self::published()),
+                    Forms\Components\Select::make('service')
+                        ->label('Prestation liée')
+                        ->options(fn () => Service::orderBy('position')->pluck('name', 'slug')->put('intelligence-artificielle', 'Intelligence artificielle'))
+                        ->required(self::published()),
+                    Forms\Components\Select::make('study')
+                        ->label('Étude de cas liée')
+                        ->options(fn () => CaseStudy::orderBy('position')->pluck('name', 'slug'))
+                        ->helperText('Affichée seulement si l’étude est publiée.'),
                 ]),
 
             Forms\Components\Section::make('Couverture')
@@ -108,10 +134,16 @@ class ArticleResource extends Resource
                 ->schema([
                     Forms\Components\Textarea::make('seo_description')
                         ->label('Meta description')
+                        ->helperText('Vide : le résumé est repris.')
                         ->rows(2)
                         ->maxLength(180),
                 ]),
         ]);
+    }
+
+    private static function published(): Closure
+    {
+        return fn (Forms\Get $get) => $get('status') === 'published';
     }
 
     protected static function blocksBuilder(): Builder
@@ -206,7 +238,8 @@ class ArticleResource extends Resource
                     ->label('Prototype')
                     ->icon('heroicon-o-window')
                     ->schema([
-                        Forms\Components\TextInput::make('url')->required()->default('/'),
+                        // Chargée dans un cadre : page du site ou adresse https, jamais `javascript:`.
+                        Forms\Components\TextInput::make('url')->required()->default('/')->regex('#^(/(?![/\\\\])|https://)\S*$#'),
                         Forms\Components\TextInput::make('title')->placeholder('epure — live'),
                         Forms\Components\TextInput::make('caption')->label('Légende'),
                     ]),
@@ -219,7 +252,8 @@ class ArticleResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('title')
                     ->label('Titre')->searchable()->limit(44)->weight('bold'),
-                Tables\Columns\TextColumn::make('kicker')->badge()->color('gray')->toggleable(),
+                Tables\Columns\TextColumn::make('category')->label('Catégorie')->badge()->color('gray')->toggleable()
+                    ->formatStateUsing(fn (string $state) => Article::CATEGORIES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Statut')->badge()
                     ->color(fn (string $state) => $state === 'published' ? 'success' : 'warning')

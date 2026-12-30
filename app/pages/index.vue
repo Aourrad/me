@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fetchArticleList, resolveArticleApi } from '~/composables/useArticle'
 import Lenis from 'lenis'
 import { EASING, LENIS, jumpDuration } from '~/utils/motion'
 
@@ -135,9 +136,13 @@ function navClick(e: MouseEvent, id: string) {
 const { data: home } = await useHomeContent()
 const c = computed(() => home.value.content)
 // Ensemble : en panne, les deux délais ne s'additionnent pas.
-const [{ data: services }, { data: studies }] = await Promise.all([
+const api = resolveArticleApi()
+const [{ data: services }, { data: studies }, { data: journal }] = await Promise.all([
   useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, text: need })), true),
   useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
+  // « Journal » au pied de page : seulement avec un article réel. Panne : pas de lien.
+  useAsyncData('home-journal-link', async () => api !== null && fetchArticleList(api, 1500).then(l => l.length > 0, () => false),
+    { getCachedData: (k, nuxtApp) => nuxtApp.payload.data[k] }),
 ])
 
 let lenis: Lenis | null = null
@@ -503,7 +508,7 @@ provide('jumpToY', (y: number) => {
 
     <SiteFooter
       :revealed="footerRevealed" :nav="menu"
-      :ask="c.footer" :source="home.source"
+      :ask="c.footer" :source="home.source" :journal="journal"
     />
   </div>
 </template>

@@ -8,10 +8,13 @@ const SITE = 'http://localhost:3216'
 const card = (slug: string) => ({
   slug, kicker: 'JOURNAL', title: `Article ${slug}`, excerpt: 'Écrit dans l’admin.', date: '2026-07-01',
   author: 'Admin', readingTime: 2, cover: { tone: 'iris', label: null, src: null },
+  category: slug === 'panne' ? { key: 'conseils', label: 'Conseils' } : { key: 'devops', label: 'DevOps' },
+  service: 'application-web', study: 'epure', locale: 'fr',
 })
 const SLUGS = ['du-cms', 'panne', 'lent', 'casse']
 const HOSTILE = 'Admin</script><i id="evil">'
 let listStatus = 200
+let published = SLUGS
 let api: Server
 let server: ChildProcess
 
@@ -23,8 +26,8 @@ test.beforeAll(async () => {
       res.end(JSON.stringify(body))
     }
     const [, slug] = req.url!.match(/^\/api\/v1\/articles\/(.+)$/) ?? []
-    if (req.url === '/api/v1/articles') return json(listStatus, listStatus === 200 ? SLUGS.map(card) : {})
-    if (slug === 'du-cms') return json(200, { ...card(slug), author: HOSTILE, blocks: [{ type: 'paragraph', html: 'Corps venu du CMS.' }] })
+    if (req.url === '/api/v1/articles') return json(listStatus, listStatus === 200 ? published.map(card) : {})
+    if (slug === 'du-cms') return json(200, { ...card(slug), author: HOSTILE, description: 'Description pour les moteurs.', blocks: [{ type: 'paragraph', html: 'Corps venu du CMS.' }] })
     if (slug === 'panne') return json(500, {})
     if (slug === 'lent') return // jamais de réponse
     if (slug === 'casse') return json(200, '<html>proxy</html>')
@@ -89,7 +92,49 @@ test('liste indisponible : 503, aucun article de démonstration', async ({ reque
   expect(await res.text()).not.toContain('bloom-maison-sans-postprocessing')
 })
 
-test('CMS coupé sans adresse d’API : démonstration, et 404 pour un slug inconnu', async ({ request }) => {
-  expect((await request.get('/articles/bloom-maison-sans-postprocessing')).status()).toBe(200)
-  expect((await request.get('/articles/inconnu', { headers: { accept: 'text/html' } })).status()).toBe(404)
+test('métadonnées propres à l’article et liens vers la prestation et le projet', async ({ page }) => {
+  await edge(page)
+  await page.goto(`${SITE}/articles/du-cms`)
+  await expect(page).toHaveTitle('Article du-cms — ÉPURE')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Description pour les moteurs.')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}/articles/du-cms`)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${SITE}/og-image.png`)
+  await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' }).getByRole('link', { name: 'Journal' })).toBeVisible()
+  const related = page.getByRole('complementary', { name: 'Pour aller plus loin' })
+  await expect(related.locator('a[href="/services/application-web"]')).toBeVisible()
+  await expect(related.locator('a[href="/projets/epure"]')).toBeVisible()
+})
+
+test('les articles se filtrent par catégorie', async ({ page }) => {
+  await edge(page)
+  await page.goto(`${SITE}/articles`)
+  const cats = page.getByRole('navigation', { name: 'Catégories' })
+  await cats.getByRole('link', { name: 'Conseils' }).click()
+  await expect(page.locator('.acard')).toHaveCount(1)
+  await expect(cats.locator('[aria-current="page"]')).toHaveText('Conseils')
+  await cats.getByRole('link', { name: 'Tous' }).click()
+  await expect(page.locator('.acard')).toHaveCount(SLUGS.length)
+})
+
+test('« Journal » au pied de page et au plan du site seulement avec un article publié', async ({ page, request }) => {
+  const link = page.getByRole('navigation', { name: 'Pied de page' }).locator('a[href="/articles"]')
+  const sitemap = async () => (await request.get(`${SITE}/sitemap.xml`)).text()
+  await page.goto(SITE)
+  await expect(link).toHaveCount(1)
+  expect(await sitemap()).toContain('/articles/du-cms')
+
+  published = []
+  await page.goto(SITE)
+  await expect(link).toHaveCount(0)
+  expect(await sitemap()).not.toContain('/articles')
+  await page.goto(`${SITE}/articles`)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  published = SLUGS
+})
+
+test('sans API, la version construite ne montre aucun article de démonstration', async ({ page, request }) => {
+  expect((await request.get('/articles/bloom-maison-sans-postprocessing', { headers: { accept: 'text/html' } })).status()).toBe(404)
+  await page.goto('/articles')
+  await expect(page.locator('.acard')).toHaveCount(0)
+  await expect(page.getByText('Aucun article publié pour le moment.')).toBeVisible()
 })
