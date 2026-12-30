@@ -29,8 +29,9 @@ Obligatoires : `submission_id`, `project_types` (≥ 1), `project_stage`, `descr
 | 201 `{ "reference": "…" }` | enregistrée |
 | 200, même corps | `submission_id` déjà connu |
 | 422 `{ "message", "errors" }` | validation |
-| 429 | plus de 5/min ou 20/h par adresse IP (réseau /64 en IPv6), ou 5/jour par e-mail |
+| 429 | plus de 5/min ou 20/h par adresse IP (réseau /64 en IPv6) |
+| 415 | corps qui n'est pas du JSON |
 | 503 | formulaire fermé ou enregistrement impossible |
 
 Un envoi piégé (`website` rempli, ou `elapsed_ms` < 3000) reçoit 201 avec une référence factice, sans enregistrement.
-L'e-mail part d'une file, après la réponse. Corps limité à 64 Ko par l'edge.
+L'e-mail part d'une file, après la réponse ; accusés limités à 3 par jour et par adresse, 50 par jour en tout. Corps limité à 64 Ko par l'edge.

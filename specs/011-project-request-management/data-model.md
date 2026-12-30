@@ -19,7 +19,7 @@
 | `preferred_contact` | `email`, `phone`, `video` | |
 | `privacy_notice_version` | date | version de la page affichée |
 | `status` | défaut `new` | 12 valeurs, voir la spec |
-| `notified_at?`, `acknowledged_at?`, `mail_error?` | | suivi des e-mails ; `mail_error` = classe d'erreur, jamais le message |
+| `notified_at?`, `acknowledged_at?`, `mail_error?` | | suivi des e-mails ; `mail_error` = cause courte, jamais le message SMTP |
 | `created_at`, `updated_at` | | `updated_at` = dernière activité, sert à la purge |
 
 ## `project_request_events`
@@ -35,7 +35,7 @@ le `slug` ; le **libellé** est copié dans la demande, qui reste lisible si l'o
 Tables standard de Laravel. La charge utile ne porte que l'identifiant de la demande.
 
 ## Purge
-`updated_at` antérieur à `CONTACT_RETENTION_MONTHS` (12), sauf `accepted`, `in_progress`, `done`. Une valeur vide, nulle
+`updated_at` antérieur à `CONTACT_RETENTION_MONTHS` (12), sauf `accepted`, `in_progress`, `done`, et les archivées qui sont passées par l'un d'eux. Une valeur vide, nulle
 ou négative vaut 12.
 
 ## Plus tard

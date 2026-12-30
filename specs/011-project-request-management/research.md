@@ -3,7 +3,7 @@
 ## R1 IP du visiteur
 `docker/edge/_proxy.inc` transmet `$remote_addr` : derrière un terminateur TLS, c'est l'adresse du terminateur. Laravel ne
 croit que son voisin (`trustProxies('*')`) et lit l'adresse la plus à droite. **Décision** : module `real_ip` de nginx sur
-l'edge, avec le réseau du terminateur dans `EDGE_TRUSTED_PROXY`. Vide, personne n'est cru. **Écarté** : faire confiance
+l'edge, avec le réseau du terminateur dans `EDGE_TRUSTED_PROXY`. Obligatoire en production, pour que FR-003 ne dépende pas d'un oubli. **Écarté** : faire confiance
 d'office aux réseaux privés (selon le mode réseau de Docker, un visiteur direct arrive avec l'adresse de la passerelle
 et pourrait forger l'en-tête).
 

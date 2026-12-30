@@ -27,8 +27,8 @@ Commits : socle et API (avec la tâche d’e-mail, que l’API appelle), site, a
 ## Sécurité
 | Risque | Réponse |
 |---|---|
-| Spam, saturation | champ piège, durée minimale, limites par IP et par e-mail, corps ≤ 64 Ko |
-| E-mail envoyé à un tiers | accusé sans texte saisi, 5 par jour et par adresse |
+| Spam, saturation | champ piège, durée minimale, limites par IP, corps ≤ 64 Ko |
+| E-mail envoyé à un tiers | accusé sans texte saisi, 3 par jour et par adresse, 50 par jour en tout |
 | Injection de formules, de HTML | préfixe CSV ; Filament et Vue échappent ; URL `http(s)` seulement |
 | Fuite par les journaux | R3 |
 | Accès aux demandes | panneau réservé aux adresses `ADMIN_EMAIL(S)` ; aucune lecture par l'API |

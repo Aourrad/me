@@ -6,7 +6,7 @@ Chaque US : test qui échoue, code, vérification, commit.
 - [x] T001 Migrations, modèles, `ProjectRequestStatus`, `config/contact.php`, options amorcées
 
 ## Phase 2: US1 présenter son projet
-- [x] T002 [US1] `backend/tests/Feature/ProjectRequestApiTest.php` : 201, 200 (rejeu), 422, piège, 429 (IP, e-mail), 503, fermeture en production, aucune donnée dans les journaux
+- [x] T002 [US1] `backend/tests/Feature/ProjectRequestApiTest.php` : 201, 200 (rejeu), 422, piège, 429 (IP), 503, fermeture en production, aucune donnée dans les journaux
 - [x] T003 [US1] `ProjectRequestController`, `StoreProjectRequest`, routes, limiteur, rapport d'exception réduit
 - [x] T004 [P] [US1] `test/projectRequest.spec.ts` puis `shared/projectRequest.ts` : garde, validation par étape, étape d'une erreur serveur
 - [x] T005 [US1] `e2e/contact.spec.ts` : parcours, retour, récapitulatif, présélection, double clic, erreurs, fermé, sans script, clavier, 360×640, 2 thèmes, aucune saisie vers Umami
@@ -29,5 +29,12 @@ Chaque US : test qui échoue, code, vérification, commit.
 - [x] T014 Purge planifiée et test des statuts exclus et des réglages invalides
 - [x] T015 `make prod-backup`, `backend/README.md`, `README.md`
 
-## Phase 7: Clôture
-- [ ] T016 Toutes les suites, parcours en navigateur sur la pile réelle (Laravel + Nuxt + Mailpit), analyze, converge, revues
+## Phase 7: Corrections des revues
+- [x] T017 Purge : garder une demande acceptée puis archivée ; heure de Paris ; filtres sur les libellés des demandes
+- [x] T018 Formulaire : nouvel identifiant si le contenu change, fonctionnement hors HTTPS, « Modifier » bloqué pendant l'envoi
+- [x] T019 E-mails : plafonds d'accusés, délai SMTP, cause affichée ; limite par e-mail retirée de la route
+- [x] T020 API et edge : JSON exigé, liste de prestations bornée, téléphone, 64 Ko avec barre finale, `EDGE_TRUSTED_PROXY` obligatoire
+- [x] T021 Admin : recherche hors de l'URL, export entre guillemets et tracé
+
+## Phase 8: Clôture
+- [x] T016 Toutes les suites, parcours en navigateur sur la pile réelle (Laravel + Nuxt + Mailpit), analyze, converge, revues
