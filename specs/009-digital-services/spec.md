@@ -1,6 +1,6 @@
 # Feature Specification: Services et accompagnement numérique
 
-**Feature Branch**: `009-digital-services` · **Created**: 2026-12-29 · **Status**: Brouillon
+**Feature Branch**: `009-digital-services` · **Created**: 2026-12-29 · **Status**: Clarifiée le 2026-12-30
 
 **Input**: mission ÉPURE V3, section 7. Catalogue : `docs/product/services-catalog.md`.
 
@@ -20,5 +20,16 @@
 ## Success Criteria *(mandatory)*
 Chaque page publiée est atteignable en deux clics, présente au plan du site et mène au formulaire.
 
-## À obtenir
-Liste des prestations réellement proposées.
+## Clarifications
+### Session 2026-12-30
+- Q : quelles prestations publier ? → R : cinq (`creation-site-internet`, `application-web`, `architecture-conseil`,
+  `infrastructure-hebergement`, `accompagnement-numerique`). `e-commerce`, `application-mobile` et `identite-visuelle` sont
+  rédigées en brouillon dans l'admin, invisibles, publiables en un clic.
+
+Tranché par le dépôt :
+- US4 (galerie de concepts) dépend de l'identité visuelle, restée en brouillon : reportée, à reprendre quand cette fiche sera publiée.
+- Panne de l'API : la version embarquée s'affiche (FR-003). Une fiche inconnue de l'embarqué répond alors 503, jamais 404.
+- Fiche dépubliée : 404, absente de la liste, de l'accueil et du plan du site.
+- « Découvrir mes services » et l'entrée Services du menu, reportés par le lot 008 (FR-006), arrivent ici.
+- L'intelligence artificielle reste au lot 010 : aucune fiche ne la présente.
+- Le formulaire propose toujours les huit prestations : ce sont des choix d'expression du besoin, réglables dans l'admin.
