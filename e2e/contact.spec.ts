@@ -105,7 +105,7 @@ test('parcours complet : retour sans perte, récapitulatif modifiable, confirmat
     project_types: ['application-web'], project_stage: 'idee', description: 'Suivre les commandes et les stocks.',
     existing_url: 'https://exemple.fr', name: 'Camille Test', email: 'camille@test.local', customer_type: 'individual',
     preferred_contact: 'email', website: '', privacy_notice_version: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-    submission_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    submission_id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
   })
   expect(received[0]!.elapsed_ms).toBeGreaterThan(1000)
   expect(received[0]).not.toHaveProperty('phone')
@@ -176,6 +176,22 @@ test('échec de l’envoi : saisie gardée, même identifiant au nouvel essai', 
   await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
   expect(new Set(received.map(r => r.submission_id)).size).toBe(1)
   expect(received).toHaveLength(3)
+})
+
+test('contenu corrigé après un échec : nouvel identifiant, la correction n’est pas prise pour un doublon', async ({ page }) => {
+  await open(page)
+  await fillToRecap(page)
+  reply = { status: 503, body: {} }
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByRole('button', { name: 'Modifier : Vos coordonnées' }).click()
+  await page.getByLabel('Votre e-mail').fill('corrige@test.local')
+  await go(page, 'Relire ma demande', 'Relire et envoyer')
+  reply = { status: 201, body: { reference: 'P-ABCD2345' } }
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received.map(r => r.email)).toEqual(['camille@test.local', 'corrige@test.local'])
+  expect(received[0]!.submission_id).not.toBe(received[1]!.submission_id)
 })
 
 test('refus du serveur : retour à l’étape du champ', async ({ page }) => {

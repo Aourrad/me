@@ -6,6 +6,7 @@ use App\Models\ProjectRequest;
 use App\Models\ProjectRequestOption;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -125,14 +126,23 @@ class ProjectRequestApiTest extends TestCase
         $send('2001:db8::99', 20)->assertTooManyRequests();
     }
 
-    public function test_the_rate_is_limited_by_email_whatever_the_address(): void
+    public function test_only_json_is_accepted(): void
     {
-        foreach (range(1, 6) as $i) {
-            $response = $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.$i"])
-                ->postJson('/api/v1/project-requests', $this->payload(['email' => $i % 2 ? 'victime@test.local' : ' Victime@Test.local']));
-        }
-        $response->assertTooManyRequests();
-        $this->assertDatabaseCount('project_requests', 5);
+        $this->post('/api/v1/project-requests', $this->payload())->assertUnsupportedMediaType();
+        $this->post('/api/v1/project-requests', ['a' => 'b'])->assertUnsupportedMediaType(); // avant la validation
+        $this->assertDatabaseCount('project_requests', 0);
+    }
+
+    public function test_a_pasted_phone_with_non_breaking_spaces_is_accepted(): void
+    {
+        $this->send(['phone' => "06\u{A0}00\u{202F}00\u{A0}00\u{A0}00"])->assertCreated();
+    }
+
+    public function test_a_huge_choice_list_does_not_multiply_queries(): void
+    {
+        DB::enableQueryLog();
+        $this->send(['project_types' => array_fill(0, 3000, 'pirate')])->assertUnprocessable();
+        $this->assertLessThan(60, count(DB::getQueryLog()));
     }
 
     public function test_a_database_failure_returns_503_without_personal_data_in_the_logs(): void

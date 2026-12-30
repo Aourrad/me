@@ -6,6 +6,7 @@ use App\Models\ProjectRequest;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
 /**
@@ -16,6 +17,11 @@ class SendProjectRequestMails implements ShouldQueue
 {
     use Queueable;
 
+    /** Accusés par jour : par adresse, et en tout. Au-delà, la demande reste enregistrée et notifiée. */
+    public const RECEIPTS_PER_ADDRESS = 3;
+
+    public const RECEIPTS_PER_DAY = 50;
+
     public int $tries = 4;
 
     public bool $deleteWhenMissingModels = true;
@@ -25,11 +31,18 @@ class SendProjectRequestMails implements ShouldQueue
     public function handle(): void
     {
         if (! config('contact.mail_enabled')) {
+            $this->save(['mail_error' => 'SMTP non configuré']);
+
             return;
         }
 
         $reference = $this->request->reference;
         $error = null;
+        // Haché : la clé est écrite dans le cache. « +suffixe » et guillemets mènent à la même boîte.
+        $address = preg_replace('/\+[^@]*(?=@)|"/', '', mb_strtolower($this->request->email));
+        $limits = ['receipts|'.sha1($address) => self::RECEIPTS_PER_ADDRESS, 'receipts' => self::RECEIPTS_PER_DAY];
+        $capped = false;
+
         foreach ([
             'notified_at' => [config('contact.notify_to'), "Nouvelle demande de projet $reference",
                 "Une demande de projet vient d'arriver.\n\nLa lire : ".url("/admin/project-requests/{$this->request->id}")],
@@ -41,15 +54,23 @@ class SendProjectRequestMails implements ShouldQueue
             if ($this->request->$column) {
                 continue;
             }
+            if ($column === 'acknowledged_at' && collect($limits)->contains(fn ($max, $key) => RateLimiter::tooManyAttempts($key, $max))) {
+                $capped = true;
+
+                continue;
+            }
             try {
                 // Mailer nommé : celui par défaut (`log`) écrirait le message dans les journaux.
                 Mail::mailer('smtp')->raw($text, fn ($message) => $message->to($to)->subject($subject));
                 $this->save([$column => now()]);
+                if ($column === 'acknowledged_at') {
+                    array_map(fn ($key) => RateLimiter::hit($key, 86400), array_keys($limits));
+                }
             } catch (Throwable $e) {
                 $error = class_basename($e); // le message peut contenir l'adresse
             }
         }
-        $this->save(['mail_error' => $error]);
+        $this->save(['mail_error' => $error ?? ($capped ? 'plafond d’accusés atteint' : null)]);
 
         if ($error && $this->attempts() < $this->tries) {
             $this->release([60, 600, 3600][$this->attempts() - 1]);

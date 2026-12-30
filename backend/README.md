@@ -65,7 +65,7 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/pages/{slug}`        | Page (seo + blocs) |
 | GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
 | GET     | `/api/v1/project-requests/form` | Choix, bornes et ouverture du formulaire, identité légale |
-| POST    | `/api/v1/project-requests`    | Dépôt d'une demande (seule écriture publique, limitée par IP et par e-mail) |
+| POST    | `/api/v1/project-requests`    | Dépôt d'une demande (seule écriture publique, limitée par IP) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
 l'interface `Article` du frontend.
@@ -184,7 +184,7 @@ formulaire reste **fermé** (lien e-mail à la place) tant qu'une variable `LEGA
 | `LEGAL_NAME`, `LEGAL_STATUS`, `LEGAL_SIRET`, `LEGAL_ADDRESS`, `LEGAL_PHONE` | éditeur, publié sur `/mentions-legales` |
 | `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | hébergeur, même page |
 | `LEGAL_VAT` | numéro de TVA, facultatif |
-| `EDGE_TRUSTED_PROXY` | adresse ou réseau (CIDR) d'où le terminateur TLS joint l'edge |
+| `EDGE_TRUSTED_PROXY` | **obligatoire** : adresse ou réseau (CIDR) d'où le terminateur TLS joint l'edge ; `127.0.0.1` sans terminateur |
 | `MAIL_HOST`, `MAIL_PORT` (465), `MAIL_USERNAME`, `MAIL_PASSWORD` | serveur SMTP ; sans `MAIL_HOST` ou `MAIL_FROM_ADDRESS`, aucun e-mail ne part |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | expéditeur, sur un domaine que le SMTP autorise |
 | `CONTACT_NOTIFY_TO` | destinataire des notifications, `ADMIN_EMAIL` par défaut |
@@ -193,8 +193,9 @@ formulaire reste **fermé** (lien e-mail à la place) tant qu'une variable `LEGA
 - **IP du visiteur** : ne mettre dans `EDGE_TRUSTED_PROXY` que le terminateur. Contrôle : les journaux du service
   `edge` doivent montrer les adresses des visiteurs, pas celle du terminateur.
 - **Purge** : le service `scheduler` la lance chaque jour. Les demandes « Acceptée », « En cours » et « Terminée » sont
-  gardées ; une fois archivées, elles suivent la règle commune.
-- **E-mails** : le service `worker` les envoie, avec 4 essais sur un peu plus d'une heure. L'échec se voit dans la liste.
+  gardées, même archivées ensuite.
+- **E-mails** : le service `worker` les envoie, avec 4 essais sur un peu plus d'une heure. L'échec se voit dans la liste. Accusés de réception : 3 par jour et par
+  adresse, 50 par jour en tout (anti-abus) ; au-delà, la demande reste enregistrée et notifiée.
 - **Sauvegarde** : les demandes ne sont pas reconstituables. `make prod-backup` écrit une archive dans `backups/` ; la
   planifier (cron de l'hôte), la copier hors du serveur, et effacer les archives plus vieilles que la durée de
   conservation. Elle se restaure avec `pg_restore` : l'essayer une fois sur une base vide.

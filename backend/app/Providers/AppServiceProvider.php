@@ -21,17 +21,17 @@ class AppServiceProvider extends ServiceProvider
         // Pas d'enveloppe { "data": ... } : le JSON matche 1:1 le contrat frontend.
         JsonResource::withoutWrapping();
 
+        // Sans délai, un SMTP muet ferait tuer la tâche avant qu'elle note l'échec.
+        config(['mail.mailers.smtp.timeout' => 15]);
+
         RateLimiter::for('project-requests', function (Request $request) {
             // IPv6 : un abonné dispose d'un /64 entier.
             $ip = (string) $request->ip();
             $ip = str_contains($ip, ':') ? IpUtils::anonymize($ip) : $ip;
-            $email = $request->input('email');
 
             return [
                 Limit::perMinute(5)->by("minute|$ip"),
                 Limit::perHour(20)->by("hour|$ip"),
-                // L'accusé de réception ne doit pas servir à inonder un tiers.
-                ...(is_string($email) ? [Limit::perDay(5)->by('email|'.mb_strtolower(trim($email)))] : []),
             ];
         });
     }

@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendProjectRequestMails;
 use App\Models\ProjectRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -24,15 +26,15 @@ class ProjectRequestMailTest extends TestCase
         ]);
     }
 
-    private function deposit(): ProjectRequest
+    private function deposit(string $email = 'victime@test.local'): ProjectRequest
     {
         $this->postJson('/api/v1/project-requests', [
             'submission_id' => (string) Str::uuid(), 'elapsed_ms' => 60000, 'privacy_notice_version' => '2026-12-30',
             'project_types' => ['application-web'], 'project_stage' => 'idee', 'description' => 'Visitez http://pirate.example',
-            'customer_type' => 'individual', 'name' => 'Pirate Gagnant', 'email' => 'victime@test.local', 'preferred_contact' => 'email',
+            'customer_type' => 'individual', 'name' => 'Pirate Gagnant', 'email' => $email, 'preferred_contact' => 'email',
         ])->assertCreated();
 
-        return ProjectRequest::sole();
+        return ProjectRequest::latest('id')->first();
     }
 
     private function sent(): array
@@ -66,7 +68,7 @@ class ProjectRequestMailTest extends TestCase
 
         $request = $this->deposit();
 
-        $this->assertSame('Échec : TransportException', $request->mailState());
+        $this->assertSame('Non envoyés : TransportException', $request->mailState());
         $this->assertStringNotContainsString('victime', $logs);
     }
 
@@ -75,17 +77,33 @@ class ProjectRequestMailTest extends TestCase
         $request = $this->deposit();
         $request->update(['acknowledged_at' => null, 'mail_error' => 'TransportException']);
 
-        \App\Jobs\SendProjectRequestMails::dispatch($request->fresh());
+        SendProjectRequestMails::dispatch($request->fresh());
 
         $this->assertCount(3, $this->sent());
         $this->assertSame('victime@test.local', $this->sent()[2]->getTo()[0]->getAddress());
         $this->assertSame('Envoyés', $request->refresh()->mailState());
     }
 
+    public function test_receipts_are_capped_but_never_the_request_nor_the_notification(): void
+    {
+        foreach (['victime@test.local', 'Victime+1@test.local', 'victime+2@test.local'] as $email) {
+            $this->assertSame('Envoyés', $this->deposit($email)->mailState());
+        }
+        $capped = $this->deposit('victime+3@test.local');
+        $this->assertSame('Non envoyés : plafond d’accusés atteint', $capped->mailState());
+        $this->assertNotNull($capped->notified_at);
+        $this->assertNull($capped->acknowledged_at);
+
+        $this->travel(2)->minutes(); // limite par visiteur
+        $this->assertSame('Envoyés', $this->deposit('autre@test.local')->mailState());
+        RateLimiter::increment('receipts', 86400, SendProjectRequestMails::RECEIPTS_PER_DAY);
+        $this->assertNull($this->deposit('encore@test.local')->acknowledged_at);
+    }
+
     public function test_nothing_leaves_without_smtp(): void
     {
         config(['contact.mail_enabled' => false]);
-        $this->assertSame('SMTP non configuré', $this->deposit()->mailState());
+        $this->assertSame('Non envoyés : SMTP non configuré', $this->deposit()->mailState());
         $this->assertSame([], $this->sent());
     }
 }

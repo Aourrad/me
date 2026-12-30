@@ -13,6 +13,7 @@ use App\Models\ProjectRequest;
 use App\Models\ProjectRequestEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -80,6 +81,24 @@ class ProjectRequestAdminTest extends TestCase
         $table()->filterTable('created_at', ['from' => '2026-02-01', 'until' => '2026-03-31'])->assertCanSeeTableRecords([$logo])->assertCanNotSeeTableRecords([$web]);
     }
 
+    public function test_a_search_never_reaches_the_address_bar(): void
+    {
+        $url = Livewire::withQueryParams(['tableSearch' => 'Camille'])->test(ListProjectRequests::class)->assertSet('tableSearch', '');
+        $this->assertArrayNotHasKey('tableSearch', $url->effects['url'] ?? []);
+        $this->assertArrayHasKey('tableSortColumn', $url->effects['url'] ?? []); // les autres réglages y restent
+    }
+
+    public function test_days_are_those_of_paris_and_old_labels_stay_filterable(): void
+    {
+        $late = $this->request(['project_types' => ['Ancien libellé'], 'created_at' => '2026-01-31 23:30:00']); // 1er février, 0 h 30 à Paris
+        $table = fn () => Livewire::test(ListProjectRequests::class);
+
+        $table()->assertSee('01/02/2026 00:30');
+        $table()->filterTable('created_at', ['from' => '2026-02-01'])->assertCanSeeTableRecords([$late]);
+        $table()->filterTable('created_at', ['until' => '2026-01-31'])->assertCanNotSeeTableRecords([$late]);
+        $table()->assertSeeHtml('Ancien libellé')->filterTable('type', 'Ancien libellé')->assertCanSeeTableRecords([$late]);
+    }
+
     public function test_status_note_archive_and_delete_keep_a_history(): void
     {
         $request = $this->request(['description' => "Un\n<script>alert(1)</script>"]);
@@ -110,10 +129,12 @@ class ProjectRequestAdminTest extends TestCase
         $other = $this->request(['name' => 'Autre', 'status' => 'refused']);
         $this->travel(1)->days();
 
+        Log::spy();
         $response = Livewire::test(ListProjectRequests::class)->filterTable('status', ['new'])->callAction('export');
         $csv = base64_decode($response->effects['download']['content']);
 
         $this->assertStringStartsWith("\u{FEFF}", $csv);
+        Log::shouldHaveReceived('info')->once()->with('Export de demandes de projets', ['user_id' => $this->admin->id, 'demandes' => 1]);
         $stream = fopen('php://memory', 'r+');
         fwrite($stream, substr($csv, 3));
         rewind($stream);
@@ -125,6 +146,7 @@ class ProjectRequestAdminTest extends TestCase
         $this->assertSame("'+33 6 00 00 00 00", $row['Téléphone']);
         $this->assertSame("Ligne 1\n; \"suite\"", $row['Description']);
         $this->assertSame('Nouvelle', $row['Statut']);
+        $this->assertSame('2026-05-01 12:00', $row['Reçue le']); // heure de Paris
         $event = ProjectRequestEvent::sole();
         $this->assertSame([$request->id, 'export', $this->admin->id], [$event->project_request_id, $event->type, $event->user_id]);
         $this->assertSame('2026-05-01', $request->refresh()->updated_at->toDateString()); // pas une activité
@@ -169,6 +191,11 @@ class ProjectRequestAdminTest extends TestCase
         $old = $this->request();
         $won = $this->request(['status' => 'done']);
         $active = $this->request();
+        $archivedWon = $this->request();
+        $archivedWon->changeStatus(Status::Accepted);
+        $archivedWon->changeStatus(Status::Archived);
+        $archived = $this->request();
+        $archived->changeStatus(Status::Archived);
         $this->travelBack();
         $active->addNote('Toujours intéressé');
         $recent = $this->request();
@@ -176,7 +203,8 @@ class ProjectRequestAdminTest extends TestCase
         $this->artisan('model:prune', ['--model' => [ProjectRequest::class]])->assertSuccessful();
 
         $this->assertModelMissing($old);
-        foreach ([$won, $active, $recent] as $kept) {
+        $this->assertModelMissing($archived);
+        foreach ([$won, $archivedWon, $active, $recent] as $kept) {
             $this->assertModelExists($kept);
         }
         $this->artisan('schedule:list')->expectsOutputToContain('model:prune')->assertSuccessful();

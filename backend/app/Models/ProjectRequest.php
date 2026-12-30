@@ -27,6 +27,9 @@ class ProjectRequest extends Model
 
     public const NEEDS = ['yes' => 'Oui', 'no' => 'Non', 'unknown' => 'Ne sait pas encore'];
 
+    /** Les dates sont en UTC dans la base ; l'admin et l'export parlent à l'heure de Paris. */
+    public const TIMEZONE = 'Europe/Paris';
+
     protected $guarded = ['id'];
 
     protected $attributes = ['status' => 'new'];
@@ -75,15 +78,17 @@ class ProjectRequest extends Model
     {
         return match (true) {
             $this->notified_at && $this->acknowledged_at => 'Envoyés',
-            (bool) $this->mail_error => 'Échec : '.$this->mail_error,
-            ! config('contact.mail_enabled') => 'SMTP non configuré',
+            (bool) $this->mail_error => 'Non envoyés : '.$this->mail_error,
             default => 'En attente',
         };
     }
 
     public function prunable(): Builder
     {
+        // Archiver une demande acceptée la range, sans mettre fin à la relation client.
         return static::where('updated_at', '<', now()->subMonths(config('contact.retention_months')))
-            ->whereNotIn('status', ProjectRequestStatus::WON);
+            ->whereNotIn('status', ProjectRequestStatus::WON)
+            ->whereNot(fn ($q) => $q->where('status', ProjectRequestStatus::Archived)
+                ->whereHas('events', fn ($e) => $e->whereIn('to_status', ProjectRequestStatus::WON)));
     }
 }

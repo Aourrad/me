@@ -13,8 +13,8 @@ class ProjectRequestsByMonth extends ChartWidget
 
     protected function getData(): array
     {
-        $start = now()->startOfMonth()->subMonths(11);
-        $dates = ProjectRequest::where('created_at', '>=', $start)->pluck('created_at')->countBy(fn ($date) => $date->format('Y-m'));
+        $start = now(ProjectRequest::TIMEZONE)->startOfMonth()->subMonths(11);
+        $dates = ProjectRequest::where('created_at', '>=', $start->copy()->utc())->pluck('created_at')->countBy(fn ($date) => $date->timezone(ProjectRequest::TIMEZONE)->format('Y-m'));
         $months = collect(range(0, 11))->map(fn ($i) => $start->copy()->addMonths($i));
 
         return [

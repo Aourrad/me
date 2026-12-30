@@ -21,18 +21,18 @@ const errors = ref<Errors>({})
 const failure = ref('')
 const sending = ref(false)
 const reference = ref('')
-const website = ref('') // champ piège
+const website = ref('') // champ piège ; `name` neutre, sinon un gestionnaire de profils le remplit
 // Avant le montage, un envoi natif mettrait la saisie dans l'adresse : tout est désactivé.
 const ready = ref(false)
 const root = ref<HTMLElement | null>(null)
 const api = resolveApiBase()
 let submissionId = ''
+let lastSent = ''
 let openedAt = 0
 let shownAt = 0
 let started = false
 
 onMounted(() => {
-  submissionId = crypto.randomUUID()
   openedAt = performance.now()
   ready.value = true
   trackEvent('formulaire-ouvert')
@@ -71,16 +71,27 @@ async function next() {
   trackEvent('formulaire-etape', { etape: String(step.value + 1) })
 }
 
+/** `crypto.randomUUID` manque hors HTTPS (essai sur téléphone par le réseau local). */
+const newId = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+  (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0]! & (15 >> (+c / 4)))).toString(16))
+
 async function send() {
   sending.value = true
   failure.value = ''
+  const content = toPayload(draft)
+  // Même contenu : même identifiant, donc pas de doublon. Contenu corrigé après un échec : nouvelle demande,
+  // sinon l'API répondrait avec l'ancienne, peut-être enregistrée malgré l'échec affiché.
+  if (JSON.stringify(content) !== lastSent) {
+    lastSent = JSON.stringify(content)
+    submissionId = newId()
+  }
   try {
     const res = await $fetch<{ reference: string }>(`${api}/api/v1/project-requests`, {
       method: 'POST',
       retry: 0,
       signal: AbortSignal.timeout(15000),
       body: {
-        ...toPayload(draft), submission_id: submissionId, website: website.value,
+        ...content, submission_id: submissionId, website: website.value,
         elapsed_ms: Math.round(performance.now() - openedAt), privacy_notice_version: PRIVACY_NOTICE_VERSION,
       },
     })
@@ -177,7 +188,7 @@ const recap = computed(() => {
         <div v-else class="fields">
           <section v-for="(part, i) in recap" :key="part.title" class="part">
             <h3>{{ part.title }}</h3>
-            <button type="button" class="link-2 mono" :aria-label="`Modifier : ${part.title}`" @click="show(i)">Modifier</button>
+            <button type="button" class="link-2 mono" :aria-label="`Modifier : ${part.title}`" :disabled="sending" @click="show(i)">Modifier</button>
             <dl v-if="part.rows.length">
               <div v-for="r in part.rows" :key="r.label"><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></div>
             </dl>
@@ -191,7 +202,7 @@ const recap = computed(() => {
         </div>
 
         <div class="trap" aria-hidden="true">
-          <label>Ne pas remplir <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <label>Ne pas remplir <input v-model="website" type="text" name="contact_ref" tabindex="-1" autocomplete="off"></label>
         </div>
 
         <p v-if="failure" class="failure" role="alert">

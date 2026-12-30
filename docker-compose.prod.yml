@@ -114,7 +114,8 @@ services:
       - ./docker/edge/_proxy.inc:/etc/nginx/conf.d/_proxy.inc:ro
       - ./docker/edge/realip.conf.template:/etc/nginx/templates/realip.conf.template:ro
     environment:
-      EDGE_TRUSTED_PROXY: ${EDGE_TRUSTED_PROXY:-127.0.0.1}   # réseau du terminateur TLS
+      # Réseau du terminateur TLS ; oublié, tous les visiteurs partageraient la même limite d'envois.
+      EDGE_TRUSTED_PROXY: ${EDGE_TRUSTED_PROXY:?EDGE_TRUSTED_PROXY obligatoire en production (127.0.0.1 sans terminateur TLS)}
     ports:
       - "80:80"
     restart: unless-stopped

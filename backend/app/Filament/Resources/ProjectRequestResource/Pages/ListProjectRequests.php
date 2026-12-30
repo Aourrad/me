@@ -14,6 +14,9 @@ class ListProjectRequests extends ListRecords
 {
     protected static string $resource = ProjectRequestResource::class;
 
+    /** Sans l'attribut #[Url] du parent : un nom ou un e-mail cherché finirait dans l'adresse, donc dans les journaux. */
+    public $tableSearch = '';
+
     public function getTabs(): array
     {
         return [

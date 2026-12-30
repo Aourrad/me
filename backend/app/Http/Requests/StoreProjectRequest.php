@@ -9,6 +9,17 @@ use Illuminate\Validation\Rule;
 
 class StoreProjectRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        // Un formulaire HTML d'un autre site ne peut pas envoyer de JSON sans l'accord de CORS.
+        abort_unless($this->isJson(), 415);
+
+        // `max:20` n'arrête pas les règles par élément (une requête SQL chacune) : on borne avant.
+        if (is_array($types = $this->input('project_types'))) {
+            $this->merge(['project_types' => array_slice($types, 0, 21)]);
+        }
+    }
+
     public function rules(): array
     {
         $option = fn (string $kind) => Rule::exists(ProjectRequestOption::class, 'slug')->where('kind', $kind)->where('is_active', true);
@@ -32,7 +43,7 @@ class StoreProjectRequest extends FormRequest
             'company' => ['nullable', 'string'],
             'name' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],
-            'phone' => ['nullable', 'required_if:preferred_contact,phone', 'string', 'regex:/^[0-9+().\s-]{6,}$/'],
+            'phone' => ['nullable', 'required_if:preferred_contact,phone', 'string', 'regex:/^[0-9+().\s\p{Z}-]{6,}$/u'],
             'preferred_contact' => ['required', Rule::in(array_keys(ProjectRequest::CONTACTS))],
             'availability' => ['nullable', 'string'],
         ];
