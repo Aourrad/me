@@ -23,5 +23,20 @@
     "name": "sans FAQ",
     "path": "faq",
     "value": "__delete__"
+  },
+  {
+    "name": "sans hero",
+    "path": "hero",
+    "value": "__delete__"
+  },
+  {
+    "name": "sans pied de page",
+    "path": "footer",
+    "value": "__delete__"
+  },
+  {
+    "name": "sans parcours",
+    "path": "parcours",
+    "value": "__delete__"
   }
 ]

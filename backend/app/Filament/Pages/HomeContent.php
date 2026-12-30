@@ -19,6 +19,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -44,15 +45,24 @@ class HomeContent extends Page implements HasForms
 
     public function mount(): void
     {
-        // Sans contenu en base (pas de seed), partir de la fixture : les 3 étapes ne sont pas ajoutables.
-        $this->form->fill(PageModel::where('slug', 'home')->first()?->sections
-            ?: json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR));
+        $this->fillForm(PageModel::where('slug', 'home')->first()?->sections ?: []);
+    }
+
+    /**
+     * Sans contenu en base (pas de seed), partir de la fixture : les 3 étapes ne sont pas ajoutables.
+     * Bloc absent : montrer le texte que le site affiche, sinon ajouter une expérience effacerait les autres.
+     */
+    private function fillForm(array $sections): void
+    {
+        $default = json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->form->fill($sections ? $sections + Arr::only($default, ['hero', 'footer', 'parcours']) : $default);
     }
 
     public function form(Form $form): Form
     {
         $title = fn (string $name) => TextInput::make($name)->label('Titre')->required()->maxLength(120);
         $lead = fn (string $name) => Textarea::make($name)->label('Introduction')->required()->maxLength(400)->rows(3);
+        $embedded = 'Tout vider rétablit le texte par défaut du site.';
         $card = fn () => [
             TextInput::make('k')->label('Étiquette')->required()->maxLength(40),
             TextInput::make('h')->label('Titre')->required()->maxLength(80),
@@ -62,6 +72,11 @@ class HomeContent extends Page implements HasForms
 
         return $form->statePath('data')->schema([
             Tabs::make('Sections')->tabs([
+                Tab::make('Accueil')->schema([
+                    TextInput::make('hero.tagline')->label('Accroche')->helperText($embedded)->maxLength(120),
+                    Textarea::make('hero.lead')->label('Phrase')->maxLength(400)->rows(3),
+                    TextInput::make('hero.mark')->label('Repère')->maxLength(120),
+                ]),
                 Tab::make('À propos')->schema([
                     $title('about.title'), $lead('about.lead'),
                     Repeater::make('about.skills')->label('Domaines de compétences (aucun, ou 2 à 6)')->maxItems(6)->reorderable()->defaultItems(0)
@@ -128,13 +143,27 @@ class HomeContent extends Page implements HasForms
                             Textarea::make('a')->label('Réponse')->required()->maxLength(600)->rows(3),
                         ]),
                 ]),
+                Tab::make('Parcours')->schema([
+                    Repeater::make('parcours.items')->label('Expériences (12 max)')->helperText($embedded)->maxItems(12)->reorderable()->defaultItems(0)
+                        ->itemLabel(fn (array $state) => $state['company'] ?? null)
+                        ->schema([
+                            TextInput::make('period')->label('Période')->required()->maxLength(60),
+                            TextInput::make('company')->label('Entreprise')->required()->maxLength(60),
+                            TextInput::make('role')->label('Rôle')->required()->maxLength(80),
+                            Textarea::make('text')->label('Texte')->required()->maxLength(400)->rows(3),
+                        ]),
+                ]),
+                Tab::make('Pied de page')->schema([
+                    TextInput::make('footer.title')->label('Titre')->helperText($embedded)->maxLength(120),
+                    Textarea::make('footer.body')->label('Texte')->maxLength(400)->rows(3),
+                ]),
                 Tab::make('Référencement')->schema([
                     TextInput::make('site.url')->label('Adresse publique du site')->placeholder('https://exemple.fr')
                         ->helperText('En https, sans chemin. Vide : l’adresse de la requête est utilisée.')->maxLength(200),
                     TextInput::make('site.googleVerification')->label('Code de vérification Search Console')
                         ->helperText('La seule valeur « content » de la balise fournie par Google.')->maxLength(100),
                 ]),
-                Tab::make('Colophon')->schema([
+                Tab::make('Coulisses')->schema([
                     $title('colophon.title'),
                     Textarea::make('colophon.body')->label('Texte')->required()->maxLength(600)->rows(5),
                 ]),
@@ -215,7 +244,7 @@ class HomeContent extends Page implements HasForms
         }
 
         $page->writeSections($sections, 'restore', auth()->id());
-        $this->form->fill($sections);
+        $this->fillForm($sections);
 
         Notification::make()->success()->title('Version restaurée')->send();
     }

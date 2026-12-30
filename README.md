@@ -56,7 +56,7 @@ Point d'architecture : `useExperience.ts` ne touche jamais au DOM applicatif (pa
 aussi contenu embarqué) et `shared/home-content.invalid.json` (variantes rejetées), copiées dans
 `backend/database/data/` (test d'égalité). Activé par `NUXT_PUBLIC_CMS_ENABLED=true` ; sinon
 contenu embarqué. Panne, délai > 1500 ms ou contenu invalide → repli complet, raison visible
-avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
+avec `/coulisses?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`.
 
 **Champs facultatifs** (`specs/004-contenu-projets/data-model.md`) : `about.skills` (domaines),
 `projets.items[].detail` (fiche en fenêtre modale, avec `schema` : `sso`, `cicd` ou `rag`), `faq` et
@@ -64,12 +64,17 @@ avec `?debug`. Design : `docs/designs/home-cms.md`, spec : `specs/001-home-cms/`
 (onglet « Référencement », `specs/006-seo-performance/`).
 Absents : rien n'est affiché. Une carte avec fiche ouvre la fiche ; son lien y est repris.
 
+**Blocs avec texte par défaut** (`specs/008-commercial-positioning/contracts/home-content.md`) : `hero`, `footer`,
+`parcours`. Absents, le site affiche leur version embarquée. `php artisan content:import` les ajoute à un contenu existant.
+
 **Liens des cartes projets** : une carte n'est cliquable que si sa destination existe
 (`app/utils/cardLink.ts`). `#projets` ou un chemin inconnu du routeur → lecture seule. Limites :
 un slug d'article inconnu ou une autre ancre restent des liens ; un fichier servi hors routeur
 (`public/`, `/storage`, `/admin`) doit être donné en `https://`.
 
-**Parcours** : `/parcours`, page fixe hors CMS (`app/pages/parcours.vue`, `specs/003-professional-identity/`).
+**Parcours** : `/parcours`, expériences du bloc `parcours` ; introduction, formation et langues dans `app/pages/parcours.vue`.
+
+**Coulisses** : `/coulisses`, colophon, provenance du contenu affiché et lien vers le code.
 
 **Contact** : `/contact`, `/mentions-legales` et `/confidentialite` lisent `GET /api/v1/project-requests/form`
 (`shared/projectRequest.ts`, `specs/011-project-request-management/`). Sans API, ou sans identité légale en production,

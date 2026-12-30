@@ -97,6 +97,23 @@ class HomeContentRules
             'colophon.title' => ['required', 'string', 'max:120'],
             'colophon.body' => ['required', 'string', 'max:600'],
 
+            'hero' => ['sometimes', 'required', 'array'],
+            'hero.tagline' => ['required_with:hero', 'string', 'max:120'],
+            'hero.lead' => ['required_with:hero', 'string', 'max:400'],
+            'hero.mark' => ['required_with:hero', 'string', 'max:120'],
+
+            'footer' => ['sometimes', 'required', 'array'],
+            'footer.title' => ['required_with:footer', 'string', 'max:120'],
+            'footer.body' => ['required_with:footer', 'string', 'max:400'],
+
+            'parcours' => ['sometimes', 'required', 'array'],
+            'parcours.items' => ['required_with:parcours', 'array', 'list', 'min:1', 'max:12'],
+            'parcours.items.*' => ['required', 'array'],
+            'parcours.items.*.period' => ['required', 'string', 'max:60'],
+            'parcours.items.*.company' => ['required', 'string', 'max:60'],
+            'parcours.items.*.role' => ['required', 'string', 'max:80'],
+            'parcours.items.*.text' => ['required', 'string', 'max:400'],
+
             'site' => ['sometimes', 'required', 'array'],
             'site.url' => ['sometimes', 'required', 'string', 'max:200', 'regex:'.self::SITE_URL],
             'site.googleVerification' => ['sometimes', 'required', 'string', 'regex:'.self::SITE_TOKEN],
@@ -149,6 +166,17 @@ class HomeContentRules
             unset($data['faq']);
         } else {
             $data['faq']['items'] = $list($data['faq']['items'] ?? []);
+        }
+        // Bloc entièrement vide : retiré, le site affiche sa version embarquée.
+        foreach (['hero', 'footer'] as $block) {
+            if (! array_filter($data[$block] ?? [], fn ($v) => filled($v))) {
+                unset($data[$block]);
+            }
+        }
+        if (empty($data['parcours']['items'])) {
+            unset($data['parcours']);
+        } else {
+            $data['parcours']['items'] = $list($data['parcours']['items']);
         }
         $data['methode']['steps'] = $list($data['methode']['steps'] ?? []);
         $data['ia']['nodes'] = array_map(fn ($n) => [...$n, 'tags' => array_values($n['tags'] ?? [])], $list($data['ia']['nodes'] ?? []));

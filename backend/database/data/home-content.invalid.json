@@ -322,5 +322,13 @@
   {"name": "site : code de vérification avec balise", "path": "site", "value": {"googleVerification": "<meta>"}},
   {"name": "site : adresse avec espace ins\u00e9cable", "path": "site", "value": {"url": "https://exemple.fr\u00a0"}},
   {"name": "site : adresse avec guillemet coll\u00e9", "path": "site", "value": {"url": "https://exemple.fr\""}},
-  {"name": "site : port hors limite", "path": "site", "value": {"url": "https://exemple.fr:65536"}}
+  {"name": "site : port hors limite", "path": "site", "value": {"url": "https://exemple.fr:65536"}},
+  {"name": "hero sans accroche", "path": "hero.tagline", "value": "__delete__"},
+  {"name": "hero null", "path": "hero", "value": null},
+  {"name": "hero : phrase trop longue", "path": "hero.lead", "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+  {"name": "pied de page sans texte", "path": "footer.body", "value": "__delete__"},
+  {"name": "pied de page : texte vide", "path": "footer.body", "value": ""},
+  {"name": "parcours vide", "path": "parcours.items", "value": []},
+  {"name": "parcours : expérience sans rôle", "path": "parcours.items.0.role", "value": "__delete__"},
+  {"name": "parcours : 13 expériences", "path": "parcours.items", "value": [{"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}, {"period": "a", "company": "b", "role": "c", "text": "d"}]}
 ]

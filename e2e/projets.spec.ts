@@ -109,6 +109,8 @@ test('l’essentiel en 30 secondes : ouverture, projet vers sa fiche, retour au 
   const quick = page.getByRole('dialog', { name: "L'essentiel en 30 secondes" })
   await opener.click()
   await expect(quick).toContainText('Développeur full stack')
+  await expect(quick.getByRole('link', { name: 'Présenter mon projet' })).toHaveAttribute('href', '/contact')
+  expect((await quick.locator('.qv').innerText()).match(/[\p{L}\d]+(?:[’'@.-][\p{L}\d]+)*/gu)!.length).toBeLessThanOrEqual(90)
   await page.keyboard.press('Escape')
   await expect(quick).toBeHidden()
   await opener.click()
@@ -137,7 +139,7 @@ test('dans la FAQ : ↓ continue vers le bas, ↑ revient à la Stack', async ({
   await page.goto('/')
   await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
   await page.locator('#faq').evaluate(el => el.scrollIntoView())
-  await expect(page.locator('.nav a.active')).toHaveText('Stack')
+  await expect(page.locator('.rail a.active')).toHaveAttribute('data-label', 'Stack')
   const at = await page.evaluate(() => scrollY)
   await page.keyboard.press('ArrowDown')
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(at)
@@ -172,6 +174,6 @@ test('l’essentiel en 30 secondes : même style que les autres liens du hero', 
     const s = getComputedStyle(el)
     return [s.fontSize, s.letterSpacing, s.textTransform, s.color, s.backgroundColor]
   }
-  const sibling = await page.locator('#hero a.link-2[href="#contact"]').evaluate(look)
+  const sibling = await page.locator('.to-contact a.link-2').evaluate(look)
   expect(await page.locator('#quick-open').evaluate(look)).toEqual(sibling)
 })

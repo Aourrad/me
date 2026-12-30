@@ -82,16 +82,17 @@ const footerH = ref(0)
 // Passe à true quand le footer commence à se dévoiler → lance l'animation du wordmark.
 const footerRevealed = ref(false)
 
-// Menu + scroll-spy : `active` suit la section qui traverse le centre du viewport.
-// Ordre = ordre de la page ; partagé avec le footer.
-const navLinks = [
-  { id: 'hero', label: 'Profil' },
+// Sections dans l'ordre de la page : scroll-spy (`active` = celle qui traverse le centre de l'écran), clavier, rail, storyline.
+const sections = [
+  { id: 'hero', label: 'Accueil' },
   { id: 'about', label: 'À propos' },
-  { id: 'projets', label: 'Projets' },
+  { id: 'projets', label: 'Réalisations' },
   { id: 'methode', label: 'Méthode' },
   { id: 'ia', label: 'IA' },
   { id: 'stack', label: 'Stack' },
 ]
+// Menu : sans la Stack (détail technique, D5) ; Contact mène à une autre page.
+const menu = sections.filter(l => l.id !== 'stack')
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
@@ -192,7 +193,7 @@ onMounted(() => {
       contentEl.style.setProperty('--footer-h', `${footerH.value}px`)
       fullMax = document.body.scrollHeight - innerHeight
       const max = fullMax - footerH.value
-      sectionTops = navLinks.map(l => {
+      sectionTops = sections.map(l => {
         const el = document.getElementById(l.id)
         return el ? Math.min(max, Math.max(0, el.getBoundingClientRect().top + scrollY)) : max
       })
@@ -244,7 +245,7 @@ onMounted(() => {
     (es) => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id === 'faq' ? 'stack' : e.target.id }),
     { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
   )
-  for (const id of [...navLinks.map(l => l.id), 'faq']) { const el = document.getElementById(id); if (el) spy.observe(el) }
+  for (const id of [...sections.map(l => l.id), 'faq']) { const el = document.getElementById(id); if (el) spy.observe(el) }
   onBeforeUnmount(() => spy.disconnect())
 
   // Navigation clavier : ↑/k = section précédente, ↓/j = suivante, Échap = haut.
@@ -275,7 +276,7 @@ onMounted(() => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
     const tag = (e.target as HTMLElement | null)?.tagName ?? ''
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return
-    const here = pending ?? Math.max(0, navLinks.findIndex(l => l.id === active.value))
+    const here = pending ?? Math.max(0, sections.findIndex(l => l.id === active.value))
     // La FAQ suit la dernière section du menu : une fois dedans, ↓ défile normalement et ↑ revient à la Stack.
     const inFaq = (document.getElementById('faq')?.getBoundingClientRect().top ?? Infinity) < innerHeight / 2
     if (e.key === 'ArrowDown' || e.key === 'j') {
@@ -329,13 +330,13 @@ function scrollToSection(e: MouseEvent, target: string) {
 }
 
 /**
- * Saut vers une section par son index dans `navLinks`.
+ * Saut vers une section par son index dans `sections`.
  * Utilise Lenis (scroll animé) si disponible, sinon `scrollIntoView` natif
  * (chemin prefers-reduced-motion). Sert à la navigation clavier.
  */
 function goToIndex(i: number) {
-  const idx = Math.max(0, Math.min(navLinks.length - 1, i))
-  const id = navLinks[idx].id
+  const idx = Math.max(0, Math.min(sections.length - 1, i))
+  const id = sections[idx].id
   const y = topOf(id)
   if (y == null) return
   pending = idx
@@ -378,10 +379,11 @@ provide('jumpToY', (y: number) => {
 
     <nav class="nav mono" :class="{ gone: navHidden }" :inert="navHidden">
       <a
-        v-for="l in navLinks" :key="l.id"
+        v-for="l in menu" :key="l.id"
         :href="`#${l.id}`" :class="{ active: active === l.id }"
         data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
       >{{ l.label }}</a>
+      <NuxtLink to="/contact" data-cursor="Écrire">Contact</NuxtLink>
     </nav>
 
     <!-- Bascule de thème clair / sombre (switch carré, zéro border-radius) -->
@@ -408,16 +410,17 @@ provide('jumpToY', (y: number) => {
     ><span /><span /></button>
     <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
       <a
-        v-for="l in navLinks" :key="`m-${l.id}`"
+        v-for="l in menu" :key="`m-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)"
       >{{ l.label }}</a>
+      <NuxtLink to="/contact" @click="menuOpen = false">Contact</NuxtLink>
     </nav>
 
-    <!-- Rail latéral : miroir décoratif de la nav (aria-hidden), points carrés
+    <!-- Rail latéral : toutes les sections, Stack comprise (aria-hidden), points carrés
          synchronisés au scroll-spy, clic = scroll fluide. Masqué en mobile. -->
     <aside class="rail" :class="{ gone: navHidden }" :inert="navHidden" aria-hidden="true">
       <a
-        v-for="l in navLinks" :key="`rail-${l.id}`"
+        v-for="l in sections" :key="`rail-${l.id}`"
         :href="`#${l.id}`" :class="{ active: active === l.id }" :data-label="l.label"
         tabindex="-1" data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
       ><span class="rail-dot" /></a>
@@ -428,21 +431,21 @@ provide('jumpToY', (y: number) => {
 
     <main>
       <SectionBlock
-        id="hero" heading="h1" kicker="§00 · PROFIL"
+        id="hero" heading="h1" kicker="§00 · ACCUEIL"
         :title="`${profile.name}.`"
-        :lead="`${profile.role}. ${profile.tagline}`"
+        :tagline="c.hero.tagline" :lead="c.hero.lead"
       >
         <div class="hero-actions">
-          <a class="cta" href="#projets" data-cursor="Voir" @click="scrollToSection($event, '#projets')">
-            Voir mes projets
+          <NuxtLink class="cta" to="/contact" data-cursor="Écrire">
+            Parlons de votre projet
             <svg class="parrow lg" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
             </svg>
-          </a>
+          </NuxtLink>
           <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
-          <a class="link-2 mono" href="#contact" data-cursor="Écrire" @click="scrollToSection($event, '#contact')">Me contacter ↓</a>
           <QuickView :content="c" />
         </div>
+        <p class="hero-mark mono">{{ c.hero.mark }}</p>
       </SectionBlock>
 
       <SectionBlock
@@ -454,7 +457,7 @@ provide('jumpToY', (y: number) => {
       </SectionBlock>
 
       <SectionBlock
-        id="projets" align="c" :reveal-at="1.9" kicker="§02 · PROJETS"
+        id="projets" align="c" :reveal-at="1.9" kicker="§02 · RÉALISATIONS"
         :title="c.projets.title" :lead="c.projets.lead"
       >
         <ProjectCards :items="c.projets.items" />
@@ -489,8 +492,8 @@ provide('jumpToY', (y: number) => {
     </div>
 
     <SiteFooter
-      :revealed="footerRevealed" :nav="navLinks"
-      :colophon="c.colophon" :source="home.source" :reason="home.reason"
+      :revealed="footerRevealed" :nav="menu"
+      :ask="c.footer" :source="home.source"
     />
   </div>
 </template>
@@ -539,7 +542,7 @@ provide('jumpToY', (y: number) => {
 }
 .nav {
   position: fixed; top: var(--f4); left: 50%; transform: translateX(-50%); z-index: 41;
-  display: flex; gap: var(--f5); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
+  display: flex; gap: clamp(14px, 2.4vw, var(--f5)); white-space: nowrap; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
 }
 .nav a { text-decoration: none; position: relative; padding: 4px 0; transition: color .3s, transform .25s cubic-bezier(.16,1,.3,1); }
 .nav a::after {
@@ -650,6 +653,7 @@ provide('jumpToY', (y: number) => {
 /* Actions du hero : rangée alignée sur le texte (le flex colonne de .sec
    centrerait sinon le CTA via ses marges auto). */
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
+.hero-mark { margin-top: var(--f5); font-size: 12px; letter-spacing: .08em; line-height: 1.8; color: var(--muted); width: fit-content; background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 16px 8px color-mix(in srgb, var(--bg) 78%, transparent); }
 .about-link { margin-top: var(--f5); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
