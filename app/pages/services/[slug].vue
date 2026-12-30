@@ -14,7 +14,7 @@ const contact = { path: '/contact', query: { type: service.slug } }
 const title = `${service.name} — ${profile.name}`
 const origin = await useSiteOrigin()
 const url = `${origin}/services/${service.slug}`
-const ld = (data: object) => ({ type: 'application/ld+json' as const, innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...data }) })
+const ld = (data: object) => ({ type: 'application/ld+json' as const, innerHTML: jsonLd(data) })
 useHead({
   title,
   script: [

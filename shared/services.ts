@@ -10,7 +10,8 @@ export type ServiceResult = { items: Service[], sure: boolean }
 export type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
 
 const TEXTS = ['slug', 'name', 'title', 'need', 'lead', 'body', 'description'] as const
-const text = (x: unknown) => typeof x === 'string' && x.trim() !== ''
+// Pas de trim : l'admin laisse passer une espace insécable seule, qui ferait rejeter toute la liste.
+const text = (x: unknown) => typeof x === 'string' && x !== ''
 const list = (x: unknown, ok: (item: any) => boolean, min = 1) => Array.isArray(x) && x.length >= min && x.every(ok)
 
 const isService = (x: any): x is Service =>

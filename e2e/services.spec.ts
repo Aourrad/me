@@ -42,6 +42,8 @@ test.afterAll(async () => {
 const edge = (page: Page) => page.route(`${SITE}/api/v1/**`, async route =>
   route.fulfill({ response: await route.fetch({ url: route.request().url().replace(SITE, API) }) }))
 const html = { headers: { accept: 'text/html' } }
+// Sans les scripts : le payload contient toute la fiche et masquerait un texte non rendu.
+const dom = (body: string) => body.replace(/<script[\s\S]*?<\/script>/g, '')
 const ld = (body: string) => [...body.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]!))
 
 test('de l’accueil au formulaire : fiche ouverte, prestation cochée, consultation comptée', async ({ page }) => {
@@ -55,6 +57,7 @@ test('de l’accueil au formulaire : fiche ouverte, prestation cochée, consulta
   await expect(page.locator('#about .services a')).toHaveCount(5)
   await page.locator('.hero-actions a', { hasText: 'Découvrir mes services' }).click()
   await page.waitForURL('**/services')
+  await expect(page.locator('main a[href="/services/application-web"]')).toHaveCSS('text-decoration-line', 'none')
   await page.locator('main a[href="/services/application-web"]').click()
   await expect(page.locator('h1')).toHaveText('Une application adaptée à votre besoin')
   expect(await page.evaluate(() => (window as any).__events)).toContainEqual(['service-consulte', { categorie: 'application-web' }])
@@ -70,7 +73,7 @@ test('chaque fiche : texte au serveur, un H1, titre, description et données str
   for (const s of shipped) {
     const body = await (await request.get(`/services/${s.slug}`)).text()
     expect(body.match(/<h1[\s>]/g), s.slug).toHaveLength(1)
-    for (const text of [s.lead, s.offers[0], s.steps[0].p, s.costs[0].p, s.faq[0].a, ...s.body.split('\n\n')]) expect(body, s.slug).toContain(text)
+    for (const text of [s.lead, s.offers[0], s.steps[0].p, s.costs[0].p, s.faq[0].a, ...s.body.split('\n\n')]) expect(dom(body), s.slug).toContain(text)
     const levels = [...body.matchAll(/<h([1-6])[\s>]/g)].map(m => Number(m[1]))
     levels.slice(1).forEach((h, i) => expect(h - levels[i]!).toBeLessThanOrEqual(1))
     const data = ld(body)
@@ -85,7 +88,7 @@ test('publier et dépublier : liste, accueil, plan du site et fiche suivent', as
   const read = async (path: string) => (await request.get(`${SITE}${path}`)).text()
   expect((await request.get(`${SITE}/services/e-commerce`, html)).status()).toBe(404)
   list = [shop, ...shipped.filter(s => s.slug !== 'application-web')]
-  expect(await (await request.get(`${SITE}/services/e-commerce`)).text()).toContain(shop.lead)
+  expect(dom(await (await request.get(`${SITE}/services/e-commerce`)).text())).toContain(shop.lead)
   for (const path of ['/', '/services', '/sitemap.xml']) {
     const body = await read(path)
     expect(body, path).toContain('/services/e-commerce')
@@ -94,9 +97,20 @@ test('publier et dépublier : liste, accueil, plan du site et fiche suivent', as
   expect((await request.get(`${SITE}/services/application-web`, html)).status()).toBe(404)
 })
 
+test('un texte hostile saisi dans l’admin reste du texte', async ({ page }) => {
+  const evil = '</script><img src=x onerror="window.__xss=1">'
+  list = [{ ...shipped[0], name: evil, need: evil, body: evil, description: evil, offers: [evil], faq: [{ q: evil, a: evil }] }]
+  for (const path of ['/', '/services', `/services/${shipped[0]!.slug}`]) {
+    await page.goto(`${SITE}${path}`)
+    await expect(page.locator('body')).toContainText('onerror')
+    expect(await page.evaluate(() => (window as any).__xss), path).toBeUndefined()
+    expect(await page.locator('img[src="x"]').count(), path).toBe(0)
+  }
+})
+
 test('panne ou réponse illisible : copie embarquée, 503 pour une fiche qu’elle ne connaît pas', async ({ request }) => {
   for (list of [undefined, [{ slug: 'x' }]]) {
-    expect(await (await request.get(`${SITE}/services/application-web`)).text()).toContain(shipped[1]!.lead)
+    expect(dom(await (await request.get(`${SITE}/services/application-web`)).text())).toContain(shipped[1]!.lead)
     expect(await (await request.get(`${SITE}/sitemap.xml`)).text()).toContain('/services/application-web</loc>')
     expect((await request.get(`${SITE}/services/e-commerce`, html)).status()).toBe(503)
   }

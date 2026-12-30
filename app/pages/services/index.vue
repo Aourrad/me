@@ -11,8 +11,7 @@ useHead({
     { type: 'application/ld+json', innerHTML: breadcrumb(origin, ['Accueil', '/'], ['Services', '/services']) },
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
+      innerHTML: jsonLd({
         '@type': 'ItemList',
         itemListElement: (data.value ?? []).map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${origin}/services/${s.slug}` })),
       }),
@@ -40,9 +39,9 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
 
 <style scoped>
 .services { list-style: none; margin-top: var(--f6); border-bottom: 1px solid var(--line); }
-.services a { display: block; padding: var(--f5) 0; border-top: 1px solid var(--line); text-decoration: none; transition: border-color .3s; }
-.services a:hover, .services a:focus-visible { border-color: var(--prime); }
-.services a:focus-visible { outline: 1px solid var(--prime); outline-offset: -1px; }
+.services li a { display: block; padding: var(--f5) 0; border-top: 1px solid var(--line); text-decoration: none; transition: border-color .3s; }
+.services li a:hover, .services li a:focus-visible { border-color: var(--prime); }
+.services li a:focus-visible { outline: 1px solid var(--prime); outline-offset: -1px; }
 .need { color: var(--prime-ink); font-size: 15px; }
 .services a h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
 .text { color: var(--muted); line-height: 1.6; }

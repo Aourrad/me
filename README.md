@@ -76,6 +76,12 @@ un slug d'article inconnu ou une autre ancre restent des liens ; un fichier serv
 
 **Coulisses** : `/coulisses`, colophon, provenance du contenu affiché et lien vers le code.
 
+**Services** : `/services` et `/services/[slug]` lisent `GET /api/v1/services` (page Filament « Services » : textes, ordre,
+publication en un clic). Garde et repli : `shared/services.ts`, copie embarquée `shared/services.json` identique à
+`backend/database/data/services.json`. La migration crée cinq fiches publiées et trois brouillons.
+La copie embarquée s'affiche quand l'API est en panne : pour retirer durablement une de ces cinq prestations, la dépublier et
+l'enlever aussi des deux copies. Spec : `specs/009-digital-services/`.
+
 **Contact** : `/contact`, `/mentions-legales` et `/confidentialite` lisent `GET /api/v1/project-requests/form`
 (`shared/projectRequest.ts`, `specs/011-project-request-management/`). Sans API, ou sans identité légale en production,
 un lien e-mail remplace le formulaire. Variables : `backend/README.md`, « Demandes de projets ».

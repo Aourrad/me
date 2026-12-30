@@ -19,7 +19,8 @@ describe('prestations', () => {
   it('accepte une liste vide et une fiche sans question, refuse une fiche incomplète', () => {
     expect(isServiceList([])).toBe(true)
     expect(isServiceList([{ ...first, faq: [] }])).toBe(true)
-    for (const bad of [{ title: ' ' }, { offers: [] }, { offers: [null] }, { steps: [{ b: 'x' }] }, { costs: null }, { faq: null }])
+    expect(isServiceList([{ ...first, offers: ['\u00A0'] }])).toBe(true)
+    for (const bad of [{ title: '' }, { offers: [] }, { offers: [null] }, { steps: [{ b: 'x' }] }, { costs: null }, { faq: null }])
       expect(isServiceList([{ ...first, ...bad }]), JSON.stringify(bad)).toBe(false)
     for (const bad of [null, {}, [null], '<html>']) expect(isServiceList(bad)).toBe(false)
   })
