@@ -34,7 +34,8 @@ menu. Vérifier la tenue de 7 entrées entre 761 et 1024 px.
 | Hero, footer, métadonnées | champs **facultatifs** du JSON `sections` | 008 |
 | Services, FAQ de service, métadonnées | table `services` | 009 |
 | Sujets IA | champs de `sections.ia` + page administrable | 010 |
-| Études de cas, expériences | tables `case_studies`, `experiences` | 012, 008 |
+| Expériences | bloc facultatif `parcours` du JSON `sections` (008, research R2) | 008 |
+| Études de cas | table `case_studies` | 012 |
 | Catégories et lien article ↔ service | colonnes d'`articles` | 013 |
 
 Un champ de home nouveau et obligatoire ferait basculer tout un contenu existant sur la version embarquée : tous
