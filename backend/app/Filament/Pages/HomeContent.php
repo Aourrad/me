@@ -126,7 +126,8 @@ class HomeContent extends Page implements HasForms
                 ]),
                 Tab::make('IA')->schema([
                     $title('ia.title'), $lead('ia.lead'),
-                    Section::make('Présentation de l’exemple sourcé (page IA)')->statePath('ia.hub')->schema($card()),
+                    Section::make('Présentation de l’exemple sourcé (page IA)')
+                        ->description('Seuls le titre et le texte s’affichent.')->statePath('ia.hub')->schema($card()),
                     Repeater::make('ia.nodes')->label('Univers (accueil et page IA)')->minItems(3)->maxItems(6)->reorderable()
                         ->itemLabel(fn (array $state) => $state['h'] ?? null)
                         ->schema([

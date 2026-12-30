@@ -18,14 +18,14 @@ const CHAIN = [
 <template>
   <figure class="sourced">
     <figcaption class="mono">Exemple</figcaption>
-    <ol class="steps">
+    <ol class="steps" role="list">
       <li>
         <h3>La question</h3>
         <p class="q">Comment demander un nouvel accès au portail ?</p>
       </li>
       <li>
         <h3>Les passages retrouvés</h3>
-        <ul class="passages"><li v-for="p in PASSAGES" :key="p.t" :class="{ hit: p.hit }">{{ p.t }}</li></ul>
+        <ul class="passages" role="list"><li v-for="p in PASSAGES" :key="p.t" :class="{ hit: p.hit }">{{ p.t }} <span v-if="p.hit" class="mono">Retenu</span></li></ul>
       </li>
       <li>
         <h3>La réponse et ses sources</h3>
@@ -33,10 +33,10 @@ const CHAIN = [
           La demande se fait depuis votre profil, rubrique « Mes applications ».<sup>[1]</sup>
           Un responsable la valide ensuite.<sup>[2]</sup>
         </p>
-        <ul class="sources"><li v-for="(s, i) in SOURCES" :key="s"><span class="mono">[{{ i + 1 }}]</span> {{ s }}</li></ul>
+        <ul class="sources" role="list"><li v-for="(s, i) in SOURCES" :key="s"><span class="mono">[{{ i + 1 }}]</span> {{ s }}</li></ul>
       </li>
     </ol>
-    <ol class="chain" aria-label="Architecture, du document à la réponse">
+    <ol class="chain" role="list" aria-label="Architecture, du document à la réponse">
       <li v-for="c in CHAIN" :key="c.n"><b>{{ c.n }}</b><span>{{ c.t }}</span></li>
     </ol>
   </figure>
@@ -51,6 +51,7 @@ h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
 .q { display: inline-block; padding: 8px 12px; border: 1px solid var(--prime); color: var(--ink); font-weight: 600; }
 .passages li { padding-left: 10px; border-left: 2px solid var(--line); margin-top: 6px; }
 .passages .hit { border-left-color: var(--prime); color: var(--ink); background: color-mix(in srgb, var(--prime) 12%, transparent); }
+.passages span { font-size: 11px; color: var(--prime-ink); }
 .answer { color: var(--ink); }
 .answer sup, .sources span { color: var(--prime-ink); }
 .sources li { margin-top: 6px; font-size: 15px; }

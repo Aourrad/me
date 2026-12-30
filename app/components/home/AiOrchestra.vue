@@ -36,7 +36,10 @@ onMounted(() => {
     if (!pinned.matches) { last = -1; return }
     const i = Math.min(props.nodes.length - 1, Math.floor(p * props.nodes.length))
     // N'écrit qu'au changement d'étape : un clic n'est pas écrasé par la frame suivante.
-    if (i !== last) active.value = last = i
+    if (i === last) return
+    // La fiche qui tient le focus va être masquée : il passe à la nouvelle étape au lieu de se perdre.
+    if (root.value?.querySelector('.orc-card:focus-within')) root.value.querySelectorAll<HTMLElement>('.orc-node')[i]?.focus({ preventScroll: true })
+    active.value = last = i
   })
   onBeforeUnmount(stop)
 })

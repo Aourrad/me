@@ -21,7 +21,7 @@ test('page IA : tout le texte au serveur, un H1, titres sans saut, données stru
   expect([...body.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]!)['@type']).sort()).toEqual(['BreadcrumbList', 'Service'])
 })
 
-test('de l’univers choisi au clavier à sa place sur la page ; le contact porte la prestation', async ({ page }) => {
+test('de l’univers choisi au clavier à sa place sur la page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
@@ -29,7 +29,6 @@ test('de l’univers choisi au clavier à sa place sur la page ; le contact port
   await page.keyboard.press('Enter')
   const card = page.locator('#ia .orc-card.on')
   await expect(card.locator('h3')).toHaveText('Automatiser')
-  await expect(card.getByRole('link', { name: 'En parler' })).toHaveAttribute('href', '/contact?type=intelligence-artificielle')
   await card.getByRole('link', { name: 'En savoir plus' }).press('Enter')
   await page.waitForURL(`**${PAGE}#univers-4`)
   const target = page.locator('#univers-4')

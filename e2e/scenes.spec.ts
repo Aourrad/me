@@ -198,10 +198,10 @@ for (const [width, height] of [[861, 521], [900, 700], [932, 430], [960, 500], [
     await page.waitForTimeout(300)
     const ia = await page.locator('#ia').evaluate((el) => {
       const title = el.querySelector('.title')!.getBoundingClientRect()
-      const orc = el.querySelector('.orc')!.getBoundingClientRect()
+      const top = Math.min(...[...el.querySelectorAll('.orc-steps, .orc-panel')].map(n => n.getBoundingClientRect().top))
       const skip = el.querySelector('.skip-scene')!.getBoundingClientRect()
       const pinned = getComputedStyle(el.querySelector('.sec-inner')!).position === 'sticky'
-      return { title: title.bottom <= orc.top + 1, fits: !pinned || skip.bottom <= innerHeight }
+      return { title: title.bottom <= top + 1, fits: !pinned || skip.bottom <= innerHeight }
     })
     expect(ia).toEqual({ title: true, fits: true })
     await page.close()
@@ -229,6 +229,15 @@ test('IA : une étape choisie pendant un saut du menu l’emporte', async ({ pag
   await page.waitForTimeout(2500)
   expect(await nodeIndex(page)).toBe(3)
   await expect(page.locator('#ia .orc-card.on')).toBeInViewport()
+})
+
+test('IA : le défilement masque la fiche qui tient le focus, il passe à l’étape affichée', async ({ page }) => {
+  await open(page)
+  await scrollScene(page, 'ia', 0.01)
+  await page.locator('#ia .orc-card.on a').first().focus()
+  await scrollScene(page, 'ia', 0.55)
+  await expect.poll(() => nodeIndex(page)).toBe(3)
+  await expect(page.locator('#ia .orc-node').nth(3)).toBeFocused()
 })
 
 test('IA : choix en petit écran puis agrandissement, la fiche suit de nouveau le défilement', async ({ page }) => {

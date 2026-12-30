@@ -10,6 +10,7 @@ const card = (slug: string) => ({
   author: 'Admin', readingTime: 2, cover: { tone: 'iris', label: null, src: null },
 })
 const SLUGS = ['du-cms', 'panne', 'lent', 'casse']
+const HOSTILE = 'Admin</script><i id="evil">'
 let listStatus = 200
 let api: Server
 let server: ChildProcess
@@ -23,7 +24,7 @@ test.beforeAll(async () => {
     }
     const [, slug] = req.url!.match(/^\/api\/v1\/articles\/(.+)$/) ?? []
     if (req.url === '/api/v1/articles') return json(listStatus, listStatus === 200 ? SLUGS.map(card) : {})
-    if (slug === 'du-cms') return json(200, { ...card(slug), blocks: [{ type: 'paragraph', html: 'Corps venu du CMS.' }] })
+    if (slug === 'du-cms') return json(200, { ...card(slug), author: HOSTILE, blocks: [{ type: 'paragraph', html: 'Corps venu du CMS.' }] })
     if (slug === 'panne') return json(500, {})
     if (slug === 'lent') return // jamais de réponse
     if (slug === 'casse') return json(200, '<html>proxy</html>')
@@ -55,6 +56,13 @@ test('un article écrit dans l’admin s’ouvre au clic puis après actualisati
   await expect(page.locator('article')).toContainText('Corps venu du CMS.')
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Article du-cms')
+})
+
+test('un texte saisi ne sort pas des données structurées', async ({ request }) => {
+  const body = await (await request.get(`${SITE}/articles/du-cms`)).text()
+  expect(body).not.toContain(HOSTILE)
+  const data = [...body.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]!))
+  expect(data.find(d => d['@type'] === 'Article').author.name).toBe(HOSTILE)
 })
 
 test('absent, en panne, trop lent ou illisible : quatre statuts distincts, non indexables', async ({ request }) => {

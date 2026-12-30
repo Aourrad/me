@@ -12,5 +12,9 @@
 - [x] T005 [US2] e2e : page, liens de la scène, formulaire présélectionné, ancien contenu
 
 ## Phase 4: Clôture
-- [ ] T006 8 tailles, 2 thèmes, CLS < 0,1, admin sur une pile réelle
-- [ ] T007 Toutes les suites, converge, revues de code et de sécurité, `README.md`
+- [x] T006 8 tailles, 2 thèmes, CLS < 0,1, admin sur une pile réelle
+- [x] T007 Toutes les suites, converge, revues de code et de sécurité, `README.md`
+
+## Phase 5: Revues
+- [x] T008 Revue de code : focus conservé au défilement, admin sans perte, tests renforcés, exemple lisible sans la couleur, README
+- [x] T009 Revue de sécurité : `jsonLd()` pour les articles, test avec un texte hostile

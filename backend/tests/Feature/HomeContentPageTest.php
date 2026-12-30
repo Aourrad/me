@@ -40,6 +40,16 @@ class HomeContentPageTest extends TestCase
         $this->assertTrue(Validator::make($json, HomeContentRules::rules())->passes());
     }
 
+    public function test_saving_without_change_keeps_every_field(): void
+    {
+        $before = $this->getJson('/api/v1/home')->json();
+
+        Livewire::test(HomeContent::class)->call('save')->assertHasNoErrors();
+
+        $this->assertArrayHasKey('example', $before['ia']['nodes'][0]);
+        $this->assertEquals($before, $this->getJson('/api/v1/home')->json());
+    }
+
     public function test_faq_title_without_question_is_refused(): void
     {
         Livewire::test(HomeContent::class)
