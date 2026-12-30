@@ -46,7 +46,7 @@ test('l’adresse saisie sert partout ; un contenu rejeté par les pages l’est
 })
 
 test('la home n’est demandée qu’une fois par page : en panne, les délais ne s’additionnent pas', async ({ request }) => {
-  for (const path of ['/', '/parcours', '/contact', '/coulisses', '/services', '/services/application-web']) {
+  for (const path of ['/', '/parcours', '/contact', '/coulisses', '/services', '/services/application-web', '/projets/epure']) {
     homeCalls = 0
     expect((await request.get(`http://localhost:3213${path}`)).status(), path).toBe(200)
     expect(homeCalls, path).toBe(1)

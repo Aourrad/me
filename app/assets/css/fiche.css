@@ -1,0 +1,21 @@
+/* Fiches de texte : prestation et étude de cas (chargé en style « scoped »). */
+.trail { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--f5); }
+.trail ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 0; }
+.trail li + li::before { content: "/"; margin: 0 10px; color: var(--ink-dim); }
+.trail li a { color: var(--ink); text-decoration: none; padding: 7px 0; }
+.trail li a:hover, .trail li a:focus-visible { text-decoration: underline; text-decoration-color: var(--prime); text-underline-offset: 4px; }
+.need { margin-top: var(--f4); color: var(--prime-ink); font-size: clamp(18px, 2vw, 22px); }
+.body { margin-top: var(--f5); }
+.body p { color: var(--muted); line-height: 1.7; }
+.body p + p { margin-top: var(--f4); }
+.dash { list-style: none; color: var(--muted); line-height: 1.6; }
+.dash li { position: relative; padding: 5px 0 5px 24px; }
+.dash li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 12px; height: 1px; background: var(--prime); }
+.rows { list-style: none; counter-reset: step; border-bottom: 1px solid var(--line); margin-top: var(--f4); }
+.rows li { border-top: 1px solid var(--line); padding: var(--f4) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px var(--f5); }
+.rows :is(h3, h4) { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.rows p { color: var(--muted); line-height: 1.6; }
+.steps li { counter-increment: step; }
+.steps h3::before { content: counter(step) ". "; color: var(--prime-ink); }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
+@media (max-width: 600px) { .rows li { grid-template-columns: minmax(0, 1fr); } }

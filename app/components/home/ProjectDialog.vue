@@ -4,13 +4,11 @@
  * Ouverture pilotée par l'état partagé `project-open` (cartes et résumé).
  */
 import type { Project } from '~~/shared/homeContent'
-import { isCardLink } from '~/utils/cardLink'
 
-const props = defineProps<{ items: Project[] }>()
+const props = defineProps<{ items: Project[], studies: string[] }>()
 const sheets = computed(() => props.items.flatMap((p, i) => (p.detail ? [{ ...p, detail: p.detail, i }] : [])))
 const request = useProjectOpen()
-const router = useRouter()
-const linked = (href: string) => isCardLink(href, path => router.resolve(path).matched.length > 0)
+const linked = useCardLink(() => props.studies)
 
 const dialog = ref<{ open: () => void, close: () => void, box: HTMLElement | null } | null>(null)
 const track = ref<HTMLElement | null>(null)

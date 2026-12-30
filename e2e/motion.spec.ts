@@ -257,10 +257,10 @@ test('les lignes d’un titre sont recoupées au redimensionnement (jusqu’à 4
 test('les cartes entrent en cascade de 75 ms', async ({ page }) => {
   await open(page)
   await jump(page, 'projets')
-  const delays = await page.locator('#projets [data-enter]').evaluateAll((els) =>
+  const delays = await page.locator('#projets .cards [data-enter]').evaluateAll((els) =>
     els.map((e) => parseFloat(getComputedStyle(e).transitionDelay)))
   expect(delays).toEqual([0, 0.075, 0.15])
-  await expect(page.locator('#projets [data-enter]').last()).toHaveCSS('opacity', '1')
+  await expect(page.locator('#projets .cards [data-enter]').last()).toHaveCSS('opacity', '1')
 })
 
 test('même état de scène à la même position, par le haut et par le bas', async ({ page }) => {
@@ -452,8 +452,8 @@ for (const [w, h, dy] of [[390, 844, 150], [1440, 900, 450]] as const) {
     await page.setViewportSize({ width: w, height: h })
     await open(page)
     await jump(page, 'projets')
-    const card = page.locator('#projets [data-enter]').last()
-    await expect(page.locator('#projets [data-enter]').first()).toHaveCSS('opacity', '1')
+    const card = page.locator('#projets .cards [data-enter]').last()
+    await expect(page.locator('#projets .cards [data-enter]').first()).toHaveCSS('opacity', '1')
     await page.evaluate((d) => window.scrollBy({ top: d, behavior: 'instant' }), dy)
     await page.waitForTimeout(1200)
     await expect(card).toHaveCSS('opacity', '1')
@@ -548,7 +548,7 @@ test('carte sans destination : ni lien, ni curseur « ouvrir », ni zoom', async
   await page.waitForTimeout(1500)
   const cards = page.locator('#projets .card')
   await expect(cards).toHaveCount(3)
-  await expect(page.locator('#projets a, #projets .card[href], #projets .card[tabindex], #projets [data-cursor], #projets .card .parrow')).toHaveCount(0)
+  await expect(page.locator('.cards a, .cards .card[href], .cards .card[tabindex], .cards [data-cursor], .cards .parrow')).toHaveCount(0)
   await cards.first().hover()
   await page.waitForTimeout(600)
   await expect(cards.first()).toHaveCSS('scale', 'none')
