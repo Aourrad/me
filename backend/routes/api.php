@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\ProjectRequestController;
+use App\Http\Controllers\Api\ServiceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +20,7 @@ Route::prefix('v1')->group(function () {
     Route::get('articles/{article:slug}', [ArticleController::class, 'show']);
     Route::get('home', [HomeController::class, 'show']);
     Route::get('pages/{page:slug}', [PageController::class, 'show']);
+    Route::get('services', [ServiceController::class, 'index']);
     Route::get('project-requests/form', [ProjectRequestController::class, 'form']);
     Route::post('project-requests', [ProjectRequestController::class, 'store'])->middleware('throttle:project-requests');
 });
