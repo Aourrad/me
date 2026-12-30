@@ -91,7 +91,7 @@ const sections = [
   { id: 'ia', label: 'IA' },
   { id: 'stack', label: 'Stack' },
 ]
-// Menu : sans la Stack (détail technique, D5) ; Contact mène à une autre page.
+// Menu : sans la Stack (détail technique, D5) ; Services et Contact mènent à d'autres pages.
 const menu = sections.filter(l => l.id !== 'stack')
 const active = ref('hero')
 // Menu mobile plein écran (A6)
@@ -134,6 +134,7 @@ function navClick(e: MouseEvent, id: string) {
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
 const { data: home } = await useHomeContent()
 const c = computed(() => home.value.content)
+const { data: services } = await useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, need })), true)
 
 let lenis: Lenis | null = null
 let lenisRaf = 0
@@ -378,11 +379,13 @@ provide('jumpToY', (y: number) => {
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
     <nav class="nav mono" :class="{ gone: navHidden }" :inert="navHidden">
-      <a
-        v-for="l in menu" :key="l.id"
-        :href="`#${l.id}`" :class="{ active: active === l.id }"
-        data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
-      >{{ l.label }}</a>
+      <template v-for="l in menu" :key="l.id">
+        <a
+          :href="`#${l.id}`" :class="{ active: active === l.id }"
+          data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
+        >{{ l.label }}</a>
+        <NuxtLink v-if="l.id === 'about'" to="/services" data-cursor="Voir">Services</NuxtLink>
+      </template>
       <NuxtLink to="/contact" data-cursor="Écrire">Contact</NuxtLink>
     </nav>
 
@@ -409,10 +412,10 @@ provide('jumpToY', (y: number) => {
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
     <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
-      <a
-        v-for="l in menu" :key="`m-${l.id}`"
-        :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)"
-      >{{ l.label }}</a>
+      <template v-for="l in menu" :key="`m-${l.id}`">
+        <a :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)">{{ l.label }}</a>
+        <NuxtLink v-if="l.id === 'about'" to="/services" @click="menuOpen = false">Services</NuxtLink>
+      </template>
       <NuxtLink to="/contact" @click="menuOpen = false">Contact</NuxtLink>
     </nav>
 
@@ -442,6 +445,7 @@ provide('jumpToY', (y: number) => {
               <path d="M2 6h5M5 3h3v3M5 9h3V6" shape-rendering="crispEdges" />
             </svg>
           </NuxtLink>
+          <NuxtLink class="link-2 mono" to="/services" data-cursor="Voir">Découvrir mes services</NuxtLink>
           <a v-if="profile.cv" class="link-2 mono" :href="profile.cv" download data-cursor="Télécharger">Mon CV ↓</a>
           <QuickView :content="c" />
         </div>
@@ -453,6 +457,7 @@ provide('jumpToY', (y: number) => {
         :title="c.about.title" :lead="c.about.lead"
       >
         <SkillGrid v-if="c.about.skills" :items="c.about.skills" />
+        <ServicePreview v-if="services?.length" :items="services" />
         <NuxtLink class="link-2 about-link mono" to="/parcours" data-cursor="Voir">Voir mon parcours →</NuxtLink>
       </SectionBlock>
 

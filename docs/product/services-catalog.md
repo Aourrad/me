@@ -1,6 +1,7 @@
 # Catalogue des prestations
 
-Liste de travail. **À valider** avant publication (lot 009) : ne garder que ce qui est réellement proposé.
+**Validé le 2026-12-30** : cinq fiches publiées. E-commerce, application mobile et identité visuelle restent en
+brouillon dans l'admin (lot 009).
 
 Chaque fiche : le besoin avec les mots du client, ce que je fais, des exemples, le déroulé, ce qui reste à votre
 charge (coûts récurrents, maintenance), un appel à l'action.

@@ -67,7 +67,7 @@ async function measure(w, h) {
   await p.locator('.theme-toggle').click(); await p.waitForTimeout(600)
   await p.locator('.theme-toggle').click(); await p.waitForTimeout(600)
   await p.keyboard.press('ArrowDown'); await p.waitForTimeout(1500)
-  if (await p.locator('.nav a').first().isVisible()) { await p.locator('.nav a').nth(2).click(); await p.waitForTimeout(1800) }
+  if (await p.locator('.nav a').first().isVisible()) { await p.locator('.nav a[href="#projets"]').click(); await p.waitForTimeout(1800) }
 
   const load = await p.evaluate(() => {
     const gl = document.createElement('canvas').getContext('webgl2')

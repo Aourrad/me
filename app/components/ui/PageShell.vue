@@ -12,6 +12,7 @@ defineProps<{ kicker: string, title: string }>()
       <ThemeToggle />
     </header>
     <main class="wrap">
+      <slot name="trail" />
       <h1 class="title">{{ title }}</h1>
       <slot />
     </main>
@@ -46,7 +47,7 @@ defineProps<{ kicker: string, title: string }>()
 .wrap :slotted(p + p) { margin-top: 8px; }
 .wrap :slotted(.lead) { margin-top: var(--f4); font-size: clamp(16px, 1.4vw, 19px); }
 .wrap :slotted(h2) { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 600; color: var(--ink); margin: var(--f6) 0 8px; }
-.wrap :slotted(a) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--prime); text-underline-offset: 4px; }
+.wrap :slotted(a:where(:not(.cta, .link-2))) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--prime); text-underline-offset: 4px; }
 
 .legal {
   display: flex; flex-wrap: wrap; gap: 14px var(--f5); width: min(760px, 92vw); margin: 0 auto; padding: var(--f4) 0 var(--f5);

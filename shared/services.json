@@ -1,0 +1,198 @@
+[
+  {
+    "slug": "creation-site-internet",
+    "name": "Création de site internet",
+    "title": "Votre présence en ligne",
+    "need": "Je souhaite présenter mon activité.",
+    "lead": "Un site clair, qui dit ce que vous faites, à qui vous vous adressez et comment vous joindre.",
+    "body": "Un site utile répond d’abord aux questions de vos visiteurs : que proposez-vous, où, et comment vous contacter ? Je pars de ces questions, pas d’un modèle à remplir. Nous choisissons ensemble les pages qui servent vraiment, puis nous écrivons ce qu’elles doivent dire.\n\nVous avez déjà un site ? Je regarde d’abord ce qui fonctionne. Une refonte garde les contenus et les adresses qui vous amènent des visiteurs, et corrige ce qui les fait partir.\n\nSi vous souhaitez modifier vos textes et vos images vous-même, je prévois un espace d’administration simple, et je vous montre comment vous en servir.",
+    "offers": [
+      "Le choix des pages et de leur contenu, à partir de votre activité",
+      "Une mise en page qui s’adapte au téléphone, à la tablette et à l’ordinateur",
+      "Des pages légères, qui s’affichent vite",
+      "Les bases du référencement : titres, descriptions, plan du site",
+      "Un espace d’administration, si vous voulez publier vous-même"
+    ],
+    "examples": [
+      "Le site d’un artisan, d’un restaurant ou d’une profession libérale",
+      "Le site d’une association ou d’un événement",
+      "Un portfolio ou un blog personnel",
+      "Une page unique pour présenter une offre",
+      "La refonte d’un site vieillissant"
+    ],
+    "steps": [
+      { "b": "Comprendre", "p": "Vous me parlez de votre activité, de vos visiteurs et de ce que vous attendez du site." },
+      { "b": "Organiser", "p": "Je propose un plan des pages et une première maquette. Vous réagissez avant que je développe." },
+      { "b": "Construire", "p": "Je réalise le site et vous le voyez avancer sur une adresse d’essai." },
+      { "b": "Mettre en ligne", "p": "Nous relisons ensemble, je publie, puis je vous remets les accès." }
+    ],
+    "costs": [
+      { "k": "Nom de domaine", "p": "L’adresse de votre site se renouvelle chaque année. Elle est enregistrée à votre nom." },
+      { "k": "Hébergement", "p": "La place occupée par le site sur un serveur se paie au mois ou à l’année." },
+      { "k": "Maintenance", "p": "Un site administrable demande des mises à jour. Vous pouvez vous en charger ou me les confier." },
+      { "k": "Textes et photos", "p": "Vous les fournissez, ou nous prévoyons leur préparation dès le départ." }
+    ],
+    "faq": [
+      { "q": "Je n’ai pas encore de textes ni de photos. Est-ce bloquant ?", "a": "Non. Nous commençons par la liste de ce qu’il faut dire. Les textes et les images viennent ensuite, page par page." },
+      { "q": "Serai-je en tête des résultats de recherche ?", "a": "Personne ne peut le garantir. Je prépare un site que les moteurs lisent correctement ; la suite dépend aussi de vos contenus et de la concurrence." }
+    ],
+    "description": "Site vitrine, portfolio, blog ou refonte : un site clair, lisible sur téléphone et simple à mettre à jour, construit à partir de votre activité."
+  },
+  {
+    "slug": "application-web",
+    "name": "Application web sur mesure",
+    "title": "Une application adaptée à votre besoin",
+    "need": "Mon tableur ne suffit plus.",
+    "lead": "Quand un fichier passe de main en main et que plus personne ne sait quelle version est la bonne, il est temps d’en faire un outil.",
+    "body": "Une application web s’ouvre dans un navigateur, sans installation. Chacun y voit ce qui le concerne, et l’information n’existe qu’à un seul endroit.\n\nJe conçois des écrans, les services qui les alimentent et la gestion des accès. C’est mon travail quotidien : des applications internes et des portails clients, avec une connexion unique lorsque plusieurs outils cohabitent.\n\nJe commence petit. Une première version couvre le geste le plus fréquent ou le plus pénible, et vous l’utilisez pour de vrai. Les demandes suivantes viennent alors de l’usage, et non de suppositions. Si un outil du marché répond déjà à votre besoin, je vous le dis.",
+    "offers": [
+      "L’observation du travail actuel, avec les personnes qui le font",
+      "Une première version utilisable, limitée à l’essentiel",
+      "Des comptes et des droits adaptés à chaque rôle",
+      "La reprise de vos données existantes, depuis un tableur par exemple",
+      "Des échanges avec vos autres outils, quand ils le permettent"
+    ],
+    "examples": [
+      "Un suivi de demandes, de commandes ou d’interventions",
+      "Un espace où vos clients retrouvent leurs documents",
+      "Un outil de réservation ou de planning",
+      "Une tâche répétitive à automatiser",
+      "Une première version pour tester une idée de service"
+    ],
+    "steps": [
+      { "b": "Cadrer", "p": "Qui ouvre l’outil, pour faire quoi, et qu’est-ce qui bloque aujourd’hui ? Nous fixons le contenu de la première version." },
+      { "b": "Dessiner", "p": "Je vous montre les écrans principaux et le chemin des données avant de développer." },
+      { "b": "Développer par étapes", "p": "Vous essayez chaque étape et vous corrigez le cap tôt, quand c’est encore simple." },
+      { "b": "Mettre en service", "p": "Je reprends les données, j’ouvre les accès et j’accompagne les premiers utilisateurs." }
+    ],
+    "costs": [
+      { "k": "Hébergement", "p": "L’application et sa base de données tournent sur un serveur, payé au mois ou à l’année." },
+      { "k": "Sauvegardes", "p": "Vos données doivent être copiées ailleurs et leur restauration essayée. C’est à prévoir dès le départ." },
+      { "k": "Maintenance", "p": "Mises à jour de sécurité et corrections : une application en service n’est jamais tout à fait terminée." },
+      { "k": "Évolutions", "p": "Chaque ajout se décide et se chiffre à part, selon ce que l’usage a montré." }
+    ],
+    "faq": [
+      { "q": "Faut-il tout définir avant de commencer ?", "a": "Non. Il faut connaître le premier usage et les données concernées. Le reste se précise en utilisant la première version." },
+      { "q": "À qui appartiennent les données ?", "a": "À vous. Je prévois un moyen de les exporter, pour que vous ne dépendiez ni de l’outil ni de moi." }
+    ],
+    "description": "Remplacer un tableur partagé, ouvrir un espace client, automatiser une tâche : une application web conçue par étapes, à partir de votre façon de travailler."
+  },
+  {
+    "slug": "architecture-conseil",
+    "name": "Architecture et conseil",
+    "title": "Construire sur des bases solides",
+    "need": "Je ne sais pas par où commencer.",
+    "lead": "Avant de développer, savoir ce qui est possible, dans quel ordre, et ce que chaque choix entraîne.",
+    "body": "Beaucoup de projets coûtent cher parce qu’une question simple est arrivée trop tard : où sont les données, qui y accède, que se passe-t-il si un service tombe ? Je pose ces questions au début, avec des mots compréhensibles par tous ceux qui décident.\n\nJ’interviens aussi sur l’existant. Un logiciel que plus personne n’ose modifier, un prestataire parti sans documentation, des outils qui ne se parlent pas : je lis ce qui est en place, je décris comment cela fonctionne réellement, puis je propose une suite réaliste.\n\nVous repartez avec un document utilisable, y compris par une autre équipe que la mienne. Le conseil n’oblige pas à me confier la réalisation.",
+    "offers": [
+      "Une étude de faisabilité : ce qui est possible et ce qui ne l’est pas",
+      "Un cahier des charges, écrit à partir de vos besoins",
+      "Un schéma de l’architecture : applications, données, accès, serveurs",
+      "La lecture d’un code ou d’une installation existante, avec ses risques",
+      "Un plan de modernisation par étapes, sans tout arrêter",
+      "La documentation qui manque à votre projet"
+    ],
+    "examples": [
+      "Préparer un projet avant de consulter des prestataires",
+      "Reprendre une application dont l’auteur est parti",
+      "Choisir entre un outil du marché et un développement",
+      "Faire communiquer plusieurs logiciels",
+      "Regrouper les connexions de plusieurs applications"
+    ],
+    "steps": [
+      { "b": "Écouter", "p": "Vous m’expliquez la situation, les contraintes et ce qui a déjà été essayé." },
+      { "b": "Examiner", "p": "Je lis l’existant, j’interroge les personnes concernées et je note ce qui reste incertain." },
+      { "b": "Comparer", "p": "Je présente les options possibles, avec leurs avantages, leurs limites et ce qu’elles demandent ensuite." },
+      { "b": "Écrire", "p": "Je vous remets un document et nous le parcourons ensemble." }
+    ],
+    "costs": [
+      { "k": "Votre temps", "p": "Quelques échanges avec les personnes qui utilisent l’outil valent mieux qu’un long questionnaire." },
+      { "k": "Accès à l’existant", "p": "Je dois pouvoir lire le code, la configuration ou la documentation, avec des droits limités au nécessaire." },
+      { "k": "Réalisation", "p": "Elle n’est pas comprise dans le conseil. Vous la confiez à qui vous voulez." }
+    ],
+    "faq": [
+      { "q": "Je n’ai qu’une idée. Est-ce trop tôt ?", "a": "Non, c’est souvent le meilleur moment. Un premier échange suffit pour savoir si l’idée mérite une étude, et laquelle." },
+      { "q": "Allez-vous me recommander de tout refaire ?", "a": "Seulement si c’est justifié. Reprendre par morceaux est souvent moins risqué que repartir de zéro." }
+    ],
+    "description": "Étude de faisabilité, cahier des charges, lecture de l’existant, plan de modernisation : décider sur des bases claires avant de développer."
+  },
+  {
+    "slug": "infrastructure-hebergement",
+    "name": "Hébergement et maintenance",
+    "title": "De la mise en ligne à la maintenance",
+    "need": "Qui met en ligne et qui surveille ?",
+    "lead": "Un site ou une application vit après sa livraison. Je mets en place ce qu’il faut pour le publier, le sauvegarder et le faire évoluer.",
+    "body": "Développer et faire tourner sont deux métiers qui se parlent mal. Je pratique les deux : je prépare le serveur, le nom de domaine et le certificat de sécurité, puis j’automatise la mise en ligne pour que chaque nouvelle version suive le même chemin vérifié.\n\nJe choisis une installation à la taille du besoin. Un site vitrine n’a pas besoin d’une grappe de serveurs. Un outil utilisé chaque jour par une équipe demande, lui, des sauvegardes dont la restauration a été essayée et une alerte quand quelque chose ne répond plus.\n\nLa configuration est écrite, pas seulement réglée à la main. Elle peut donc être relue, refaite à l’identique ou reprise par quelqu’un d’autre.",
+    "offers": [
+      "Le choix d’un hébergement adapté et l’ouverture des comptes à votre nom",
+      "Le nom de domaine, sa configuration et le certificat HTTPS",
+      "L’installation des serveurs avec Docker, et Kubernetes seulement si c’est utile",
+      "Des mises en ligne automatisées, avec retour en arrière possible",
+      "Des sauvegardes et un essai de restauration",
+      "Une surveillance qui prévient en cas de panne",
+      "La gestion des comptes et des accès à vos applications"
+    ],
+    "examples": [
+      "Mettre en ligne une application déjà développée",
+      "Changer d’hébergeur sans perdre ses données",
+      "Remplacer des mises en ligne faites à la main",
+      "Retrouver la maîtrise d’un serveur sans documentation",
+      "Comprendre et réduire une facture d’hébergement"
+    ],
+    "steps": [
+      { "b": "Faire l’inventaire", "p": "Je relève ce qui tourne, où, avec quels accès et quelles sauvegardes." },
+      { "b": "Choisir", "p": "Je propose une installation à la taille du besoin, avec ses coûts mensuels ou annuels." },
+      { "b": "Installer et essayer", "p": "Je prépare l’environnement, puis j’essaie la mise en ligne, le retour en arrière et la restauration." },
+      { "b": "Transmettre", "p": "Je vous remets les accès et une documentation. La maintenance fait l’objet d’un accord séparé." }
+    ],
+    "costs": [
+      { "k": "Création", "p": "L’installation de départ se paie une fois." },
+      { "k": "Hébergement", "p": "Serveurs, stockage et nom de domaine reviennent chaque mois ou chaque année, payés directement au fournisseur." },
+      { "k": "Maintenance", "p": "Mises à jour, contrôle des sauvegardes et suivi des alertes : un travail régulier, à définir ensemble." },
+      { "k": "Évolution", "p": "Un changement de taille ou une nouvelle fonction se décide et se chiffre à part." }
+    ],
+    "faq": [
+      { "q": "Êtes-vous disponible jour et nuit ?", "a": "Non, et je préfère le dire. Nous définissons ensemble les heures d’intervention et ce qui doit déclencher une alerte." },
+      { "q": "Que se passe-t-il si j’arrête la maintenance ?", "a": "Tout reste à votre nom : comptes, domaine, serveurs. La documentation permet à une autre personne de reprendre." }
+    ],
+    "description": "Hébergement, nom de domaine, HTTPS, sauvegardes, surveillance et mises en ligne automatisées, à la taille de votre besoin et à votre nom."
+  },
+  {
+    "slug": "accompagnement-numerique",
+    "name": "Accompagnement numérique",
+    "title": "Le numérique à votre rythme",
+    "need": "Je veux apprendre à le faire.",
+    "lead": "Un projet personnel, un outil à prendre en main, des documents à remettre en ordre : je vous aide à avancer, sans faire à votre place.",
+    "body": "Tous les projets n’ont pas besoin d’un développement. Parfois il manque seulement quelqu’un pour expliquer, montrer une fois et rester disponible pendant que vous essayez.\n\nJe travaille à partir de votre matériel, de vos fichiers et de votre objectif. Pas de programme tout fait : nous choisissons ce qui vous sera utile la semaine suivante. J’explique sans jargon, et si un mot technique est nécessaire, je le définis.\n\nAvant de développer, j’ai dirigé une équipe pendant onze ans. J’en ai gardé une règle : partir du besoin de la personne, et non de l’outil. Une séance est réussie quand vous savez refaire sans moi.",
+    "offers": [
+      "Des séances individuelles, sur votre propre projet",
+      "La mise en place des bons outils, en privilégiant ceux que vous avez déjà",
+      "Un aide-mémoire écrit, pour refaire seul",
+      "De petites automatisations pour les tâches répétitives",
+      "Un avis avant d’acheter un logiciel ou un abonnement"
+    ],
+    "examples": [
+      "Mettre en ligne un portfolio ou un CV",
+      "Créer un site familial ou un espace privé de partage",
+      "Classer et sauvegarder ses documents et ses photos",
+      "Gérer soi-même son site après la livraison",
+      "Apprendre les bases du développement web"
+    ],
+    "steps": [
+      { "b": "Faire le point", "p": "Vous me dites ce que vous voulez savoir faire et ce qui vous arrête." },
+      { "b": "Choisir un premier objectif", "p": "Nous retenons un résultat concret, atteignable en peu de temps." },
+      { "b": "Pratiquer", "p": "Vous manipulez, j’explique et je corrige au fur et à mesure." },
+      { "b": "Continuer seul", "p": "Vous gardez un aide-mémoire et vous revenez vers moi si vous êtes bloqué." }
+    ],
+    "costs": [
+      { "k": "Abonnements", "p": "Certains outils sont payants. Je le signale avant et je propose une solution gratuite quand elle suffit." },
+      { "k": "Matériel", "p": "Votre ordinateur ou votre téléphone suffit dans la plupart des cas." },
+      { "k": "Votre pratique", "p": "Un peu de temps entre deux séances compte plus que la longueur de la séance." }
+    ],
+    "faq": [
+      { "q": "Je pars de zéro. Est-ce un problème ?", "a": "Non. Nous partons de ce que vous savez faire aujourd’hui, même si c’est peu." },
+      { "q": "Pouvez-vous le faire à ma place ?", "a": "Oui, si vous préférez déléguer : c’est alors un projet de site ou d’application, avec un autre déroulé." }
+    ],
+    "description": "Apprendre à publier un portfolio, organiser ses documents, automatiser une tâche : un accompagnement individuel, sans jargon, sur votre propre projet."
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "e-commerce",
+    "name": "Boutique en ligne",
+    "title": "Vendre vos produits en ligne",
+    "need": "Je veux vendre sans tout gérer à la main.",
+    "lead": "Une boutique qui présente vos produits, encaisse les commandes et vous évite de recopier les mêmes informations.",
+    "body": "Vendre en ligne ne se limite pas à un bouton « Acheter ». Il faut tenir un catalogue à jour, connaître son stock, encaisser, préparer, expédier et répondre au client. Je pars de cette journée de travail pour choisir ce que la boutique doit prendre en charge.\n\nSelon la taille du catalogue et vos habitudes, une solution existante bien réglée peut suffire. Un développement se justifie quand vos règles de vente sortent de l’ordinaire ou quand la boutique doit échanger avec vos outils.\n\nLe paiement passe toujours par un prestataire spécialisé : les numéros de carte ne transitent pas par votre site.",
+    "offers": ["Un catalogue que vous mettez à jour vous-même", "Le suivi des commandes et des stocks", "Le paiement par un prestataire spécialisé", "Le retrait sur place ou la livraison", "Les messages envoyés au client à chaque étape"],
+    "examples": ["La boutique d’un artisan ou d’un producteur", "Un commerce qui propose le retrait en magasin", "Un service de réservation avec acompte", "La reprise d’une boutique difficile à gérer"],
+    "steps": [
+      { "b": "Décrire la vente", "p": "Nous suivons une commande, du choix du produit à sa remise au client." },
+      { "b": "Choisir la solution", "p": "Je compare une solution existante et un développement, avec leurs coûts dans la durée." },
+      { "b": "Construire", "p": "Je mets en place le catalogue, le paiement et la livraison, puis nous passons des commandes d’essai." },
+      { "b": "Ouvrir", "p": "La boutique ouvre, et je vous montre comment traiter une commande de bout en bout." }
+    ],
+    "costs": [
+      { "k": "Paiement", "p": "Le prestataire prélève une commission sur chaque vente." },
+      { "k": "Hébergement ou abonnement", "p": "Selon la solution retenue, au mois ou à l’année." },
+      { "k": "Maintenance", "p": "Une boutique doit rester à jour : elle traite des commandes et des données de clients." },
+      { "k": "Obligations légales", "p": "Conditions de vente, rétractation, facturation : à faire valider par un professionnel du droit." }
+    ],
+    "faq": [
+      { "q": "Puis-je commencer avec quelques produits ?", "a": "Oui. C’est même une bonne façon de vérifier la préparation et la livraison avant d’élargir le catalogue." }
+    ],
+    "description": "Catalogue, commandes, paiement, stocks et livraison : une boutique en ligne pensée à partir de votre façon de vendre."
+  },
+  {
+    "slug": "application-mobile",
+    "name": "Application mobile",
+    "title": "Votre projet dans la poche",
+    "need": "Mes clients sont sur leur téléphone.",
+    "lead": "Une application à installer, ou un site pensé pour le téléphone : je vous aide à choisir avant de développer.",
+    "body": "Une application mobile n’est pas toujours la bonne réponse. Un site bien conçu pour le téléphone s’ouvre sans installation et se met à jour sans passer par un magasin d’applications. Il peut aussi s’ajouter à l’écran d’accueil.\n\nUne application installée se justifie quand l’usage est fréquent, quand elle doit fonctionner sans réseau, ou quand elle s’appuie sur des fonctions du téléphone comme les notifications ou l’appareil photo.\n\nJe commence par un prototype que vous tenez en main. On y voit en quelques minutes ce qu’une description ne montre pas : un bouton trop bas, une étape de trop, un mot mal choisi.",
+    "offers": ["Une étude pour choisir entre site mobile et application installée", "Un prototype à essayer sur votre téléphone", "La conception des écrans", "Le développement pour les deux grandes familles de téléphones", "L’aide à la publication dans les magasins d’applications"],
+    "examples": ["Un outil pour des équipes en déplacement", "Un espace client consulté chaque semaine", "Une application de réservation", "Un site existant à rendre installable"],
+    "steps": [
+      { "b": "Vérifier", "p": "Nous regardons si une application est nécessaire, et pour quel usage." },
+      { "b": "Essayer", "p": "Je prépare un prototype, vous l’essayez avec de futurs utilisateurs." },
+      { "b": "Développer", "p": "Je construis une première version limitée à l’usage principal." },
+      { "b": "Publier", "p": "Je prépare les fiches et j’accompagne la validation par les magasins d’applications." }
+    ],
+    "costs": [
+      { "k": "Comptes de publication", "p": "Les magasins d’applications demandent un compte payant, ouvert à votre nom." },
+      { "k": "Serveur", "p": "Une application qui échange des données a besoin d’un service hébergé." },
+      { "k": "Maintenance", "p": "Les systèmes des téléphones évoluent chaque année : l’application doit suivre." }
+    ],
+    "faq": [
+      { "q": "Mon application sera-t-elle acceptée par les magasins ?", "a": "La décision leur appartient. Je prépare le dossier selon leurs règles et je traite leurs demandes de correction." }
+    ],
+    "description": "Site pensé pour le téléphone ou application à installer : choisir, essayer un prototype, puis développer ce qui servira vraiment."
+  },
+  {
+    "slug": "identite-visuelle",
+    "name": "Identité visuelle",
+    "title": "Donner une identité à votre projet",
+    "need": "Je n’ai ni logo ni charte.",
+    "lead": "Un nom, un signe, des couleurs et des règles simples, pour être reconnu partout où vous apparaissez.",
+    "body": "Une identité visuelle n’est pas seulement un logo. C’est un ensemble de choix qui se répondent : des couleurs, des caractères, une façon de composer une page. Quand ces choix sont clairs, chaque nouveau document se prépare plus vite et vous ressemble.\n\nJe travaille en six temps : votre activité, votre public, plusieurs directions, des propositions, des ajustements, puis la livraison. Vous choisissez une direction avant que je détaille, pour ne pas passer du temps sur une piste qui ne vous convient pas.\n\nVous recevez des fichiers utilisables et des règles courtes. Une personne qui ne connaît pas le graphisme doit pouvoir s’en servir sans abîmer l’ensemble.",
+    "offers": ["Une recherche de directions, avec des planches d’ambiance", "Un logo et ses variantes", "Une palette de couleurs lisible et contrastée", "Le choix des caractères", "Une charte courte, avec des exemples d’emploi"],
+    "examples": ["Le lancement d’une activité", "Une association qui veut des supports cohérents", "Les visuels d’un site ou de réseaux sociaux", "Un modèle de présentation"],
+    "steps": [
+      { "b": "Activité et public", "p": "Vous me dites ce que vous faites, pour qui, et ce que vous voulez laisser comme impression." },
+      { "b": "Directions", "p": "Je présente plusieurs pistes. Vous en retenez une." },
+      { "b": "Propositions et ajustements", "p": "Je développe la piste choisie et nous la corrigeons ensemble." },
+      { "b": "Livraison", "p": "Vous recevez les fichiers et les règles d’emploi." }
+    ],
+    "costs": [
+      { "k": "Licences", "p": "Certains caractères et certaines images demandent une licence. Je le signale avant de les proposer." },
+      { "k": "Dépôt de marque", "p": "La vérification et le dépôt d’un nom se font auprès de l’organisme compétent, à votre charge." },
+      { "k": "Impression", "p": "Cartes, affiches ou enseignes sont à commander chez un imprimeur." }
+    ],
+    "faq": [
+      { "q": "J’ai déjà un logo. Faut-il le changer ?", "a": "Pas forcément. On peut garder le signe et construire autour les couleurs, les caractères et les règles qui manquent." }
+    ],
+    "description": "Logo, couleurs, caractères et charte courte : une identité visuelle construite en six temps, avec des fichiers faciles à utiliser."
+  }
+]
