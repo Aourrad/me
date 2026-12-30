@@ -13,6 +13,20 @@ class Article extends Model implements HasMedia
 {
     use InteractsWithMedia;
 
+    /** Catégories du Journal (docs/product/editorial-strategy.md) ; la clé part aussi à la mesure. */
+    public const CATEGORIES = [
+        'site-internet' => 'Site internet',
+        'web-mobile' => 'Web et mobile',
+        'ia' => 'Intelligence artificielle',
+        'identite-visuelle' => 'Identité visuelle',
+        'architecture' => 'Architecture',
+        'hebergement' => 'Hébergement',
+        'devops' => 'DevOps',
+        'securite-identite' => 'Sécurité et identité',
+        'conseils' => 'Conseils',
+        'retours-experience' => 'Retours d’expérience',
+    ];
+
     protected $fillable = [
         'slug',
         'kicker',
@@ -26,6 +40,10 @@ class Article extends Model implements HasMedia
         'status',
         'published_at',
         'seo_description',
+        'category',
+        'service',
+        'study',
+        'locale',
     ];
 
     protected $casts = [
