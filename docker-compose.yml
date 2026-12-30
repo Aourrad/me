@@ -3,6 +3,8 @@
 #   api-nginx → API Laravel + admin Filament (http://localhost:8000, /admin)
 #   db        → PostgreSQL 16
 #   adminer   → explorateur DB (http://localhost:8080)
+#   worker    → e-mails des demandes de projets ; scheduler → purge quotidienne
+#   mail      → Mailpit, boîte de test (http://localhost:8025)
 #
 #   Prod : voir docker-compose.prod.yml (origine unique via edge).
 
@@ -26,14 +28,14 @@ services:
       retries: 20
 
   api:
-    build:
+    build: &api_build
       context: ./backend
       dockerfile: docker/php/Dockerfile
       target: dev
     depends_on:
       db:
         condition: service_healthy
-    environment:
+    environment: &api_env
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://localhost:8000
@@ -45,9 +47,43 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-secret}
       CACHE_STORE: database
       SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
       CORS_ALLOWED_ORIGINS: http://localhost:3000
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      MAIL_FROM_ADDRESS: site@epure.test
+      MAIL_FROM_NAME: ÉPURE
     volumes:
       - ./backend:/var/www/html
+
+  # Sans l'entrypoint d'`api` : trois conteneurs ne doivent pas migrer en même temps. Ils
+  # redémarrent tant que `api` n'a pas installé les dépendances et migré.
+  worker:
+    build: *api_build
+    depends_on: [api]
+    environment: *api_env
+    user: www-data
+    entrypoint: ["php", "artisan", "queue:work", "--sleep=3", "--max-time=3600"]
+    command: []
+    volumes:
+      - ./backend:/var/www/html
+    restart: unless-stopped
+
+  scheduler:
+    build: *api_build
+    depends_on: [api]
+    environment: *api_env
+    user: www-data
+    entrypoint: ["php", "artisan", "schedule:work"]
+    command: []
+    volumes:
+      - ./backend:/var/www/html
+    restart: unless-stopped
+
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
   api-nginx:
     image: nginx:1.27-alpine

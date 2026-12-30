@@ -71,6 +71,10 @@ un slug d'article inconnu ou une autre ancre restent des liens ; un fichier serv
 
 **Parcours** : `/parcours`, page fixe hors CMS (`app/pages/parcours.vue`, `specs/003-professional-identity/`).
 
+**Contact** : `/contact`, `/mentions-legales` et `/confidentialite` lisent `GET /api/v1/project-requests/form`
+(`shared/projectRequest.ts`, `specs/011-project-request-management/`). Sans API, ou sans identité légale en production,
+un lien e-mail remplace le formulaire. Variables : `backend/README.md`, « Demandes de projets ».
+
 **Pages à blocs** (`GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
 générique de l'API, sans consommateur côté front à ce jour ; il ne sert pas la home. Exemple semé : slug `exemple`.
 

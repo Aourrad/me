@@ -4,6 +4,7 @@ node_modules
 .output
 dist
 backend
+backups
 .claude
 docker-compose*.yml
 **/*.log

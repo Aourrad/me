@@ -17,5 +17,6 @@
    http://localhost:3001. Identifiants initiaux `admin` / `umami` : **les changer aussitôt**.
 4. Y créer le site, mettre son identifiant dans `UMAMI_WEBSITE_ID`, puis relancer la commande de l'étape 2.
 
-Événements comptés : `projet`, `vue-rapide`, `contact`. Le profil `stats` doit figurer dans chaque
+Événements comptés : `projet`, `vue-rapide`, `contact`, et `formulaire-ouvert`, `-debut`, `-etape`, `-envoye`,
+`-erreur` (jamais de saisie). Le profil `stats` doit figurer dans chaque
 commande `up`, sinon Umami reste sur sa dernière version lancée.
