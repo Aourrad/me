@@ -51,17 +51,16 @@ const node = '#ia .orc-node[aria-pressed="true"]'
 const nodeIndex = (page: Page) => page.locator(node).evaluate(el => [...el.closest('ol')!.querySelectorAll('.orc-node')].indexOf(el))
 const pinned = (page: Page) => page.locator('#ia .sec-inner')
 
-test('IA : les étapes suivent le défilement, avec le bloc d’architecture et la mention « Exemple »', async ({ page }) => {
+test('IA : les six univers suivent le défilement et tiennent à l’écran, avec leur exemple et leur intérêt', async ({ page }) => {
   await open(page)
   const count = await page.locator('#ia .orc-node').count()
-  for (const i of [0, 1, 2, count - 1]) {
+  expect(count).toBe(6)
+  for (let i = 0; i < count; i++) {
     await scrollScene(page, 'ia', (i + 0.5) / count)
     await expect.poll(() => nodeIndex(page)).toBe(i)
     await expect(page.locator('#ia .orc-card.on')).toBeInViewport({ ratio: 1 })
-    await expect(page.locator('#ia .orc-card.on .orc-demo')).toContainText('Exemple')
+    await expect(page.locator('#ia .orc-card.on dl')).toContainText(/Exemple[\s\S]*Intérêt/i)
   }
-  await scrollScene(page, 'ia', 1.5 / count)
-  await expect(page.locator('#ia .arch li.on')).toContainText(['Documents', 'Index', 'Recherche'])
   await expect(pinned(page)).toHaveCSS('position', 'sticky')
   expect(await page.locator('#ia').innerText()).not.toMatch(/\d\s?(ms|€|%)/)
 })
@@ -195,7 +194,7 @@ for (const [width, height] of [[861, 521], [900, 700], [932, 430], [960, 500], [
     expect(method).toEqual({ title: true, inside: true, steps: true })
 
     const count = await page.locator('#ia .orc-node').count()
-    await scrollScene(page, 'ia', 3.5 / count)
+    await scrollScene(page, 'ia', 4.5 / count) // le plus long exemple
     await page.waitForTimeout(300)
     const ia = await page.locator('#ia').evaluate((el) => {
       const title = el.querySelector('.title')!.getBoundingClientRect()

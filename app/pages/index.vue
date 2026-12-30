@@ -474,7 +474,7 @@ provide('jumpToY', (y: number) => {
         id="ia" pin :reveal-at="3.8" kicker="§04 · IA"
         :title="c.ia.title" :lead="c.ia.lead"
       >
-        <AiOrchestra :hub="c.ia.hub" :nodes="c.ia.nodes" />
+        <AiOrchestra :nodes="c.ia.nodes" />
       </SectionBlock>
 
       <!-- Stack épinglée un temps avant la révélation du footer -->

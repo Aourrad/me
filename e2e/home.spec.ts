@@ -233,7 +233,7 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
     'Comprendre votre besoin avant de choisir la technologie.',
     'Des problèmes concrets, et ce que j’ai fait.',
     'De votre besoin à la mise en service.',
-    'Comment vérifier la réponse d’un assistant ?',
+    'Et si l’intelligence artificielle vous faisait gagner du temps ?',
     'Les outils que j’utilise.',
     'Une idée en tête ?',
     'Chaque projet commence par une conversation.',
