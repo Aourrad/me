@@ -59,7 +59,7 @@ test('coulisses : colophon, provenance et code source, liés depuis le pied de p
 test('menu : Contact mène au formulaire, Stack et Services absents, Stack gardée au rail et au clavier', async ({ page }) => {
   await page.goto('/')
   await mounted(page)
-  await expect(page.locator('.nav a')).toHaveText(['Accueil', 'À propos', 'Réalisations', 'Méthode', 'IA', 'Contact'])
+  await expect(page.locator('.nav a')).toHaveText(['Accueil', 'À propos', 'Services', 'Réalisations', 'Méthode', 'IA', 'Contact'])
   await expect(page.locator('.rail a')).toHaveCount(6)
   await page.locator('.nav a', { hasText: 'Contact' }).click()
   await expect(page).toHaveURL(/\/contact$/)
