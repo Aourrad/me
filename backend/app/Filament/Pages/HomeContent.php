@@ -19,6 +19,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -44,16 +45,24 @@ class HomeContent extends Page implements HasForms
 
     public function mount(): void
     {
-        // Sans contenu en base (pas de seed), partir de la fixture : les 3 étapes ne sont pas ajoutables.
-        $this->form->fill(PageModel::where('slug', 'home')->first()?->sections
-            ?: json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR));
+        $this->fillForm(PageModel::where('slug', 'home')->first()?->sections ?: []);
+    }
+
+    /**
+     * Sans contenu en base (pas de seed), partir de la fixture : les 3 étapes ne sont pas ajoutables.
+     * Bloc absent : montrer le texte que le site affiche, sinon ajouter une expérience effacerait les autres.
+     */
+    private function fillForm(array $sections): void
+    {
+        $default = json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->form->fill($sections ? $sections + Arr::only($default, ['hero', 'footer', 'parcours']) : $default);
     }
 
     public function form(Form $form): Form
     {
         $title = fn (string $name) => TextInput::make($name)->label('Titre')->required()->maxLength(120);
         $lead = fn (string $name) => Textarea::make($name)->label('Introduction')->required()->maxLength(400)->rows(3);
-        $embedded = 'Tout laisser vide affiche le texte par défaut du site.';
+        $embedded = 'Tout vider rétablit le texte par défaut du site.';
         $card = fn () => [
             TextInput::make('k')->label('Étiquette')->required()->maxLength(40),
             TextInput::make('h')->label('Titre')->required()->maxLength(80),
@@ -235,7 +244,7 @@ class HomeContent extends Page implements HasForms
         }
 
         $page->writeSections($sections, 'restore', auth()->id());
-        $this->form->fill($sections);
+        $this->fillForm($sections);
 
         Notification::make()->success()->title('Version restaurée')->send();
     }

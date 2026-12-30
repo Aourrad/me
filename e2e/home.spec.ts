@@ -249,7 +249,8 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   expect(html).not.toContain('addressLocality')
   expect(html).not.toMatch(/\bParis\b/)
   expect(html).not.toMatch(/href="\/projets\//)
-  expect(html.slice(html.indexOf('id="hero"'))).toMatch(/^[\s\S]*?<a href="\/contact" class="cta"[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
+  const hero = html.match(/<section[^>]*id="hero"[\s\S]*?<\/section>/)![0]
+  expect(hero).toMatch(/class="hero-actions"[^>]*>\s*(<!--[^>]*-->)?\s*<a href="\/contact" class="cta"[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
 })
 
 /* ---- 003 : parcours (T016) ---- */

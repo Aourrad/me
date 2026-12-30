@@ -21,5 +21,6 @@ Chaque US : test réécrit ou ajouté, code, vérification navigateur, commit.
 - [x] T008 `SiteFooter.vue`, `/coulisses`, plan du site ; tests du pied de page réécrits (FR-004, FR-005)
 
 ## Phase 6: Clôture
+- [x] T011 Corrections de revue : test du hero, admin prérempli sur ancien contenu, clés du parcours
 - [x] T009 8 tailles, 2 thèmes, textes longs, menu de 761 à 1024 px, CLS < 0,1
-- [ ] T010 Toutes les suites, converge, revues de code et de sécurité, `README.md`
+- [x] T010 Toutes les suites, converge, revues de code et de sécurité, `README.md`

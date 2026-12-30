@@ -26,7 +26,7 @@ useSeoMeta({
     </p>
 
     <ol class="steps" role="list">
-      <li v-for="x in experiences" :key="x.company + x.period">
+      <li v-for="x in experiences" :key="`${x.company} ${x.period} ${x.role}`">
         <p class="period mono">{{ x.period }}</p>
         <h2>{{ x.company }} · {{ x.role }}</h2>
         <p>{{ x.text }}</p>

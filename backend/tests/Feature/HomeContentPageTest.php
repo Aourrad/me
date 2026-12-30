@@ -82,6 +82,22 @@ class HomeContentPageTest extends TestCase
             ->assertJsonMissingPath('hero')->assertJsonMissingPath('footer')->assertJsonMissingPath('parcours');
     }
 
+    public function test_older_content_shows_the_default_blocks_so_that_none_is_lost(): void
+    {
+        $old = $this->homeFixture();
+        unset($old['hero'], $old['footer'], $old['parcours']);
+        Page::where('slug', 'home')->first()->update(['sections' => $old]);
+
+        Livewire::test(HomeContent::class)
+            ->assertCount('data.parcours.items', 5)
+            ->set('data.parcours.items.nouvelle', ['period' => '2027', 'company' => 'C', 'role' => 'R', 'text' => 'T'])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->getJson('/api/v1/home')->assertJsonCount(6, 'parcours.items')
+            ->assertJsonPath('hero.tagline', $this->homeFixture()['hero']['tagline']);
+    }
+
     public function test_a_half_filled_block_is_refused_on_its_field(): void
     {
         Livewire::test(HomeContent::class)
