@@ -56,7 +56,7 @@ test('coulisses : colophon, provenance et code source, liés depuis le pied de p
   await expect(page.locator('h1')).toHaveText('Sous le capot')
 })
 
-test('menu : Contact mène au formulaire, Stack et Services absents, Stack gardée au rail et au clavier', async ({ page }) => {
+test('menu : Contact mène au formulaire, Services aux prestations, Stack absente mais gardée au rail et au clavier', async ({ page }) => {
   await page.goto('/')
   await mounted(page)
   await expect(page.locator('.nav a')).toHaveText(['Accueil', 'À propos', 'Services', 'Réalisations', 'Méthode', 'IA', 'Contact'])
@@ -66,15 +66,12 @@ test('menu : Contact mène au formulaire, Stack et Services absents, Stack gard�
 })
 
 for (const width of [761, 860, 1024]) {
-  test(`menu à ${width} px : une ligne, sans toucher la bascule de thème, même avec Services`, async ({ page }) => {
+  test(`menu à ${width} px : une ligne, sans toucher la bascule de thème`, async ({ page }) => {
     await page.setViewportSize({ width, height: 768 })
     await page.goto('/')
     await mounted(page)
     const box = await page.evaluate(() => {
       const nav = document.querySelector('.nav')!
-      const extra = nav.lastElementChild!.cloneNode() as HTMLElement
-      extra.textContent = 'Services'
-      nav.append(extra) // septième entrée, prévue au lot 009
       const n = nav.getBoundingClientRect()
       return { left: n.left, gap: document.querySelector('.theme-toggle')!.getBoundingClientRect().left - n.right, tops: new Set([...nav.children].map(a => Math.round(a.getBoundingClientRect().top))).size }
     })

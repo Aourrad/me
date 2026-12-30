@@ -134,7 +134,7 @@ function navClick(e: MouseEvent, id: string) {
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
 const { data: home } = await useHomeContent()
 const c = computed(() => home.value.content)
-const { data: services } = await useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, need })))
+const { data: services } = await useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, need })), true)
 
 let lenis: Lenis | null = null
 let lenisRaf = 0
