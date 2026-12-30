@@ -90,6 +90,16 @@ class ImportContent extends Command
             $added[] = 'about.skills';
         }
 
+        // `#projets` est la valeur d'attente d'avant les études de cas ; un lien choisi dans l'admin reste tel quel.
+        $links = array_column($source['projets']['items'], 'href', 'h');
+        foreach ($content['projets']['items'] ?? [] as $i => $item) {
+            $link = $links[$item['h'] ?? ''] ?? '#projets';
+            if (($item['href'] ?? null) === '#projets' && $link !== '#projets') {
+                $content['projets']['items'][$i]['href'] = $link;
+                $added[] = "projets.items[{$item['h']}].href";
+            }
+        }
+
         // Le `k` d'un projet n'est que son rang (« PROJET · 01 ») : seul le titre l'identifie.
         foreach (['projets' => ['detail', 'h'], 'stack' => ['plain', 'k']] as $section => [$field, $id]) {
             $known = array_column($source[$section]['items'], $field, $id);

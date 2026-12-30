@@ -69,7 +69,9 @@ test('IA : choisir une étape défile jusqu’à elle ; « Passer » mène à la
   await open(page)
   await scrollScene(page, 'ia', 0.01)
   await page.locator('#ia .orc-node').nth(3).click()
-  await page.waitForTimeout(2000)
+  // L'étape suit le défilement, plus long sur un poste chargé ; une fois arrivée, elle ne bouge plus.
+  await expect.poll(() => nodeIndex(page), { timeout: 15000 }).toBe(3)
+  await expect.poll(() => page.evaluate(async () => { const y = scrollY; await new Promise(r => setTimeout(r, 400)); return Math.abs(scrollY - y) }), { timeout: 15000 }).toBeLessThan(1)
   expect(await nodeIndex(page)).toBe(3)
   const skip = page.locator('#ia .skip-scene')
   await skip.focus()

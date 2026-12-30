@@ -245,7 +245,8 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   expect(html).not.toContain('Architecte logiciel')
   expect(html).not.toContain('addressLocality')
   expect(html).not.toMatch(/\bParis\b/)
-  expect(html).not.toMatch(/href="\/projets\//)
+  // Seule étude publiée : les cartes en brouillon ne sont pas des liens.
+  expect([...html.matchAll(/href="\/projets\/([^"]*)/g)].map(m => m[1])).toEqual(['epure'])
   const hero = html.match(/<section[^>]*id="hero"[\s\S]*?<\/section>/)![0]
   expect(hero).toMatch(/class="hero-actions"[^>]*>\s*(<!--[^>]*-->)?\s*<a href="\/contact" class="cta"[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
 })

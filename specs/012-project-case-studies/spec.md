@@ -1,6 +1,6 @@
 # Feature Specification: Réalisations et études de cas
 
-**Feature Branch**: `012-project-case-studies` · **Created**: 2026-12-29 · **Status**: Brouillon
+**Feature Branch**: `012-project-case-studies` · **Created**: 2026-12-29 · **Status**: Clarifiée le 2026-12-30
 
 **Input**: mission ÉPURE V3, section 10.
 
@@ -19,5 +19,14 @@
 ## Success Criteria *(mandatory)*
 Chaque étude publiée est au plan du site et mène au formulaire.
 
-## À obtenir
-Contenus (identité centralisée, industrialisation DevOps, assistant documentaire, ÉPURE, PEO) et droit de les montrer.
+## Clarifications
+### Session 2026-12-30
+- Q : quelles études publier au départ ? → R (utilisateur) : **ÉPURE seule**. Identité centralisée, industrialisation DevOps et
+  assistant documentaire en brouillons, limités aux faits déjà publics sur l'accueil. PEO n'est pas créé (aucun contenu).
+- Hypothèse : une étude publiée sans carte sur l'accueil doit rester accessible. Une liste « Études de cas » suit donc les cartes.
+- Hypothèse : le lien d'une carte (`href`) porte l'adresse `/projets/<slug>` ; il n'apparaît que si l'étude est publiée.
+- Hypothèse : la catégorie du formulaire est la première prestation liée, sans champ de plus.
+- Hypothèse : publier demande une confirmation explicite (droit de montrer, aucun nom de client), pas un simple interrupteur.
+
+## Reste à fournir
+Compléments des trois brouillons et droit de les montrer ; contenu du projet PEO.

@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import type Atropos from 'atropos'
 import type { Project } from '~~/shared/homeContent'
-import { isCardLink } from '~/utils/cardLink'
 import { AMPLITUDE, DURATION } from '~/utils/motion'
 
 /**
  * Cartes projets : tilt 3D Atropos + ressort au lancer (D4).
  * Atropos et le ressort sont instanciés dans onMounted (ils touchent `window`).
  */
-defineProps<{ items: Project[] }>()
+const props = defineProps<{ items: Project[], studies: string[] }>()
 const request = useProjectOpen()
 const root = ref<HTMLElement | null>(null)
-const router = useRouter()
-const linked = (href: string) => isCardLink(href, path => router.resolve(path).matched.length > 0)
+const linked = useCardLink(() => props.studies)
 
 onMounted(() => {
   if (!root.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -114,7 +112,7 @@ onMounted(() => {
       </div></div></div>
     </div>
   </div>
-  <ProjectDialog :items="items" />
+  <ProjectDialog :items="items" :studies="studies" />
 </template>
 
 <style scoped>

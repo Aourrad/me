@@ -134,7 +134,11 @@ function navClick(e: MouseEvent, id: string) {
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
 const { data: home } = await useHomeContent()
 const c = computed(() => home.value.content)
-const { data: services } = await useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, need })), true)
+// Ensemble : en panne, les deux délais ne s'additionnent pas.
+const [{ data: services }, { data: studies }] = await Promise.all([
+  useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, text: need })), true),
+  useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
+])
 
 let lenis: Lenis | null = null
 let lenisRaf = 0
@@ -457,7 +461,7 @@ provide('jumpToY', (y: number) => {
         :title="c.about.title" :lead="c.about.lead"
       >
         <SkillGrid v-if="c.about.skills" :items="c.about.skills" />
-        <ServicePreview v-if="services?.length" :items="services" />
+        <LinkList v-if="services?.length" class="services" title="Ce que je peux faire pour vous" base="/services" :items="services" />
         <NuxtLink class="link-2 about-link mono" to="/parcours" data-cursor="Voir">Voir mon parcours →</NuxtLink>
       </SectionBlock>
 
@@ -465,7 +469,8 @@ provide('jumpToY', (y: number) => {
         id="projets" align="c" :reveal-at="1.9" kicker="§02 · RÉALISATIONS"
         :title="c.projets.title" :lead="c.projets.lead"
       >
-        <ProjectCards :items="c.projets.items" />
+        <ProjectCards :items="c.projets.items" :studies="studies?.map(s => s.slug) ?? []" />
+        <LinkList v-if="studies?.length" class="studies" title="Études de cas" base="/projets" :items="studies" />
       </SectionBlock>
 
       <MethodSection id="methode" kicker="§03 · MÉTHODE" :title="c.methode.title" :steps="c.methode.steps" />
