@@ -40,6 +40,16 @@ class HomeContentPageTest extends TestCase
         $this->assertTrue(Validator::make($json, HomeContentRules::rules())->passes());
     }
 
+    public function test_saving_without_change_keeps_every_field(): void
+    {
+        $before = $this->getJson('/api/v1/home')->json();
+
+        Livewire::test(HomeContent::class)->call('save')->assertHasNoErrors();
+
+        $this->assertArrayHasKey('example', $before['ia']['nodes'][0]);
+        $this->assertEquals($before, $this->getJson('/api/v1/home')->json());
+    }
+
     public function test_faq_title_without_question_is_refused(): void
     {
         Livewire::test(HomeContent::class)
@@ -75,26 +85,30 @@ class HomeContentPageTest extends TestCase
             ->set('data.hero', ['tagline' => '', 'lead' => '', 'mark' => ''])
             ->set('data.footer', ['title' => '', 'body' => ''])
             ->set('data.parcours.items', [])
+            ->set('data.iaPage', ['title' => '', 'lead' => '', 'notions' => [], 'rules' => []])
             ->call('save')
             ->assertHasNoErrors();
 
         $this->getJson('/api/v1/home')->assertOk()->assertJsonMissingPath('faq')->assertJsonMissingPath('about.skills')
-            ->assertJsonMissingPath('hero')->assertJsonMissingPath('footer')->assertJsonMissingPath('parcours');
+            ->assertJsonMissingPath('hero')->assertJsonMissingPath('footer')->assertJsonMissingPath('parcours')
+            ->assertJsonMissingPath('iaPage');
     }
 
     public function test_older_content_shows_the_default_blocks_so_that_none_is_lost(): void
     {
         $old = $this->homeFixture();
-        unset($old['hero'], $old['footer'], $old['parcours']);
+        unset($old['hero'], $old['footer'], $old['parcours'], $old['iaPage'], $old['ia']['nodes'][0]['example']);
         Page::where('slug', 'home')->first()->update(['sections' => $old]);
 
         Livewire::test(HomeContent::class)
             ->assertCount('data.parcours.items', 5)
+            ->assertCount('data.iaPage.notions', 5)
             ->set('data.parcours.items.nouvelle', ['period' => '2027', 'company' => 'C', 'role' => 'R', 'text' => 'T'])
             ->call('save')
             ->assertHasNoErrors();
 
         $this->getJson('/api/v1/home')->assertJsonCount(6, 'parcours.items')
+            ->assertJsonMissingPath('ia.nodes.0.example')
             ->assertJsonPath('hero.tagline', $this->homeFixture()['hero']['tagline']);
     }
 

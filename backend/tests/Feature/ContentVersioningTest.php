@@ -28,7 +28,7 @@ class ContentVersioningTest extends TestCase
     private function oldContent(): array
     {
         $old = $this->source;
-        unset($old['hero'], $old['footer'], $old['parcours'], $old['faq'], $old['about']['skills'], $old['projets']['items'][0]['detail'], $old['stack']['items'][0]['plain']);
+        unset($old['hero'], $old['footer'], $old['parcours'], $old['iaPage'], $old['faq'], $old['about']['skills'], $old['projets']['items'][0]['detail'], $old['stack']['items'][0]['plain']);
         $old['about']['title'] = 'Titre saisi en base';
 
         return $old;
@@ -70,6 +70,23 @@ class ContentVersioningTest extends TestCase
         // Plus rien à ajouter : pas de nouvelle version.
         $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
         $this->assertSame(2, $page->refresh()->content_version);
+    }
+
+    public function test_named_block_is_replaced_only_on_request_and_can_be_restored(): void
+    {
+        $old = $this->source;
+        $old['ia']['title'] = 'Ancien titre';
+        $old['about']['title'] = 'Titre saisi en base';
+        $page = $this->home($old);
+
+        $this->artisan('content:import', ['--replace' => ['inconnu'], '--apply' => true])->assertFailed();
+        $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
+        $this->artisan('content:import', ['--replace' => ['ia']])->expectsOutputToContain('ia (remplacé)')->assertSuccessful();
+        $this->assertEquals($old, $page->refresh()->sections);
+
+        $this->artisan('content:import', ['--replace' => ['ia'], '--apply' => true])->assertSuccessful();
+        $this->assertEquals([...$old, 'ia' => $this->source['ia']], $page->refresh()->sections);
+        $this->assertEquals($old, ContentRevision::sole()->sections);
     }
 
     public function test_import_never_gives_a_detail_to_another_project(): void

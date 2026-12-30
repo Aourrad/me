@@ -129,6 +129,15 @@ test('présélection par ?type=, catégorie inconnue ignorée', async ({ page })
   await expect(page.locator('[name=project_types]:checked')).toHaveCount(0)
 })
 
+test('depuis un univers IA de l’accueil, « En parler » ouvre le formulaire sur la prestation IA', async ({ page }) => {
+  form = { ...FORM, types: [...FORM.types, { slug: 'intelligence-artificielle', label: 'Intelligence artificielle' }] }
+  await page.goto(`${SITE}/`)
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  await page.locator('#ia .orc-card.on').getByRole('link', { name: 'En parler' }).press('Enter')
+  await page.waitForURL('**/contact?type=intelligence-artificielle')
+  await expect(page.getByLabel('Intelligence artificielle')).toBeChecked()
+})
+
 test('double clic : une étape à la fois, un seul envoi', async ({ page }) => {
   await open(page)
   await page.getByLabel('Application web').check()

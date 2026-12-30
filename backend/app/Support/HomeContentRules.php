@@ -85,6 +85,8 @@ class HomeContentRules
             'ia.nodes.*.h' => ['required', 'string', 'max:80'],
             'ia.nodes.*.p' => ['required', 'string', 'max:300'],
             ...$tags('ia.nodes.*'),
+            'ia.nodes.*.example' => ['sometimes', 'required', 'string', 'max:200'],
+            'ia.nodes.*.benefit' => ['sometimes', 'required', 'string', 'max:200'],
 
             'stack' => ['required', 'array'],
             'stack.title' => ['required', 'string', 'max:120'],
@@ -113,6 +115,16 @@ class HomeContentRules
             'parcours.items.*.company' => ['required', 'string', 'max:60'],
             'parcours.items.*.role' => ['required', 'string', 'max:80'],
             'parcours.items.*.text' => ['required', 'string', 'max:400'],
+
+            'iaPage' => ['sometimes', 'required', 'array'],
+            'iaPage.title' => ['required_with:iaPage', 'string', 'max:120'],
+            'iaPage.lead' => ['required_with:iaPage', 'string', 'max:400'],
+            'iaPage.notions' => ['required_with:iaPage', 'array', 'list', 'min:1', 'max:10'],
+            ...$item('iaPage.notions'),
+            'iaPage.notions.*.d' => ['required', 'string', 'max:300'],
+            'iaPage.rules' => ['required_with:iaPage', 'array', 'list', 'min:1', 'max:8'],
+            ...$item('iaPage.rules'),
+            'iaPage.rules.*.d' => ['required', 'string', 'max:300'],
 
             'site' => ['sometimes', 'required', 'array'],
             'site.url' => ['sometimes', 'required', 'string', 'max:200', 'regex:'.self::SITE_URL],
@@ -179,7 +191,16 @@ class HomeContentRules
             $data['parcours']['items'] = $list($data['parcours']['items']);
         }
         $data['methode']['steps'] = $list($data['methode']['steps'] ?? []);
-        $data['ia']['nodes'] = array_map(fn ($n) => [...$n, 'tags' => array_values($n['tags'] ?? [])], $list($data['ia']['nodes'] ?? []));
+        $data['ia']['nodes'] = array_map(fn ($n) => [
+            ...array_filter($n, fn ($v, $k) => ! in_array($k, ['example', 'benefit'], true) || filled($v), ARRAY_FILTER_USE_BOTH),
+            'tags' => array_values($n['tags'] ?? []),
+        ], $list($data['ia']['nodes'] ?? []));
+        if (! array_filter($data['iaPage'] ?? [], fn ($v) => filled($v))) {
+            unset($data['iaPage']);
+        } else {
+            $data['iaPage']['notions'] = $list($data['iaPage']['notions'] ?? []);
+            $data['iaPage']['rules'] = $list($data['iaPage']['rules'] ?? []);
+        }
         $data['ia']['hub']['tags'] = array_values($data['ia']['hub']['tags'] ?? []);
         $data['stack']['items'] = array_map(function ($item) {
             if (blank($item['plain'] ?? null)) {

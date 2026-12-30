@@ -125,57 +125,65 @@
     ]
   },
   "ia": {
-    "title": "Comment vérifier la réponse d’un assistant ?",
-    "lead": "Je travaille sur des assistants reliés à des bases documentaires. Je m’intéresse autant aux passages retrouvés et aux sources citées qu’au temps de réponse et au coût de chaque requête.",
+    "title": "Et si l’intelligence artificielle vous faisait gagner du temps ?",
+    "lead": "Six usages concrets. Choisissez celui qui vous parle : chacun part d’un besoin, et vous gardez le dernier mot.",
     "hub": {
-      "k": "IA.00 · QUESTION",
-      "h": "Une question métier",
-      "p": "Partir d’une demande réelle, retrouver les passages pertinents et rendre la réponse vérifiable.",
+      "k": "RÉPONSE SOURCÉE",
+      "h": "Une réponse que l’on peut vérifier",
+      "p": "Partir d’une question réelle, retrouver les passages utiles, puis montrer de quels documents vient la réponse.",
       "tags": [
         "RAG",
-        "sources"
+        "Sources"
       ]
     },
     "nodes": [
       {
         "k": "IA.01",
-        "h": "Chercher",
-        "p": "Retrouver les passages qui parlent du sujet dans plusieurs bases documentaires.",
-        "tags": [
-          "LightRAG"
-        ]
+        "h": "Créer",
+        "p": "Préparer un texte, une image ou une présentation à partir de vos idées.",
+        "tags": [],
+        "example": "Trois versions d’une annonce, que vous corrigez.",
+        "benefit": "Partir d’une ébauche, pas d’une page blanche."
       },
       {
         "k": "IA.02",
-        "h": "Générer",
-        "p": "Transmettre au modèle la question et les extraits retenus.",
-        "tags": [
-          "LLM"
-        ]
+        "h": "Comprendre",
+        "p": "Tirer l’essentiel d’un long document et savoir d’où vient chaque réponse.",
+        "tags": [],
+        "example": "« Que dit ce contrat sur la résiliation ? », avec le passage cité.",
+        "benefit": "Vous vérifiez dans le texte d’origine."
       },
       {
         "k": "IA.03",
-        "h": "Citer",
-        "p": "Relier la réponse aux documents pour permettre au lecteur de la contrôler.",
-        "tags": [
-          "Références"
-        ]
+        "h": "Organiser",
+        "p": "Classer et retrouver des documents, des notes, des messages.",
+        "tags": [],
+        "example": "Des factures rangées par fournisseur et par date.",
+        "benefit": "Vous cherchez moins."
       },
       {
         "k": "IA.04",
-        "h": "Mesurer",
-        "p": "Suivre la latence et le coût par requête pour comparer les configurations.",
-        "tags": [
-          "LiteLLM"
-        ]
+        "h": "Automatiser",
+        "p": "Confier une tâche répétitive à un outil et garder la validation.",
+        "tags": [],
+        "example": "Un message reçu devient un brouillon de réponse, relu avant l’envoi.",
+        "benefit": "La décision reste à vous."
       },
       {
         "k": "IA.05",
-        "h": "Expérimenter",
-        "p": "J’explore aussi les agents de développement et la génération de spécifications à partir du code.",
-        "tags": [
-          "PEO"
-        ]
+        "h": "Développer",
+        "p": "Ajouter une fonction d’IA à un site ou à une application.",
+        "tags": [],
+        "example": "Un assistant qui répond à partir de votre documentation et indique ses sources.",
+        "benefit": "La réponse arrive là où l’on travaille déjà."
+      },
+      {
+        "k": "IA.06",
+        "h": "Apprendre",
+        "p": "Prendre en main les outils, leurs limites et leurs risques.",
+        "tags": [],
+        "example": "Une séance sur votre travail : demander, vérifier, protéger ses données.",
+        "benefit": "Savoir quand s’en servir, et quand s’en passer."
       }
     ]
   },
@@ -278,6 +286,50 @@
         "company": "Caves Saint Gilles",
         "role": "Responsable centre de profit",
         "text": "Management d’équipe, gestion des commandes et des stocks."
+      }
+    ]
+  },
+  "iaPage": {
+    "title": "L’intelligence artificielle, utile et vérifiable",
+    "lead": "Un outil de plus, à choisir quand il rend service. Voici ce qu’il peut faire pour vous, ce qu’il faut vérifier, et les mots techniques expliqués simplement.",
+    "notions": [
+      {
+        "k": "RAG",
+        "d": "Avant de répondre, l’outil cherche les passages utiles dans vos documents, puis rédige à partir d’eux. C’est ce qui permet de citer une source."
+      },
+      {
+        "k": "GraphRAG",
+        "d": "La même idée, avec une carte des liens entre les sujets, les personnes et les documents. Utile quand la réponse est dispersée dans plusieurs textes."
+      },
+      {
+        "k": "MCP",
+        "d": "Une prise commune qui permet à un assistant d’utiliser d’autres outils : un agenda, une base de données, un logiciel métier. On choisit ce qu’il a le droit de faire."
+      },
+      {
+        "k": "LiteLLM",
+        "d": "Un point de passage unique vers plusieurs modèles. Il permet d’en changer sans tout refaire, et de suivre l’usage et le coût."
+      },
+      {
+        "k": "Gouvernance",
+        "d": "Les règles d’emploi : qui utilise quoi, avec quelles données, qui valide et ce qui est conservé."
+      }
+    ],
+    "rules": [
+      {
+        "k": "Une personne valide",
+        "d": "Un texte, une image ou une réponse produits avec une IA sont relus et approuvés par une personne avant d’être utilisés."
+      },
+      {
+        "k": "Droits d’utilisation",
+        "d": "Les conditions changent d’un outil à l’autre. Nous vérifions ce que vous pouvez publier ou vendre, et ce qui ressemble trop à une œuvre existante."
+      },
+      {
+        "k": "Vos données",
+        "d": "Nous décidons ensemble ce qui peut être envoyé à un service extérieur et ce qui doit rester chez vous."
+      },
+      {
+        "k": "Ses limites",
+        "d": "Une IA peut se tromper avec assurance. Quand une règle simple suffit, je préfère la règle."
       }
     ]
   }

@@ -1,6 +1,6 @@
 # Feature Specification: Intelligence artificielle et création
 
-**Feature Branch**: `010-ai-creative-services` · **Created**: 2026-12-29 · **Status**: Brouillon
+**Feature Branch**: `010-ai-creative-services` · **Created**: 2026-12-29 · **Status**: Clarifiée le 2026-12-30
 
 **Input**: mission ÉPURE V3, section 8.
 
@@ -17,3 +17,14 @@
 
 ## Success Criteria *(mandatory)*
 La scène tient à l'écran aux tailles épinglées ; chaque univers est atteignable en une action.
+
+## Clarifications
+### Session 2026-12-30
+- Q : textes des six univers ? → R : validés tels que proposés, titre de section compris.
+
+Tranché par le dépôt :
+- `ia.hub` reste obligatoire dans le contrat. L'introduction de la section joue son ancien rôle dans la scène ; son texte présente
+  désormais l'exemple de réponse sourcée, déplacé sur la page (décision D4).
+- « Bénéfice » s'affiche sous le nom « Intérêt » ; « Exemple » précède chaque exemple.
+- Le menu ne change pas : « IA » mène à la section, qui mène à la page.
+- Un contenu déjà enregistré garde ses anciennes étapes, sans exemple ni intérêt, tant qu'il n'est pas mis à jour.

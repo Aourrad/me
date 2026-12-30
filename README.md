@@ -82,6 +82,9 @@ publication en un clic). Garde et repli : `shared/services.ts`, copie embarquée
 La copie embarquée s'affiche quand l'API est en panne : pour retirer durablement une de ces cinq prestations, la dépublier et
 l'enlever aussi des deux copies. Spec : `specs/009-digital-services/`.
 
+**IA** : `/intelligence-artificielle` lit le même contenu que l'accueil (`ia` et `iaPage`, onglets Filament « IA » et « Page IA »).
+`php artisan content:import --replace=ia` montre le remplacement d'un bloc déjà en base ; `--apply` l'écrit, version précédente restaurable.
+
 **Contact** : `/contact`, `/mentions-legales` et `/confidentialite` lisent `GET /api/v1/project-requests/form`
 (`shared/projectRequest.ts`, `specs/011-project-request-management/`). Sans API, ou sans identité légale en production,
 un lien e-mail remplace le formulaire. Variables : `backend/README.md`, « Demandes de projets ».

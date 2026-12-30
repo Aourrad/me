@@ -8,7 +8,7 @@ export type HomeResult = { content: HomeContent & HomeDefaults, source: HomeSour
 type Fetcher = (url: string, opts: { signal: AbortSignal, retry: number }) => Promise<unknown>
 
 const content = embedded as HomeContent & HomeDefaults
-const { hero, footer, parcours } = content
+const { hero, footer, parcours, iaPage } = content
 
 function reasonOf(err: unknown): HomeReason {
   const e = err as { statusCode?: number, response?: unknown, cause?: { name?: string }, name?: string }
@@ -29,7 +29,7 @@ export async function fetchHome(opts: { enabled: boolean, base: string, fetch: F
   try {
     // `signal` et non `timeout` : ofetch désarme son délai dès les en-têtes, le corps resterait sans limite.
     const data = await opts.fetch(`${opts.base}/api/v1/home`, { signal: AbortSignal.timeout(1500), retry: 0 })
-    if (isHomeContent(data)) return { content: { hero, footer, parcours, ...data }, source: 'cms' }
+    if (isHomeContent(data)) return { content: { hero, footer, parcours, iaPage, ...data }, source: 'cms' }
     reason = 'invalid'
   }
   catch (err) {

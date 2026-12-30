@@ -50,8 +50,7 @@ useHead({
   // Données structurées (schema.org) → rich results
   script: [{
     type: 'application/ld+json',
-    innerHTML: JSON.stringify({
-      '@context': 'https://schema.org',
+    innerHTML: jsonLd({
       '@type': 'Article',
       headline: article.title,
       description: article.excerpt,

@@ -55,7 +55,7 @@ class HomeContent extends Page implements HasForms
     private function fillForm(array $sections): void
     {
         $default = json_decode(file_get_contents(database_path('data/home-content.json')), true, flags: JSON_THROW_ON_ERROR);
-        $this->form->fill($sections ? $sections + Arr::only($default, ['hero', 'footer', 'parcours']) : $default);
+        $this->form->fill($sections ? $sections + Arr::only($default, ['hero', 'footer', 'parcours', 'iaPage']) : $default);
     }
 
     public function form(Form $form): Form
@@ -69,6 +69,13 @@ class HomeContent extends Page implements HasForms
             Textarea::make('p')->label('Texte')->required()->maxLength(300)->rows(2),
             TagsInput::make('tags')->label('Mots-clés (4 max, 30 car.)')->rules(['array', 'max:4']),
         ];
+
+        $notes = fn (string $name, string $label, int $max) => Repeater::make($name)->label("$label ($max max)")->maxItems($max)->reorderable()->defaultItems(0)
+            ->itemLabel(fn (array $state) => $state['k'] ?? null)
+            ->schema([
+                TextInput::make('k')->label('Titre')->required()->maxLength(40),
+                Textarea::make('d')->label('Texte')->required()->maxLength(300)->rows(2),
+            ]);
 
         return $form->statePath('data')->schema([
             Tabs::make('Sections')->tabs([
@@ -119,10 +126,21 @@ class HomeContent extends Page implements HasForms
                 ]),
                 Tab::make('IA')->schema([
                     $title('ia.title'), $lead('ia.lead'),
-                    Section::make('Orchestrateur (carte centrale)')->statePath('ia.hub')->schema($card()),
-                    Repeater::make('ia.nodes')->label('Briques')->minItems(3)->maxItems(6)->reorderable()
+                    Section::make('Présentation de l’exemple sourcé (page IA)')
+                        ->description('Seuls le titre et le texte s’affichent.')->statePath('ia.hub')->schema($card()),
+                    Repeater::make('ia.nodes')->label('Univers (accueil et page IA)')->minItems(3)->maxItems(6)->reorderable()
                         ->itemLabel(fn (array $state) => $state['h'] ?? null)
-                        ->schema($card()),
+                        ->schema([
+                            ...$card(),
+                            Textarea::make('example')->label('Exemple')->maxLength(200)->rows(2),
+                            Textarea::make('benefit')->label('Intérêt')->maxLength(200)->rows(2),
+                        ]),
+                ]),
+                Tab::make('Page IA')->schema([
+                    TextInput::make('iaPage.title')->label('Titre')->helperText($embedded)->maxLength(120),
+                    Textarea::make('iaPage.lead')->label('Introduction')->maxLength(400)->rows(3),
+                    $notes('iaPage.notions', 'Mots techniques', 10),
+                    $notes('iaPage.rules', 'Précautions', 8),
                 ]),
                 Tab::make('Stack')->schema([
                     $title('stack.title'),
