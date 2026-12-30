@@ -9,6 +9,7 @@ const [first, ...rest] = base.projets.items
 const { detail, ...plain } = first
 const content = { ...base, projets: { ...base.projets, items: [{ ...plain, href: '/parcours' }, ...rest] }, site: { url: 'https://exemple.fr' } }
 let home: unknown = content
+let homeCalls = 0
 let api: Server
 const servers: ChildProcess[] = []
 
@@ -20,6 +21,7 @@ async function start(port: number, env: Record<string, string>) {
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
   api = createServer((req, res) => {
+    if (req.url === '/api/v1/home') homeCalls++
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' })
     res.end(JSON.stringify(req.url === '/api/v1/home' ? home : [{ slug: 'un-article' }]))
   })
@@ -41,6 +43,14 @@ test('l’adresse saisie sert partout ; un contenu rejeté par les pages l’est
   home = { site: content.site }
   for (const path of ['/', '/sitemap.xml', '/robots.txt']) expect(await read(path), path).not.toContain('exemple.fr')
   home = content
+})
+
+test('la home n’est demandée qu’une fois par page : en panne, les délais ne s’additionnent pas', async ({ request }) => {
+  for (const path of ['/', '/parcours', '/contact', '/coulisses', '/services', '/services/application-web']) {
+    homeCalls = 0
+    expect((await request.get(`http://localhost:3213${path}`)).status(), path).toBe(200)
+    expect(homeCalls, path).toBe(1)
+  }
 })
 
 test('les articles de l’API sont listés même quand la home vient du site', async ({ request }) => {
