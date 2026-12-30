@@ -6,6 +6,7 @@ use App\Filament\Resources\CaseStudyResource\Pages;
 use App\Models\CaseStudy;
 use App\Models\Service;
 use Filament\Forms;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -61,7 +62,15 @@ class CaseStudyResource extends Resource
                     ->helperText('La première est cochée d’avance dans le formulaire. Seules les prestations publiées sont affichées.'),
                 self::area('description', 'Description', 180, 2)->required(),
             ]),
+            // Une étude publiée se modifie en ligne : même engagement qu'à la publication.
+            self::confirmation()->dehydrated(false)->visible(fn (?CaseStudy $record) => (bool) $record?->is_published),
         ]);
+    }
+
+    private static function confirmation(): Checkbox
+    {
+        return Checkbox::make('confirmed')->accepted()->validationMessages(['accepted' => 'Cochez la case pour mettre ce texte en ligne.'])
+            ->label('J’ai le droit de montrer ce projet, et le texte ne nomme ni client ni information confidentielle.');
     }
 
     private static function area(string $name, string $label, int $max, int $rows = 3): Textarea
@@ -102,8 +111,7 @@ class CaseStudyResource extends Resource
                     ->visible(fn (CaseStudy $record) => ! $record->is_published)
                     ->modalSubmitActionLabel('Publier')->modalCancelActionLabel('Annuler')
                     ->form([
-                        Forms\Components\Checkbox::make('confirmed')->accepted()
-                            ->label('J’ai le droit de montrer ce projet, et le texte ne nomme ni client ni information confidentielle.'),
+                        self::confirmation(),
                     ])
                     ->action(fn (CaseStudy $record) => $record->update(['is_published' => true])),
                 Tables\Actions\Action::make('unpublish')->label('Dépublier')->icon('heroicon-o-eye-slash')->color('gray')

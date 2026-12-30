@@ -65,6 +65,13 @@ test('de l’accueil au formulaire : étude ouverte, prestation cochée, consult
   await expect(page.locator('input[value="creation-site-internet"]')).toBeChecked()
 })
 
+test('le fil d’Ariane ramène aux réalisations de l’accueil', async ({ page }) => {
+  await page.goto('/projets/epure')
+  await page.locator('.trail a', { hasText: 'Réalisations' }).click()
+  await page.waitForURL('**/#projets')
+  await expect(page.locator('#projets .title')).toBeInViewport()
+})
+
 test('étude : tout le texte au serveur, simple puis technique, un H1, titres sans saut, données structurées', async ({ request }) => {
   const s = shipped[0]!
   const body = await (await request.get('/projets/epure')).text()

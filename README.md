@@ -85,7 +85,9 @@ l'enlever aussi des deux copies. Spec : `specs/009-digital-services/`.
 **Études de cas** : `/projets/[slug]` lit `GET /api/v1/case-studies` (page Filament « Études de cas » ; publier demande de confirmer
 le droit de montrer le projet). Garde et repli : `shared/caseStudies.ts`, copie embarquée `shared/case-studies.json` (ÉPURE), identique à
 `backend/database/data/case-studies.json`. Une carte de l'accueil y mène si son lien est `/projets/<adresse>` et l'étude publiée ;
-`php artisan content:import --apply` pose ce lien sur les cartes d'un contenu existant. Spec : `specs/012-project-case-studies/`.
+`php artisan content:import --apply` pose ce lien sur les cartes d'un contenu existant.
+Pour retirer durablement ÉPURE, la dépublier et l'enlever aussi des deux copies. Le dépôt est public : compléter les brouillons dans
+l'admin, jamais dans `case-studies-drafts.json`. Spec : `specs/012-project-case-studies/`.
 
 **IA** : `/intelligence-artificielle` lit le même contenu que l'accueil (`ia` et `iaPage`, onglets Filament « IA » et « Page IA »).
 `php artisan content:import --replace=ia` montre le remplacement d'un bloc déjà en base ; `--apply` l'écrit, version précédente restaurable.

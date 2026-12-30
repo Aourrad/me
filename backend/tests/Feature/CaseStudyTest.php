@@ -70,13 +70,26 @@ class CaseStudyTest extends TestCase
         $this->assertSame(['epure'], $this->slugs());
     }
 
+    public function test_editing_a_published_study_requires_the_confirmation(): void
+    {
+        $this->admin();
+        $page = Livewire::test(ManageCaseStudies::class);
+        $page->callTableAction('edit', CaseStudy::firstWhere('slug', 'epure'), ['name' => 'Nom modifié'])
+            ->assertHasTableActionErrors(['confirmed']);
+
+        $this->assertDatabaseMissing('case_studies', ['name' => 'Nom modifié']);
+    }
+
     public function test_every_study_can_be_saved_unchanged(): void
     {
         $this->admin();
         foreach (CaseStudy::all() as $study) {
             $before = $study->only(CaseStudy::PUBLIC);
-            Livewire::test(ManageCaseStudies::class)->callTableAction('edit', $study)->assertHasNoTableActionErrors();
-            $this->assertEquals($before, $study->fresh()->only(CaseStudy::PUBLIC), $study->slug);
+            Livewire::test(ManageCaseStudies::class)->callTableAction('edit', $study, $study->is_published ? ['confirmed' => true] : [])->assertHasNoTableActionErrors();
+            $after = $study->fresh()->only(CaseStudy::PUBLIC);
+            $this->assertEquals($before, $after, $study->slug);
+            // assertEquals confond null et '' ; la garde du front refuse ''.
+            $this->assertNotContains('', $after, $study->slug);
         }
     }
 
@@ -84,7 +97,7 @@ class CaseStudyTest extends TestCase
     {
         $this->admin();
         Livewire::test(ManageCaseStudies::class)->callTableAction('edit', CaseStudy::firstWhere('slug', 'epure'), [
-            'context' => '', 'lessons' => '', 'decisions' => [], 'tools' => [], 'services' => [],
+            'context' => '', 'lessons' => '', 'decisions' => [], 'tools' => [], 'services' => [], 'confirmed' => true,
         ])->assertHasNoTableActionErrors();
 
         $study = $this->getJson('/api/v1/case-studies')->json('0');

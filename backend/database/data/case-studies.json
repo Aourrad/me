@@ -9,7 +9,7 @@
     "problem": "Un site animé en 3D peut être agréable à regarder et pénible à utiliser : lent sur un téléphone, vide sans script, difficile à lire pour un moteur de recherche. Je voulais une page vivante sans perdre la lecture, l’accessibilité ni la possibilité de changer un texte sans toucher au code.",
     "audience": "Les personnes qui ont une idée ou un projet numérique à confier. Les recruteurs et les équipes techniques peuvent aussi y lire ma façon de travailler.",
     "role": "J’ai tout pris en charge : le cadrage, l’interface, le développement, l’administration, les tests et la configuration du déploiement.",
-    "solution": "Les textes sont écrits dans la page par le serveur ; la scène 3D vient se poser derrière eux. Si elle ne se charge pas, le site reste complet.\n\nLes contenus se modifient dans une administration, avec un historique qui permet de revenir à une version précédente. Si cette administration ne répond plus, le site affiche une copie livrée avec lui.",
+    "solution": "Les textes sont écrits dans la page par le serveur ; la scène 3D vient se poser derrière eux. Si elle ne se charge pas, le site reste complet.\n\nLes contenus se modifient dans une administration, et l’accueil garde un historique pour revenir à une version précédente. Si cette administration ne répond plus, l’accueil et les pages de présentation affichent une copie livrée avec le site.",
     "results": [
       "Tous les textes sont lisibles sans script et au clavier",
       "L’animation s’efface quand le visiteur demande moins de mouvement",
@@ -19,7 +19,7 @@
     "constraints": [
       "Garder chaque texte dans la page, jamais seulement dans l’image 3D",
       "Rester utilisable sur téléphone, au clavier et sans animation",
-      "Continuer à fonctionner quand l’administration est arrêtée"
+      "Garder l’accueil et les prestations lisibles quand l’administration est arrêtée"
     ],
     "architecture": "Le navigateur reçoit une page déjà écrite par Nuxt. Nuxt demande les contenus à une API Laravel, qui les lit dans PostgreSQL ; l’administration est faite avec Filament. Un serveur Nginx place le site et l’administration sous une même adresse.\n\nLe format des contenus est vérifié à l’enregistrement et à la lecture. Un contenu incomplet n’atteint donc pas la page.",
     "decisions": [
@@ -29,7 +29,7 @@
       },
       {
         "k": "Une copie de secours complète",
-        "p": "En cas de panne, le site affiche toute la copie embarquée plutôt qu’un mélange de contenus anciens et récents."
+        "p": "En cas de panne, l’accueil affiche toute la copie embarquée plutôt qu’un mélange de contenus anciens et récents."
       },
       {
         "k": "La 3D après la lecture",

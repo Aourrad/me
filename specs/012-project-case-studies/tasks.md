@@ -19,5 +19,6 @@ Chaque US : test, code, vérification navigateur, commit.
 - [x] T008 [US1] `href` des cartes livrées, `content:import` pour les contenus en base ; tests
 
 ## Phase 5: Clôture
-- [ ] T009 8 tailles, 2 thèmes, CLS < 0,1, publication confirmée sur une pile réelle
-- [ ] T010 Toutes les suites, converge, revues de code et de sécurité, `README.md`
+- [x] T009 8 tailles, 2 thèmes, CLS < 0,1, publication confirmée sur une pile réelle
+- [x] T010 Toutes les suites, converge, revues de code et de sécurité, `README.md`
+- [x] T011 Revues : texte d'ÉPURE ramené aux faits, confirmation à la modification, README, tests renforcés
