@@ -56,4 +56,8 @@ prod-migrate: ## Migrations en prod
 prod-seed: ## Seed en prod
 	docker compose $(PROD) exec api php artisan db:seed --force
 
-.PHONY: help up down logs setup migrate seed fresh key admin shell psql prod-up prod-down prod-migrate prod-seed
+prod-backup: ## Sauvegarde la base de prod dans backups/ (données personnelles)
+	@umask 077 && mkdir -p backups && f=backups/epure-$$(date +%F-%H%M).dump && \
+	docker compose $(PROD) exec -T db sh -c 'pg_dump -Fc -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > $$f.part && mv $$f.part $$f && echo "→ $$f"
+
+.PHONY: help up down logs setup migrate seed fresh key admin shell psql prod-up prod-down prod-migrate prod-seed prod-backup

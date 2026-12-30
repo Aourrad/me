@@ -51,13 +51,12 @@ Les **blocs** sont stockés au format Filament Builder `[{ type, data }]` et
   `public` (les blocs sont du JSON, un mapping medialibrary↔bloc serait
   artificiel). URLs résolues en absolu (`APP_URL/storage/...`).
 
-Les conversions tournent en **sync** (`QUEUE_CONNECTION=sync`), donc pas de worker
-requis. Nécessite l'extension **GD** (présente dans l'image PHP).
+Les conversions sont immédiates (`nonQueued`) : elles ne dépendent pas du service `worker`. Nécessite l'extension **GD** (présente dans l'image PHP).
 
 Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 `heading` · `paragraph` · `quote` · `list` · `image` · `gallery` · `schema` · `prototype`.
 
-## Contrat d'API (lecture seule, public)
+## Contrat d'API (public)
 
 | Méthode | Route                         | Réponse |
 |---------|-------------------------------|---------|
@@ -65,6 +64,8 @@ Types de blocs d'article (miroir du `BlockRenderer` Nuxt) :
 | GET     | `/api/v1/articles/{slug}`     | Article complet (blocs) — 404 si absent/non publié |
 | GET     | `/api/v1/pages/{slug}`        | Page (seo + blocs) |
 | GET     | `/api/v1/home`                | Contenu de la home (structure fixe, `shared/homeContent.ts`) |
+| GET     | `/api/v1/project-requests/form` | Choix, bornes et ouverture du formulaire, identité légale |
+| POST    | `/api/v1/project-requests`    | Dépôt d'une demande (seule écriture publique, limitée par IP) |
 
 Réponses **non enveloppées** (`JsonResource::withoutWrapping()`) → JSON 1:1 avec
 l'interface `Article` du frontend.
@@ -83,6 +84,7 @@ docker compose exec api php artisan migrate --seed --force
 - Frontend  : http://localhost:3000
 - Admin CMS  : http://localhost:8000/admin  → `admin@epure.studio` / `password`
 - API        : http://localhost:8000/api/v1/articles
+- E-mails    : http://localhost:8025  (Mailpit, rien ne sort du poste)
 - Adminer    : http://localhost:8080  (serveur `db`, user/pass `epure`/`secret`)
 
 Le frontend n'utilise l'API que si `NUXT_PUBLIC_API_BASE` est défini (c'est le cas
@@ -93,7 +95,7 @@ dans `docker-compose.yml`). En dehors de Docker, `npm run dev` garde le contenu 
 ```
 make up | down | logs | setup
 make migrate | seed | fresh | key | admin | shell | psql
-make prod-up | prod-down | prod-migrate | prod-seed
+make prod-up | prod-down | prod-migrate | prod-seed | prod-backup
 ```
 
 ## Production
@@ -168,9 +170,35 @@ Tout passe par l'**edge** (:80). Points de vigilance prod :
   envoyer `X-Forwarded-Proto: https` et conserver `Host` ; l'edge le transmet
   (sinon il annonce son propre schéma) et Laravel génère des URL `https`.
   Régler aussi `APP_URL=https://…`. L'en-tête étant cru tel quel, ne pas exposer
-  le port de l'edge à côté du terminateur. L'IP d'origine n'est pas encore
-  suivie : à régler dans `docker/edge/` (`real_ip`) au choix de l'hébergement,
-  sinon la limitation de connexion redevient commune à tous les visiteurs.
+  le port de l'edge à côté du terminateur. L'IP du visiteur n'est
+  lue dans `X-Forwarded-For` que si la connexion vient de `EDGE_TRUSTED_PROXY` (ci-dessous) ;
+  sinon les limites de connexion et d'envoi sont communes à tous les visiteurs.
+
+### Demandes de projets
+
+`/contact` enregistre les demandes dans la base ; elles se traitent dans `/admin`. En production, le
+formulaire reste **fermé** (lien e-mail à la place) tant qu'une variable `LEGAL_*` obligatoire manque.
+
+| Variable | Rôle |
+|---|---|
+| `LEGAL_NAME`, `LEGAL_STATUS`, `LEGAL_SIRET`, `LEGAL_ADDRESS`, `LEGAL_PHONE` | éditeur, publié sur `/mentions-legales` |
+| `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | hébergeur, même page |
+| `LEGAL_VAT` | numéro de TVA, facultatif |
+| `EDGE_TRUSTED_PROXY` | **obligatoire** : adresse ou réseau (CIDR) d'où le terminateur TLS joint l'edge ; `127.0.0.1` sans terminateur |
+| `MAIL_HOST`, `MAIL_PORT` (465), `MAIL_USERNAME`, `MAIL_PASSWORD` | serveur SMTP ; sans `MAIL_HOST` ou `MAIL_FROM_ADDRESS`, aucun e-mail ne part |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | expéditeur, sur un domaine que le SMTP autorise |
+| `CONTACT_NOTIFY_TO` | destinataire des notifications, `ADMIN_EMAIL` par défaut |
+| `CONTACT_RETENTION_MONTHS` | purge après ce nombre de mois sans activité, 12 par défaut |
+
+- **IP du visiteur** : ne mettre dans `EDGE_TRUSTED_PROXY` que le terminateur. Contrôle : les journaux du service
+  `edge` doivent montrer les adresses des visiteurs, pas celle du terminateur.
+- **Purge** : le service `scheduler` la lance chaque jour. Les demandes « Acceptée », « En cours » et « Terminée » sont
+  gardées, même archivées ensuite.
+- **E-mails** : le service `worker` les envoie, avec 4 essais sur un peu plus d'une heure. L'échec se voit dans la liste. Accusés de réception : 3 par jour et par
+  adresse, 50 par jour en tout (anti-abus) ; au-delà, la demande reste enregistrée et notifiée.
+- **Sauvegarde** : les demandes ne sont pas reconstituables. `make prod-backup` écrit une archive dans `backups/` ; la
+  planifier (cron de l'hôte), la copier hors du serveur, et effacer les archives plus vieilles que la durée de
+  conservation. Elle se restaure avec `pg_restore` : l'essayer une fois sur une base vide.
 
 Ancienne installation avec le volume `backend_code` : copier **avant** de le
 supprimer ses fichiers envoyés vers le nouveau volume, et reprendre son `APP_KEY` :

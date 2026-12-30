@@ -18,7 +18,7 @@ services:
   api:
     build:
       target: prod
-    environment:
+    environment: &api_env
       APP_ENV: production
       APP_DEBUG: "false"
       APP_URL: ${APP_URL:-http://localhost}
@@ -29,9 +29,43 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL obligatoire en production}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}   # obligatoire au seed
+      # Demandes de projets (backend/README.md). Sans MAIL_HOST, aucun e-mail ; sans LEGAL_*, formulaire fermé.
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-ÉPURE}
+      CONTACT_NOTIFY_TO: ${CONTACT_NOTIFY_TO:-}
+      CONTACT_RETENTION_MONTHS: ${CONTACT_RETENTION_MONTHS:-12}
+      LEGAL_NAME: ${LEGAL_NAME:-}
+      LEGAL_STATUS: ${LEGAL_STATUS:-}
+      LEGAL_SIRET: ${LEGAL_SIRET:-}
+      LEGAL_ADDRESS: ${LEGAL_ADDRESS:-}
+      LEGAL_PHONE: ${LEGAL_PHONE:-}
+      LEGAL_VAT: ${LEGAL_VAT:-}
+      LEGAL_HOST_NAME: ${LEGAL_HOST_NAME:-}
+      LEGAL_HOST_ADDRESS: ${LEGAL_HOST_ADDRESS:-}
+      LEGAL_HOST_PHONE: ${LEGAL_HOST_PHONE:-}
     volumes: !override   # code servi par l'image ; seuls les fichiers envoyés persistent
       - backend_storage:/var/www/html/storage/app
     restart: unless-stopped
+
+  worker:
+    build:
+      target: prod
+    environment: *api_env
+    volumes: !reset []
+
+  scheduler:
+    build:
+      target: prod
+    environment: *api_env
+    volumes: !reset []
+
+  mail:
+    profiles: ["tools"]   # boîte de test : jamais en prod
+    ports: !reset []
 
   api-nginx:
     image: !reset null
@@ -78,6 +112,10 @@ services:
     volumes:
       - ./docker/edge/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./docker/edge/_proxy.inc:/etc/nginx/conf.d/_proxy.inc:ro
+      - ./docker/edge/realip.conf.template:/etc/nginx/templates/realip.conf.template:ro
+    environment:
+      # Réseau du terminateur TLS ; oublié, tous les visiteurs partageraient la même limite d'envois.
+      EDGE_TRUSTED_PROXY: ${EDGE_TRUSTED_PROXY:?EDGE_TRUSTED_PROXY obligatoire en production (127.0.0.1 sans terminateur TLS)}
     ports:
       - "80:80"
     restart: unless-stopped

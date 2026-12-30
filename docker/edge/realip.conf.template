@@ -1,0 +1,5 @@
+# Rendu au démarrage par l'image nginx (/etc/nginx/templates → conf.d).
+# Adresse réelle du visiteur, lue dans X-Forwarded-For seulement si la connexion vient du terminateur TLS.
+# 127.0.0.1 : personne n'est cru, un visiteur ne peut pas choisir son adresse.
+set_real_ip_from ${EDGE_TRUSTED_PROXY};
+real_ip_header X-Forwarded-For;
