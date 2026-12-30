@@ -10,7 +10,7 @@ defineProps<{ article: Article }>()
       <ArticleMedia :tone="article.cover.tone" :src="article.cover.src" :label="article.cover.label" ratio="16 / 10" />
     </div>
     <div class="body">
-      <span class="kicker mono">{{ article.kicker }}</span>
+      <span class="kicker mono">{{ article.category?.label ?? article.kicker }}</span>
       <h3 class="title">{{ article.title }}</h3>
       <p class="excerpt">{{ article.excerpt }}</p>
       <span class="meta mono">{{ formatDate(article.date) }} · {{ article.readingTime }} min</span>

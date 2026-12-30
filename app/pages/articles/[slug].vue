@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fetchArticle, fetchArticleList, resolveArticleApi, type Article } from '~/composables/useArticle'
+import { fetchArticle, fetchArticleList, formatDate, resolveArticleApi, type Article } from '~/composables/useArticle'
 
 /**
  * Page de lecture d'un article. Le contenu est une liste de blocs typés
@@ -45,17 +45,34 @@ const origin = await useSiteOrigin()
 const article = data.value.article
 const others = data.value.others
 
+// Liens internes : seules les prestations et études publiées sont des destinations.
+const [{ data: service }, { data: study }] = await Promise.all([
+  useServices(`article-service-${slug}`, r => r.items.filter(s => s.slug === article.service).map(s => ({ to: `/services/${s.slug}`, name: s.name }))[0] ?? null),
+  useCaseStudies(`article-study-${slug}`, r => r.items.filter(s => s.slug === article.study).map(s => ({ to: `/projets/${s.slug}`, name: s.name }))[0] ?? null),
+])
+const serviceLink = article.service === 'intelligence-artificielle'
+  ? { to: '/intelligence-artificielle', name: 'Intelligence artificielle' }
+  : service.value ?? { to: '/services', name: 'Ce que je peux faire pour vous' }
+
+const title = `${article.title} — ÉPURE`
+const description = article.description || article.excerpt
+const image = article.cover.src || `${origin}/og-image.png`
+
 useHead({
-  title: `${article.title} — ÉPURE`,
+  title,
   // Données structurées (schema.org) → rich results
   script: [{
     type: 'application/ld+json',
     innerHTML: jsonLd({
       '@type': 'Article',
       headline: article.title,
-      description: article.excerpt,
+      description,
+      image,
+      inLanguage: article.locale ?? 'fr',
+      articleSection: article.category?.label,
       datePublished: article.date,
-      author: { '@type': 'Organization', name: article.author },
+      author: { '@type': 'Person', name: article.author },
+      mainEntityOfPage: `${origin}/articles/${slug}`,
     }),
   }, {
     type: 'application/ld+json',
@@ -63,19 +80,16 @@ useHead({
   }],
 })
 useSeoMeta({
-  description: article.excerpt,
-  ogTitle: article.title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
   ogType: 'article',
+  ogImage: image,
+  twitterCard: 'summary_large_image',
   articleAuthor: [article.author],
   articlePublishedTime: article.date,
 })
-
-// Date figée en français (déterministe → pas de mismatch d'hydratation)
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
-const fmtDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return `${d} ${MONTHS[m! - 1]} ${y}`
-}
+onMounted(() => article.category && trackEvent('article-consulte', { categorie: article.category.key }))
 </script>
 
 <template>
@@ -91,6 +105,14 @@ const fmtDate = (iso: string) => {
     </header>
 
     <main class="wrap">
+      <nav class="trail mono" aria-label="Fil d’Ariane">
+        <ol>
+          <li><NuxtLink to="/">Accueil</NuxtLink></li>
+          <li><NuxtLink to="/articles">Journal</NuxtLink></li>
+          <li aria-current="page">{{ article.title }}</li>
+        </ol>
+      </nav>
+
       <article>
         <header class="hero">
           <div class="kicker mono">{{ article.kicker }}</div>
@@ -98,7 +120,7 @@ const fmtDate = (iso: string) => {
           <p class="excerpt">{{ article.excerpt }}</p>
           <div class="meta mono">
             <span>{{ article.author }}</span>
-            <span>{{ fmtDate(article.date) }}</span>
+            <span>{{ formatDate(article.date) }}</span>
             <span>{{ article.readingTime }} min de lecture</span>
           </div>
           <ArticleMedia
@@ -109,6 +131,14 @@ const fmtDate = (iso: string) => {
 
         <BlockRenderer :blocks="article.blocks" />
       </article>
+
+      <aside class="related" aria-label="Pour aller plus loin">
+        <h2 class="more-h mono">Pour aller plus loin</h2>
+        <ul class="dash" role="list">
+          <li>Prestation : <NuxtLink :to="serviceLink.to" data-cursor="Voir">{{ serviceLink.name }}</NuxtLink></li>
+          <li v-if="study">Projet : <NuxtLink :to="study.to" data-cursor="Lire">{{ study.name }}</NuxtLink></li>
+        </ul>
+      </aside>
 
       <section v-if="others.length" class="more">
         <h2 class="more-h mono">Lire ensuite</h2>
@@ -124,7 +154,11 @@ const fmtDate = (iso: string) => {
   </div>
 </template>
 
+<style scoped src="~/assets/css/fiche.css"></style>
 <style scoped>
+/* Même taille que la prose : `ch` en dépend, les colonnes s’alignent. */
+.related { max-width: 68ch; margin: var(--f6) auto 0; font-size: clamp(16px, 1.25vw, 19px); }
+.related a { color: var(--ink); text-decoration-color: var(--prime); text-underline-offset: 4px; }
 .article-page { min-height: 100vh; position: relative; }
 
 /* Voile de fondu haut (comme l'accueil) : le contenu s'efface sous la barre. */
