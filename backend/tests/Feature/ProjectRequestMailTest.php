@@ -29,7 +29,7 @@ class ProjectRequestMailTest extends TestCase
     private function deposit(string $email = 'victime@test.local'): ProjectRequest
     {
         $this->postJson('/api/v1/project-requests', [
-            'submission_id' => (string) Str::uuid(), 'elapsed_ms' => 60000, 'privacy_notice_version' => '2026-12-30',
+            'submission_id' => (string) Str::uuid(), 'privacy_notice_version' => '2026-12-30',
             'project_types' => ['application-web'], 'project_stage' => 'idee', 'description' => 'Visitez http://pirate.example',
             'customer_type' => 'individual', 'name' => 'Pirate Gagnant', 'email' => $email, 'preferred_contact' => 'email',
         ])->assertCreated();
@@ -56,6 +56,21 @@ class ProjectRequestMailTest extends TestCase
         }
         $this->assertNotNull($request->notified_at);
         $this->assertSame('Envoyés', $request->mailState());
+    }
+
+    public function test_ten_sends_of_the_same_request_notify_once(): void
+    {
+        $request = $this->deposit();
+        $body = [
+            'submission_id' => $request->submission_id, 'privacy_notice_version' => '2026-12-30', 'project_types' => ['application-web'], 'project_stage' => 'idee',
+            'description' => 'Visitez http://pirate.example', 'customer_type' => 'individual', 'name' => 'P', 'email' => 'victime@test.local', 'preferred_contact' => 'email',
+        ];
+        foreach (range(1, 9) as $i) {
+            $this->travel(1)->minutes(); // limite par visiteur
+            $this->postJson('/api/v1/project-requests', $body)->assertOk()->assertExactJson(['reference' => $request->reference]);
+        }
+        $this->assertDatabaseCount('project_requests', 1);
+        $this->assertCount(2, $this->sent());
     }
 
     public function test_an_unreachable_server_keeps_the_request_and_shows_the_failure(): void

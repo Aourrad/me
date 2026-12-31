@@ -27,7 +27,7 @@ class StoreProjectRequest extends FormRequest
 
         $rules = [
             'submission_id' => ['required', 'uuid'],
-            'elapsed_ms' => ['required', 'integer'],
+            'verification' => ['nullable', 'string', 'max:2048'],
             'privacy_notice_version' => ['required', 'date_format:Y-m-d'],
             'project_types' => ['required', 'array', 'max:20'],
             'project_types.*' => ['string', 'distinct', $option('type')],
@@ -79,7 +79,7 @@ class StoreProjectRequest extends FormRequest
     /** Champs enregistrés, slugs remplacés par leurs libellés. */
     public function attributesToStore(): array
     {
-        $data = $this->safe()->except(['submission_id', 'elapsed_ms']);
+        $data = $this->safe()->except(['submission_id', 'verification']);
         $labels = ProjectRequestOption::active()->get()->groupBy('kind')->map->pluck('label', 'slug');
 
         $data['project_types'] = array_map(fn ($slug) => $labels['type'][$slug], array_values($data['project_types']));

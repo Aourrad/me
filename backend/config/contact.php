@@ -8,6 +8,14 @@ return [
     'mail_enabled' => env('MAIL_HOST') && env('MAIL_FROM_ADDRESS'),
     'notify_to' => trim((string) env('CONTACT_NOTIFY_TO')) ?: (trim((string) env('ADMIN_EMAIL')) ?: 'admin@epure.studio'),
 
+    // Vérification anti-robots, facultative (backend/README.md). La clé publique ne sert ici qu'à contrôler les réglages.
+    'turnstile' => [
+        'enabled' => filter_var(env('TURNSTILE_ENABLED'), FILTER_VALIDATE_BOOL),
+        'site_key' => trim((string) env('TURNSTILE_SITE_KEY')),
+        'secret' => trim((string) env('TURNSTILE_SECRET_KEY')),
+        'hostnames' => array_values(array_filter(array_map('trim', explode(',', env('TURNSTILE_HOSTNAMES') ?: (string) parse_url((string) env('APP_URL'), PHP_URL_HOST))))),
+    ],
+
     // Identité légale (LCEN). Toutes obligatoires sauf `vat`.
     'legal' => [
         'name' => env('LEGAL_NAME'),
