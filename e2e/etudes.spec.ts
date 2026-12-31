@@ -75,7 +75,7 @@ test('départ depuis la fenêtre d’un projet : « Accueil » retrouve la carte
   await page.waitForTimeout(500)
   const at = await page.evaluate(() => scrollY)
   // Ouverte depuis une autre carte, puis le carrousel : c'est la carte de la fiche lue qui compte.
-  await page.locator('#projets .more').nth(1).click()
+  await page.locator('#projets .more').nth(1).evaluate((el: HTMLElement) => el.click()) // sans défiler jusqu'à elle
   await page.getByRole('button', { name: 'Projet précédent' }).click()
   await page.evaluate(() => { (window as any).__spa = true })
   await page.locator('dialog[open] .slide:not([inert]) .link').click()
@@ -87,6 +87,25 @@ test('départ depuis la fenêtre d’un projet : « Accueil » retrouve la carte
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   // Aucune page rechargée, défilement rendu.
   expect(await page.evaluate(() => [(window as any).__spa, document.documentElement.style.overflow])).toEqual([true, ''])
+})
+
+test('mobile, carte de la fiche lue hors de l’écran : elle est ramenée à l’écran au retour', async ({ page }) => {
+  list = [...shipped, sso]
+  await edge(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${SITE}/`)
+  await ready(page)
+  const more = page.locator('#projets .more')
+  await more.nth(1).evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 60, behavior: 'instant' }))
+  await expect(more.first()).not.toBeInViewport()
+  await more.nth(1).evaluate((el: HTMLElement) => el.click())
+  await page.getByRole('button', { name: 'Projet précédent' }).click()
+  await page.locator('dialog[open] .slide:not([inert]) .link').click()
+  await page.waitForURL('**/projets/identite-centralisee')
+  await page.locator('.trail a', { hasText: 'Accueil' }).click()
+  await ready(page)
+  await expect(more.first()).toBeFocused()
+  await expect(more.first()).toBeInViewport()
 })
 
 test('le fil d’Ariane ramène aux réalisations de l’accueil', async ({ page }) => {
