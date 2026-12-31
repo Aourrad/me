@@ -176,6 +176,10 @@ class TurnstileTest extends TestCase
     public function test_disabled_by_default(): void
     {
         $this->assertFalse((require config_path('contact.php'))['turnstile']['enabled']);
+        // Une faute de frappe n'ouvre pas le formulaire sans protection.
+        $_SERVER['TURNSTILE_ENABLED'] = 'ture';
+        $this->assertTrue((require config_path('contact.php'))['turnstile']['enabled']);
+        unset($_SERVER['TURNSTILE_ENABLED']);
         config(['contact.turnstile.enabled' => false]);
         $this->getJson('/api/v1/project-requests/form')->assertJson(['protection' => null]);
         $this->send(['verification' => null])->assertCreated();

@@ -23,6 +23,6 @@
 - [x] T010 [US4] Lectures lancées ensemble : `app/app.vue`, `app/pages/index.vue`, `app/composables/useHomeContent.ts` ; e2e : API bloquée sous 2 s, un appel par ressource, API lente mais correcte servie
 
 ## Phase 6: Clôture
-- [ ] T011 README, `docs/delivery/`, toutes les suites, converge, revues de code et de sécurité
+- [x] T011 README, `docs/delivery/`, toutes les suites, converge, revues de code et de sécurité
 
 **Dépendances** : T002 → T004 → T005 → T006 ; T008 → T009 ; T010 après T008. T007 en parallèle de T006. MVP : US1.

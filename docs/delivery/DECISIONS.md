@@ -1,0 +1,7 @@
+# Décisions de la campagne V4
+
+| Lot | Décision | Raison | Réversible |
+|---|---|---|---|
+| 014 | CMS configuré en panne : 503 ou liste vide, jamais la copie embarquée | une copie ignore les dépublications ; remplace le choix du lot 009 | oui |
+| 014 | Turnstile désactivé par défaut ; mal configuré, il ferme le formulaire | aucun service externe sans réglage explicite, aucun envoi non protégé en silence | oui |
+| 014 | Vitesse de saisie abandonnée comme critère | elle rejetait le remplissage automatique | oui |
