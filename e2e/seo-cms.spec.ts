@@ -9,7 +9,13 @@ const [first, ...rest] = base.projets.items
 const { detail, ...plain } = first
 const content = { ...base, projets: { ...base.projets, items: [{ ...plain, href: '/parcours' }, ...rest] }, site: { url: 'https://exemple.fr' } }
 let home: unknown = content
-let homeCalls = 0
+const LISTS: Record<string, unknown> = {
+  '/api/v1/services': JSON.parse(readFileSync('shared/services.json', 'utf8')),
+  '/api/v1/case-studies': JSON.parse(readFileSync('shared/case-studies.json', 'utf8')),
+  '/api/v1/articles': [{ slug: 'un-article' }],
+}
+let calls: string[] = []
+let delay = 0 // Infinity : l'API accepte la connexion et ne répond jamais
 let api: Server
 const servers: ChildProcess[] = []
 
@@ -21,9 +27,12 @@ async function start(port: number, env: Record<string, string>) {
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
   api = createServer((req, res) => {
-    if (req.url === '/api/v1/home') homeCalls++
-    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' })
-    res.end(JSON.stringify(req.url === '/api/v1/home' ? home : [{ slug: 'un-article' }]))
+    calls.push(req.url!)
+    if (delay === Infinity) return
+    setTimeout(() => {
+      res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' })
+      res.end(JSON.stringify(req.url === '/api/v1/home' ? home : LISTS[req.url!]))
+    }, delay)
   })
   await new Promise<void>(done => api.listen(3212, done))
   const env = { NUXT_API_INTERNAL_BASE: 'http://localhost:3212', NUXT_PUBLIC_API_BASE: 'http://localhost:3212' }
@@ -32,6 +41,7 @@ test.beforeAll(async () => {
 })
 test.afterAll(async () => {
   servers.forEach(s => s.kill())
+  api.closeAllConnections()
   await new Promise(done => api.close(done))
 })
 
@@ -45,12 +55,40 @@ test('l’adresse saisie sert partout ; un contenu rejeté par les pages l’est
   home = content
 })
 
-test('la home n’est demandée qu’une fois par page : en panne, les délais ne s’additionnent pas', async ({ request }) => {
+test('la home n’est demandée qu’une fois par page', async ({ request }) => {
   for (const path of ['/', '/parcours', '/contact', '/coulisses', '/services', '/services/application-web', '/projets/epure']) {
-    homeCalls = 0
+    calls = []
     expect((await request.get(`http://localhost:3213${path}`)).status(), path).toBe(200)
-    expect(homeCalls, path).toBe(1)
+    expect(calls.filter(u => u === '/api/v1/home'), path).toHaveLength(1)
   }
+})
+
+test('API bloquée : une seule attente de 1,5 s, un appel par ressource ; lente mais correcte : servie ; puis retour à la normale', async ({ request }) => {
+  const url = 'http://localhost:3213/'
+  const resources = ['/api/v1/articles', '/api/v1/case-studies', '/api/v1/home', '/api/v1/services']
+  const load = async (ms: number) => {
+    delay = ms
+    calls = []
+    const t0 = performance.now()
+    const res = await request.get(url)
+    expect(res.status()).toBe(200)
+    return { ms: performance.now() - t0, body: await res.text() }
+  }
+  try {
+    const blocked = await load(Infinity)
+    expect(blocked.ms).toBeGreaterThan(1400)
+    expect(blocked.ms).toBeLessThan(2300) // 3 s et plus quand les attentes se suivent
+    expect([...calls].sort()).toEqual(resources)
+    expect(blocked.body).not.toContain('/services/application-web')
+
+    const slow = await load(900)
+    expect(slow.ms).toBeLessThan(1700)
+    expect([...calls].sort()).toEqual(resources)
+    expect(slow.body).toContain('/services/application-web')
+
+    expect((await load(0)).body).toContain('https://exemple.fr/')
+  }
+  finally { delay = 0 }
 })
 
 test('les articles de l’API sont listés même quand la home vient du site', async ({ request }) => {

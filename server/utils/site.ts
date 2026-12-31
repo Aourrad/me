@@ -8,6 +8,9 @@ export function apiBase(event: H3Event): string {
   return String(cfg.apiInternalBase || cfg.public.apiBase || '')
 }
 
+/** Base de l'API des listes, `null` sans CMS : même règle que `resolveArticleApi` côté pages. */
+export const listApi = (event: H3Event) => apiBase(event) || (useRuntimeConfig(event).public.cmsEnabled ? '' : null)
+
 /** Même adresse que les pages : saisie dans l'admin, sinon celle de la requête. */
 export async function publicOrigin(event: H3Event): Promise<string> {
   const base = useRuntimeConfig(event).public.cmsEnabled ? apiBase(event) : ''

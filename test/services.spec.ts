@@ -31,9 +31,9 @@ describe('prestations', () => {
     expect(fetch).toHaveBeenCalledWith('http://api/api/v1/services', { signal: expect.any(AbortSignal), retry: 0 })
   })
 
-  it('panne ou réponse illisible : copie embarquée, qui ne fait pas foi', async () => {
+  it('panne ou réponse illisible : aucune fiche, la copie embarquée ferait réapparaître une dépubliée', async () => {
     for (const fetch of [vi.fn().mockRejectedValue(new Error('x')), vi.fn().mockResolvedValue([{ slug: 'x' }])])
-      expect(await fetchServices('', fetch)).toEqual({ items: embedded, sure: false })
+      expect(await fetchServices('', fetch)).toEqual({ items: [], sure: false })
   })
 
   it('sans API : copie embarquée, sans appel', async () => {

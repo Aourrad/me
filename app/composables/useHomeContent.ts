@@ -48,5 +48,7 @@ export function useHomeContent() {
     default: (): HomeResult => ({ content, source: 'static' }),
     // app.vue et la page la lisent toutes deux : sans cela, le serveur la redemande à chaque lecture.
     getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key],
+    // Lue en même temps par SiteHead et la page : la seconde rejoint l'appel en cours.
+    dedupe: 'defer',
   })
 }

@@ -1,6 +1,13 @@
 <script setup lang="ts">
 /** Prestations : une entrée par besoin, avec les mots du visiteur. */
-const { data } = await useServices('services', r => r.items.map(({ slug, name, title, need, lead }) => ({ slug, name, title, need, lead })))
+const event = useRequestEvent()
+const { data: list } = await useServices('services', r => ({ sure: r.sure, items: r.items.map(({ slug, name, title, need, lead }) => ({ slug, name, title, need, lead })) }))
+const data = computed(() => list.value?.items)
+// Panne : la page reste utile au visiteur, mais ne doit pas être indexée sans ses prestations.
+if (event && !list.value?.sure) {
+  setResponseStatus(event, 503)
+  useResponseHeader('retry-after').value = '300'
+}
 
 const title = `Services — ${profile.name}`
 const description = 'Site internet, application web, conseil, hébergement, accompagnement : choisissez ce qui ressemble à votre besoin.'
@@ -33,6 +40,7 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
         </NuxtLink>
       </li>
     </ul>
+    <p v-else-if="!list?.sure" class="down" role="status">La liste des prestations est momentanément indisponible. Revenez dans un instant, ou décrivez-moi votre besoin.</p>
     <p class="ai">Une question sur l’intelligence artificielle ? <NuxtLink to="/intelligence-artificielle">Voir ce qu’elle peut faire pour vous</NuxtLink></p>
     <div class="go"><NuxtLink class="cta" to="/contact" data-cursor="Écrire">Parlons de votre projet</NuxtLink></div>
   </PageShell>
@@ -46,6 +54,6 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, ogImage: `
 .need { color: var(--prime-ink); font-size: 15px; }
 .services a h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); margin: 8px 0; }
 .text { color: var(--muted); line-height: 1.6; }
-.ai { margin-top: var(--f5); }
+.ai, .down { margin-top: var(--f5); }
 .go { margin-top: var(--f6); }
 </style>

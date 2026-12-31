@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 
 // Configuration de production : CMS actif, adresse publique d'API vide (même origine), adresse interne pour le SSR.
@@ -13,6 +14,10 @@ const card = (slug: string) => ({
 })
 const SLUGS = ['du-cms', 'panne', 'lent', 'casse']
 const HOSTILE = 'Admin</script><i id="evil">'
+const LISTS: Record<string, unknown> = {
+  '/api/v1/services': JSON.parse(readFileSync('shared/services.json', 'utf8')),
+  '/api/v1/case-studies': JSON.parse(readFileSync('shared/case-studies.json', 'utf8')),
+}
 let listStatus = 200
 let published = SLUGS
 let api: Server
@@ -27,6 +32,7 @@ test.beforeAll(async () => {
     }
     const [, slug] = req.url!.match(/^\/api\/v1\/articles\/(.+)$/) ?? []
     if (req.url === '/api/v1/articles') return json(listStatus, listStatus === 200 ? published.map(card) : {})
+    if (LISTS[req.url!]) return json(200, LISTS[req.url!])
     if (slug === 'du-cms') return json(200, { ...card(slug), author: HOSTILE, description: 'Description pour les moteurs.', blocks: [{ type: 'paragraph', html: 'Corps venu du CMS.' }] })
     if (slug === 'panne') return json(500, {})
     if (slug === 'lent') return // jamais de réponse

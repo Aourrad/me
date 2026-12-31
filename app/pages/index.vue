@@ -13,6 +13,16 @@ import { EASING, LENIS, jumpDuration } from '~/utils/motion'
  * Contenu : useHomeContent (CMS Laravel/Filament, repli embarqué).
  */
 
+// Lancées avant d'attendre l'accueil : en panne, les délais ne s'additionnent pas.
+const api = resolveArticleApi()
+const lists = Promise.all([
+  useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, text: need })), true),
+  useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
+  // « Journal » au pied de page : seulement avec un article réel. Panne : pas de lien.
+  useAsyncData('home-journal-link', async () => api !== null && fetchArticleList(api, 1500).then(l => l.length > 0, () => false),
+    { getCachedData: (k, nuxtApp) => nuxtApp.payload.data[k] }),
+])
+
 const pageTitle = profile.seoTitle
 // og:image doit être une URL absolue.
 const origin = await useSiteOrigin()
@@ -135,15 +145,7 @@ function navClick(e: MouseEvent, id: string) {
 // (shared/home-content.json). La structure (ids, kickers, ordre) reste ici.
 const { data: home } = await useHomeContent()
 const c = computed(() => home.value.content)
-// Ensemble : en panne, les deux délais ne s'additionnent pas.
-const api = resolveArticleApi()
-const [{ data: services }, { data: studies }, { data: journal }] = await Promise.all([
-  useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, text: need })), true),
-  useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
-  // « Journal » au pied de page : seulement avec un article réel. Panne : pas de lien.
-  useAsyncData('home-journal-link', async () => api !== null && fetchArticleList(api, 1500).then(l => l.length > 0, () => false),
-    { getCachedData: (k, nuxtApp) => nuxtApp.payload.data[k] }),
-])
+const [{ data: services }, { data: studies }, { data: journal }] = await lists
 
 let lenis: Lenis | null = null
 let lenisRaf = 0
