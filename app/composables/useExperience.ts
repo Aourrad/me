@@ -24,9 +24,10 @@ export interface ExperienceHandle {
 export function createExperience(
   canvas: HTMLCanvasElement,
   getProgress: () => number,
-  opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void } = {},
+  opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void; /** Première image rendue. */ onReady?: () => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
+  let onReady = opts.onReady
   // Réseau neuronal (liens + pulses + halo) : visible seulement quand la page
   // le demande par setLinks (section IA, ordinateur). false le retire partout.
   const NEURAL = true
@@ -596,13 +597,14 @@ export function createExperience(
       drawn = state
     }
     renderFrame()
+    onReady?.(); onReady = undefined
     facc += dt; frames++
     if (facc >= 0.5) {
       const f = Math.round(frames / facc)
       opts.onFps?.(f)
       const was = quality
       quality = nextQuality(quality, f)
-      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality() }
+      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality(); renderFrame() } // redimensionner vide le canvas
       frames = 0; facc = 0
     }
   }
