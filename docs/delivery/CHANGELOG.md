@@ -14,3 +14,8 @@
 - Si la scène tarde plus de 150 ms, quelques points se rassemblent puis se fondent dans le nuage ; ils partent au bout de 3 s au plus.
 - Les particules sont atténuées derrière les titres et les accroches.
 - Plus d'image vide quand le moteur change de résolution.
+
+## 017 — Stack et sécurité
+- Huit familles d'outils, chacune avec une phrase « En clair » ; elles tiennent à l'écran quand la section est épinglée.
+- La page Hébergement explique onze mesures de protection et dit qui les paie.
+- Au clavier, la carte choisie reste mise en évidence même si la page défile sous la souris.
