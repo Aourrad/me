@@ -5,3 +5,5 @@
 | 014 | CMS configuré en panne : 503 ou liste vide, jamais la copie embarquée | une copie ignore les dépublications ; remplace le choix du lot 009 | oui |
 | 014 | Turnstile désactivé par défaut ; mal configuré, il ferme le formulaire | aucun service externe sans réglage explicite, aucun envoi non protégé en silence | oui |
 | 014 | Vitesse de saisie abandonnée comme critère | elle rejetait le remplissage automatique | oui |
+| 015 | Brouillon du formulaire gardé en mémoire, pas dans le stockage du navigateur | aucune donnée personnelle laissée sur l'appareil | oui |
+| 015 | Secours du retour : la section, puis le haut ; pas de position en pixels | elle devient fausse dès que la page change | oui |

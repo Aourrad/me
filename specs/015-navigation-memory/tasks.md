@@ -16,6 +16,6 @@ Chaque US : test, code, vérification, commit.
 - [x] T007 [P] [US3] `app/components/contact/ProjectForm.vue` ; `e2e/contact.spec.ts` : aller-retour, confirmation à l'actualisation, rien après l'envoi
 
 ## Phase 4: Clôture
-- [ ] T008 README, `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue de code
+- [x] T008 README, `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue de code
 
 **Dépendances** : T001 → T002 → T003, T004 → T005. T006 et T007 indépendantes. MVP : US1.
