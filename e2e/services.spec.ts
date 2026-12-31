@@ -110,6 +110,10 @@ test('publier et dépublier : liste, accueil, plan du site et fiche suivent', as
     expect(body, path).not.toContain('/services/application-web')
   }
   expect((await request.get(`${SITE}/services/application-web`, html)).status()).toBe(404)
+  // Le lien de la Stack ne mène jamais à une fiche sans mesures.
+  expect(await read('/')).toContain('infrastructure-hebergement#protection')
+  list = shipped.map(s => ({ ...s, protection: null }))
+  expect(await read('/')).not.toContain('#protection')
 })
 
 test('un texte hostile saisi dans l’admin reste du texte', async ({ page }) => {

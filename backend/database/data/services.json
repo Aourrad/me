@@ -155,7 +155,7 @@
       { "k": "Évolution", "p": "Un changement de taille ou une nouvelle fonction se décide et fait l’objet d’une estimation budgétaire à part." }
     ],
     "protection": [
-      { "k": "Nom de domaine et DNS", "p": "L’adresse de votre site, et les réglages qui la relient au bon serveur. Le domaine est ouvert à votre nom, avec un renouvellement automatique chez le fournisseur.", "scope": "inclus" },
+      { "k": "Nom de domaine et DNS", "p": "L’adresse de votre site, et les réglages qui la relient au bon serveur. Le domaine est ouvert à votre nom, avec un renouvellement automatique. Les réglages sont inclus ; le domaine lui-même est payé au fournisseur.", "scope": "inclus" },
       { "k": "Certificat HTTPS (TLS)", "p": "Il chiffre les échanges entre le navigateur et le site. Sa durée est limitée : le renouvellement est automatisé et sa date surveillée.", "scope": "inclus" },
       { "k": "Essai de restauration", "p": "Une sauvegarde jamais restaurée reste une supposition. J’en restaure une avant la mise en service ; les essais suivants relèvent de la maintenance.", "scope": "inclus" },
       { "k": "Chiffrement des sauvegardes", "p": "Les copies sont chiffrées avant d’être rangées ailleurs que sur le serveur. Volées, elles restent illisibles sans la clé.", "scope": "option" },
@@ -163,7 +163,7 @@
       { "k": "Suivi des failles connues (CVE)", "p": "Les failles publiées portent un numéro CVE. Je surveille les avis qui concernent les composants de votre site.", "scope": "option" },
       { "k": "Correctifs, par ordre d’urgence", "p": "Une faille déjà exploitée sur une partie exposée passe d’abord. Les autres attendent la mise à jour prévue. Chaque correctif est essayé avant la mise en ligne.", "scope": "option" },
       { "k": "Pare-feu web (WAF Cloudflare)", "p": "Placé devant le site, il écarte une partie des requêtes malveillantes. Il ne répare pas une faille de l’application. Son prix dépend de la formule choisie.", "scope": "tiers" },
-      { "k": "Filtrage des robots", "p": "Il freine les envois automatiques et la copie en masse, sans bloquer les moteurs de recherche. Le niveau de filtrage dépend du fournisseur et de sa formule.", "scope": "tiers" },
+      { "k": "Filtrage des robots", "p": "Il freine les envois automatiques et la copie en masse, avec un réglage qui laisse passer les moteurs de recherche connus. Le niveau de filtrage dépend du fournisseur et de sa formule.", "scope": "tiers" },
       { "k": "Accès privé (VPN)", "p": "Un passage réservé vers l’administration ou des outils internes. Utile à une équipe, rarement à un site vitrine.", "scope": "etude" },
       { "k": "Gestion des clés", "p": "Qui peut déchiffrer, où la clé est gardée, comment la remplacer ? Une clé perdue rend la sauvegarde inutilisable : sa conservation se décide avec vous.", "scope": "etude" }
     ],

@@ -84,6 +84,9 @@ publication en un clic). Garde et repli : `shared/services.ts`, copie embarquée
 La copie embarquée ne sert que sans CMS. CMS en panne : aucune fiche, `/services`, les fiches et `/sitemap.xml` répondent 503, pour
 qu'une fiche dépubliée ne réapparaisse jamais (`specs/014-contact-resilience/`). Spec : `specs/009-digital-services/`.
 
+**Protection du site** : une prestation peut porter `protection` (`k`, `p`, `scope` : `inclus`, `option`, `tiers` ou `etude`), affichée
+sous `#protection` de sa fiche. La Stack de l'accueil y mène si l'hébergement en a. Spec : `specs/017-stack-security/`.
+
 **Études de cas** : `/projets/[slug]` lit `GET /api/v1/case-studies` (page Filament « Études de cas » ; publier demande de confirmer
 le droit de montrer le projet). Garde et repli : `shared/caseStudies.ts`, copie embarquée `shared/case-studies.json` (ÉPURE), identique à
 `backend/database/data/case-studies.json`. Une carte de l'accueil y mène si son lien est `/projets/<adresse>` et l'étude publiée ;

@@ -159,6 +159,11 @@ supprimée volontairement y réapparaît. Chaque écriture (admin, import, resta
 conserve la version remplacée ; « Contenu de la home » → « Restaurer une version »
 (les 50 dernières).
 
+La Stack garde ses cartes actuelles : `content:import --replace=stack` montre leur remplacement
+(retouches comprises), `--apply` l'écrit. L'import remplit aussi les mesures de protection des
+prestations qui n'en ont jamais eu (`services.protection` à `null`) ; une liste vidée dans l'admin
+reste vide. Ne pas modifier une prestation dans l'admin pendant l'import.
+
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 
 Tout passe par l'**edge** (:80). Points de vigilance prod :

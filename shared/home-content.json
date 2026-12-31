@@ -192,7 +192,7 @@
     "items": [
       {
         "k": "VUE / NUXT / REACT",
-        "d": "Portails clients et rendu serveur de ce portfolio en Vue et Nuxt. React si votre projet l’utilise déjà.",
+        "d": "Portails clients et rendu serveur de ce portfolio en Vue et Nuxt.",
         "plain": "Construire les écrans et les interactions de votre application."
       },
       {
