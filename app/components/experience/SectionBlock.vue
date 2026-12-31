@@ -131,7 +131,12 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 .title {
   font-family: "Space Grotesk", sans-serif; font-weight: 600; letter-spacing: -.03em;
   line-height: 1.04; font-size: clamp(34px, 5.5vw, 64px); max-width: 16ch;
-  position: relative; z-index: 1; /* au-dessus du voile du chapô */
+  position: relative; width: fit-content;
+}
+/* Voile plus léger que celui du chapô : -1 le place sous tous les textes de .sec. */
+.sec:not(.inv) :is(.title, .tagline)::before {
+  --veil: color-mix(in srgb, var(--bg) 62%, transparent);
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--veil); box-shadow: 0 0 30px 14px var(--veil);
 }
 /* Masque de reveal : chaque ligne coupe ce qui déborde ; le petit padding/marge
    négatif évite de rogner les jambages (g, y…) avec la line-height serrée. */
@@ -145,7 +150,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 .al-c .title { margin-left: auto; margin-right: auto; }
 .al-r .title { margin-left: auto; }
 .tagline {
-  position: relative; z-index: 1; /* au-dessus du voile du chapô */
+  position: relative; width: fit-content;
   margin-top: var(--f4); max-width: 24ch; line-height: 1.2; color: var(--ink);
   font-family: "Space Grotesk", sans-serif; font-weight: 500; letter-spacing: -.02em; font-size: clamp(22px, 2.9vw, 36px);
 }
