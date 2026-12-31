@@ -12,7 +12,7 @@ import {
 const props = defineProps<{ form: ContactForm }>()
 const RECAP = STEPS.length
 
-// Saisie gardée d'une page à l'autre, en mémoire : remplie au démontage, donc jamais au serveur.
+// Saisie gardée d'une page à l'autre, en mémoire, de la première frappe à l'enregistrement ; jamais remplie au serveur.
 const kept = useState<{ draft: ReturnType<typeof emptyDraft>, step: number, submissionId: string, lastSent: string } | null>('contact-draft', () => null)
 const draft = reactive(kept.value?.draft ?? emptyDraft())
 const preset = useRoute().query.type
@@ -39,18 +39,14 @@ let started = !!kept.value
 onMounted(() => {
   ready.value = true
   trackEvent('formulaire-ouvert')
-  addEventListener('beforeunload', onUnload)
 })
-const pending = () => started && !reference.value
-const onUnload = (e: Event) => { if (pending()) e.preventDefault() }
-onBeforeUnmount(() => {
-  removeEventListener('beforeunload', onUnload)
-  kept.value = pending() ? { draft: { ...toRaw(draft) }, step: step.value, submissionId, lastSent } : null
-})
+const keep = () => { kept.value = { draft: { ...toRaw(draft) }, step: step.value, submissionId, lastSent } }
+onBeforeUnmount(() => { if (kept.value) keep() })
 
 function onFirstInput() {
   if (started) return
   started = true
+  keep()
   trackEvent('formulaire-debut')
 }
 
@@ -119,6 +115,7 @@ async function send() {
     if (typeof res?.reference !== 'string') throw new Error('réponse illisible')
     trackEvent('formulaire-envoye', { categorie: draft.project_types.join(',') })
     reference.value = res.reference
+    kept.value = null // même si le visiteur a déjà quitté la page
     Object.assign(draft, emptyDraft())
     await nextTick()
     root.value?.querySelector<HTMLElement>('[data-title]')?.focus()

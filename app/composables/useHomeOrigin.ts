@@ -17,6 +17,9 @@ export function useHomeOrigin(ids: string[]) {
   function describe(el: Element | null | undefined) {
     // Lien d'une fenêtre : elle s'est refermée et a rendu le focus au bouton qui l'avait ouverte.
     const link = el?.closest('dialog') ? document.activeElement : el
+    // Un ancien clic, hors de l'écran au départ, n'est pas le lien suivi.
+    const r = link?.getBoundingClientRect()
+    if (!r || r.bottom < 0 || r.top > innerHeight) return null
     const sel = link?.id ? `#${CSS.escape(link.id)}` : link?.matches('a[href]') ? `a[href="${CSS.escape(link.getAttribute('href')!)}"]` : ''
     return sel ? { sel, n: [...document.querySelectorAll(sel)].indexOf(link!) } : null
   }

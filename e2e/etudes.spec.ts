@@ -74,7 +74,9 @@ test('départ depuis la fenêtre d’un projet : « Accueil » retrouve la carte
   await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForTimeout(500)
   const at = await page.evaluate(() => scrollY)
-  await card.click()
+  // Ouverte depuis une autre carte, puis le carrousel : c'est la carte de la fiche lue qui compte.
+  await page.locator('#projets .more').nth(1).click()
+  await page.getByRole('button', { name: 'Projet précédent' }).click()
   await page.evaluate(() => { (window as any).__spa = true })
   await page.locator('dialog[open] .slide:not([inert]) .link').click()
   await page.waitForURL('**/projets/identite-centralisee')

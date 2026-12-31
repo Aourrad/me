@@ -150,6 +150,19 @@ test('double clic, molette : une seule restauration, abandonnée si le visiteur 
   expect(await y(page)).toBeGreaterThan(at + 300)
 })
 
+test('ancien clic hors de l’écran au départ : la position compte, pas ce lien', async ({ page }) => {
+  await open(page)
+  await page.locator('#quick-open').click()
+  await page.keyboard.press('Escape')
+  const top = await page.locator('#faq').evaluate(el => el.getBoundingClientRect().top + scrollY)
+  await page.evaluate(t => scrollTo({ top: t, behavior: 'instant' }), top)
+  await page.waitForTimeout(300)
+  const at = await y(page)
+  await push(page, '/articles')
+  await back(page).click()
+  await returns(page, at)
+})
+
 test('retour refusé : la demande est oubliée', async ({ page }) => {
   await open(page)
   await leave(page, '#about .about-link')

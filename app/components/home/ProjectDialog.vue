@@ -68,10 +68,15 @@ watch(request, async (r) => {
   vt.finished.finally(() => { if (dialog.value?.box) dialog.value.box.style.viewTransitionName = '' })
 })
 
+const refocus = () => document.getElementById(back ?? `projet-more-${sheets.value[current.value]?.i}`)?.focus({ preventScroll: true })
 function onClose() {
-  const id = back ?? `projet-more-${sheets.value[current.value]?.i}`
   request.value = null
-  document.getElementById(id)?.focus({ preventScroll: true })
+  refocus()
+}
+// `close` est différé : le focus va tout de suite à la carte de la fiche lue, que le retour à l'accueil retrouvera.
+function follow() {
+  dialog.value?.close()
+  refocus()
 }
 
 onMounted(() => {
@@ -100,7 +105,7 @@ onMounted(() => {
           <ul class="tools mono" aria-label="Outils">
             <li v-for="t in s.detail.tools" :key="t">{{ t }}</li>
           </ul>
-          <NuxtLink v-if="linked(s.href)" class="link mono" :to="s.href" data-cursor="Ouvrir" @click="dialog?.close()">Voir le projet →</NuxtLink>
+          <NuxtLink v-if="linked(s.href)" class="link mono" :to="s.href" data-cursor="Ouvrir" @click="follow">Voir le projet →</NuxtLink>
         </article>
       </div>
       <div v-if="sheets.length > 1" class="ctl mono">
