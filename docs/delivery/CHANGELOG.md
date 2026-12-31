@@ -9,3 +9,8 @@
 - « ← Accueil » ramène à l'endroit quitté et rend le focus au lien utilisé, même après plusieurs pages.
 - Un seul fondu de 320 ms entre les pages ; aucun en mouvement réduit.
 - Une demande commencée survit à un changement de page ; fermer l'onglet demande confirmation.
+
+## 016 — Scène 3D
+- Si la scène tarde plus de 150 ms, quelques points se rassemblent puis se fondent dans le nuage ; ils partent au bout de 3 s au plus.
+- Les particules sont atténuées derrière les titres et les accroches.
+- Plus d'image vide quand le moteur change de résolution.

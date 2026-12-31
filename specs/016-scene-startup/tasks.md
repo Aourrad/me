@@ -10,6 +10,6 @@
 
 ## Phase 3: Clôture
 - [x] T005 Mesures avant/après (LCP, CLS, JS initial ; cache froid et chaud ; réseau et processeur ralentis ; deux thèmes)
-- [ ] T006 README, `docs/delivery/`, toutes les suites, quatre tailles, converge, revue de code
+- [x] T006 README, `docs/delivery/`, toutes les suites, quatre tailles, converge, revue de code
 
 **Dépendances** : T001 → T002 → T003 → T005. T004 indépendante. MVP : phase 1.
