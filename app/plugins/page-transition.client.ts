@@ -7,6 +7,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('page:view-transition:start', (transition) => {
     current = transition
     document.documentElement.classList.add('page-vt')
+    transition.ready.catch(() => {}) // remplacée par la navigation suivante
     transition.finished.catch(() => {}).finally(() => { if (current === transition) document.documentElement.classList.remove('page-vt') })
   })
 })
