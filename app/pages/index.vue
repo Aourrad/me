@@ -495,6 +495,10 @@ provide('jumpToY', (y: number) => {
       <div class="hold">
         <SectionBlock id="stack" align="c" invert :reveal-at="4.9" cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
           <StackList :items="c.stack.items" />
+          <NuxtLink
+            v-if="services?.some(s => s.slug === 'infrastructure-hebergement')" class="link-2 mono stack-link" data-cursor="Voir"
+            to="/services/infrastructure-hebergement#protection"
+          >Protéger votre site et vos données →</NuxtLink>
         </SectionBlock>
       </div>
 
@@ -673,7 +677,7 @@ provide('jumpToY', (y: number) => {
    centrerait sinon le CTA via ses marges auto). */
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
 .hero-mark { margin-top: var(--f5); font-size: 12px; letter-spacing: .08em; line-height: 1.8; color: var(--muted); width: fit-content; background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 16px 8px color-mix(in srgb, var(--bg) 78%, transparent); }
-.about-link { margin-top: var(--f5); }
+.about-link, .stack-link { margin-top: var(--f5); }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
 /* Section IA : épinglée (SectionBlock `pin`), titre et espacements indexés sur la hauteur. */

@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { stackTool } from '../app/utils/stack'
+import home from '../shared/home-content.json'
 
-const NAMES = ['VUE / NUXT', 'LARAVEL / NODE.JS', 'KEYCLOAK', 'DOCKER / KUBERNETES', 'GITLAB CI/CD', 'ANSIBLE / TERRAFORM']
 
 describe('stackTool', () => {
   it('reconnaît chaque outil du contenu embarqué', () => {
-    expect(NAMES.map(n => stackTool(n).id)).toEqual(['front', 'back', 'auth', 'container', 'ci', 'infra'])
+    expect(home.stack.items.map(t => stackTool(t.k).id)).toEqual(['front', 'back', 'system', 'ci', 'container', 'infra', 'auth', 'edge'])
+    expect(home.stack.items.every(t => t.plain)).toBe(true)
   })
   it('donne une icône neutre à un outil inconnu', () => {
     expect(stackTool('FIGMA')).toMatchObject({ id: 'other' })
