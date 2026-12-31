@@ -12,11 +12,13 @@ import {
 const props = defineProps<{ form: ContactForm }>()
 const RECAP = STEPS.length
 
-const draft = reactive(emptyDraft())
+// Saisie gardée d'une page à l'autre, en mémoire : remplie au démontage, donc jamais au serveur.
+const kept = useState<{ draft: ReturnType<typeof emptyDraft>, step: number, submissionId: string, lastSent: string } | null>('contact-draft', () => null)
+const draft = reactive(kept.value?.draft ?? emptyDraft())
 const preset = useRoute().query.type
-if (props.form.types.some(t => t.slug === preset)) draft.project_types = [preset as string]
+if (!draft.project_types.length && props.form.types.some(t => t.slug === preset)) draft.project_types = [preset as string]
 
-const step = ref(0)
+const step = ref(kept.value?.step ?? 0)
 const errors = ref<Errors>({})
 const failure = ref('')
 const sending = ref(false)
@@ -29,14 +31,21 @@ const api = resolveApiBase()
 const siteKey = props.form.protection ? useRuntimeConfig().public.turnstileSiteKey : ''
 const token = ref('')
 const check = ref<{ restart: () => void } | null>(null)
-let submissionId = ''
-let lastSent = ''
+let submissionId = kept.value?.submissionId ?? ''
+let lastSent = kept.value?.lastSent ?? ''
 let shownAt = 0
-let started = false
+let started = !!kept.value
 
 onMounted(() => {
   ready.value = true
   trackEvent('formulaire-ouvert')
+  addEventListener('beforeunload', onUnload)
+})
+const pending = () => started && !reference.value
+const onUnload = (e: Event) => { if (pending()) e.preventDefault() }
+onBeforeUnmount(() => {
+  removeEventListener('beforeunload', onUnload)
+  kept.value = pending() ? { draft: { ...toRaw(draft) }, step: step.value, submissionId, lastSent } : null
 })
 
 function onFirstInput() {

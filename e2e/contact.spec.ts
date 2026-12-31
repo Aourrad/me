@@ -86,6 +86,31 @@ async function fillToRecap(page: Page) {
   await go(page, 'Relire ma demande', 'Relire et envoyer')
 }
 
+test('saisie gardée d’une page à l’autre, en mémoire ; quitter l’onglet demande confirmation ; plus rien après l’envoi', async ({ page }) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => { asked.push(d.type()); void d.accept() })
+  await open(page)
+  await fillToRecap(page)
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await expect(page.locator('#hero')).toBeVisible()
+  await page.locator('.hero-actions > .cta').click()
+  await expect(heading(page)).toHaveText('Relire et envoyer')
+  await expect(page.locator('.form')).toContainText('Suivre les commandes de mon atelier.')
+  expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }, location.href]))).not.toContain('atelier')
+  await page.reload()
+  expect(asked).toEqual(['beforeunload'])
+  await expect(page.locator('fieldset.all')).toBeEnabled()
+  await expect(page.getByLabel('Décrivez votre projet')).toHaveValue('')
+
+  await fillToRecap(page)
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await page.locator('.hero-actions > .cta').click()
+  await expect(page.getByLabel('Décrivez votre projet')).toHaveValue('')
+  await page.reload()
+  expect(asked).toEqual(['beforeunload'])
+})
+
 test('parcours complet : retour sans perte, récapitulatif modifiable, confirmation après enregistrement', async ({ page }) => {
   await open(page)
   await fillToRecap(page)
