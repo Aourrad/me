@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { SCOPES } from '~~/shared/services'
+
 /** Fiche d'une prestation : besoin, contenu, déroulé, coûts à prévoir, puis le formulaire avec la catégorie cochée. */
 definePageMeta({ key: route => route.fullPath })
 
@@ -58,6 +60,12 @@ onMounted(() => trackEvent('service-consulte', { categorie: service.slug }))
 
     <h2>Ce qu’il faut prévoir de votre côté</h2>
     <ul class="rows"><li v-for="(c, i) in service.costs" :key="i"><h3>{{ c.k }}</h3><p>{{ c.p }}</p></li></ul>
+
+    <template v-if="service.protection?.length">
+      <h2 id="protection">Protéger votre site et vos données</h2>
+      <p class="note">Aucun site n’est invulnérable. Ces mesures réduisent les risques et aident à repartir après un incident. L’estimation budgétaire précise celles qui sont retenues.</p>
+      <ul class="rows"><li v-for="m in service.protection" :key="m.k"><h3>{{ m.k }} <span class="scope mono">{{ SCOPES[m.scope] }}</span></h3><p>{{ m.p }}</p></li></ul>
+    </template>
 
     <template v-if="service.faq.length">
       <h2>Questions fréquentes</h2>

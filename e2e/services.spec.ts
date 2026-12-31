@@ -86,6 +86,19 @@ test('chaque fiche : texte au serveur, un H1, titre, description et données str
   expect(seen.size).toBe(shipped.length * 2)
 })
 
+test('hébergement : mesures de protection avec leur mention, depuis la Stack ; absentes ailleurs', async ({ page, request }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  await page.locator('#stack .stack-link').click()
+  await page.waitForURL('**/services/infrastructure-hebergement#protection')
+  await expect(page.locator('#protection')).toBeInViewport()
+  const rows = page.locator('#protection ~ .rows').first().locator('li')
+  await expect(rows).toHaveCount(11)
+  for (const scope of await rows.locator('.scope').allTextContents()) expect(['Inclus', 'En option', 'Facturé par un fournisseur', 'À étudier ensemble']).toContain(scope)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  expect(await (await request.get('/services/application-web')).text()).not.toContain('id="protection"')
+})
+
 test('publier et dépublier : liste, accueil, plan du site et fiche suivent', async ({ request }) => {
   const read = async (path: string) => (await request.get(`${SITE}${path}`)).text()
   expect((await request.get(`${SITE}/services/e-commerce`, html)).status()).toBe(404)

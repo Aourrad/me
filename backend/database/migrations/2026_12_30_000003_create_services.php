@@ -30,6 +30,7 @@ return new class extends Migration
         foreach (['services' => true, 'services-drafts' => false] as $file => $published) {
             $services = json_decode(file_get_contents(database_path("data/$file.json")), true, flags: JSON_THROW_ON_ERROR);
             foreach ($services as $service) {
+                unset($service['protection']); // colonne ajoutée par une migration suivante
                 DB::table('services')->insert([
                     ...array_map(fn ($v) => is_array($v) ? json_encode($v, JSON_THROW_ON_ERROR) : $v, $service),
                     'position' => $position++, 'is_published' => $published, 'created_at' => now(), 'updated_at' => now(),

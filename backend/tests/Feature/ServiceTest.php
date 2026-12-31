@@ -68,7 +68,21 @@ class ServiceTest extends TestCase
             $before = $service->only(Service::PUBLIC);
             Livewire::test(ManageServices::class)->callTableAction('edit', $service)->assertHasNoTableActionErrors();
             $this->assertEquals($before, $service->fresh()->only(Service::PUBLIC), $service->slug);
+            $this->assertSame($before['protection'] === null, $service->fresh()->protection === null, $service->slug);
         }
+    }
+
+    public function test_protection_needs_a_known_scope_and_can_be_emptied(): void
+    {
+        $this->admin();
+        $hosting = Service::firstWhere('slug', 'infrastructure-hebergement');
+        $this->assertCount(11, $hosting->protection);
+        $row = ['k' => 'Mesure', 'p' => 'Texte'];
+        Livewire::test(ManageServices::class)
+            ->callTableAction('edit', $hosting, ['protection' => [[...$row, 'scope' => null]]])->assertHasTableActionErrors();
+        $this->assertCount(11, $hosting->fresh()->protection);
+        Livewire::test(ManageServices::class)->callTableAction('edit', $hosting, ['protection' => []])->assertHasNoTableActionErrors();
+        $this->assertSame([], $hosting->fresh()->protection);
     }
 
     public function test_thin_or_incomplete_service_is_refused(): void

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Page;
+use App\Models\Service;
 use App\Support\HomeContentRules;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,13 @@ class ImportContent extends Command
             }
         }
 
+        // Nul = jamais rempli ; une liste vidée dans l'admin reste vide.
+        $protections = array_filter(array_column(json_decode(file_get_contents(database_path('data/services.json')), true, flags: JSON_THROW_ON_ERROR), 'protection', 'slug'));
+        $services = Service::whereIn('slug', array_keys($protections))->whereNull('protection')->lockForUpdate()->get();
+        foreach ($services as $service) {
+            $added[] = "services[$service->slug].protection";
+        }
+
         $this->line("Version courante : {$page->content_version}");
         if (! $added) {
             $this->info('Rien à ajouter.');
@@ -68,7 +76,12 @@ class ImportContent extends Command
             return self::SUCCESS;
         }
 
-        $page->writeSections($result, 'import');
+        if ($result != $page->sections) {
+            $page->writeSections($result, 'import');
+        }
+        foreach ($services as $service) {
+            $service->update(['protection' => $protections[$service->slug]]);
+        }
         $this->info("Contenu enregistré, version {$page->content_version}.");
 
         return self::SUCCESS;
