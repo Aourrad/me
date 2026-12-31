@@ -45,7 +45,7 @@ onMounted(() => trackEvent('etude-consultee', { etude: study.slug }))
     <template #trail>
       <nav class="trail mono" aria-label="Fil d’Ariane">
         <ol>
-          <li><NuxtLink to="/">Accueil</NuxtLink></li>
+          <li><BackHome>Accueil</BackHome></li>
           <li><NuxtLink to="/#projets">Réalisations</NuxtLink></li>
           <li aria-current="page">{{ study.name }}</li>
         </ol>

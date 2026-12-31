@@ -65,6 +65,28 @@ test('de l’accueil au formulaire : étude ouverte, prestation cochée, consult
   await expect(page.locator('input[value="creation-site-internet"]')).toBeChecked()
 })
 
+test('départ depuis la fenêtre d’un projet : « Accueil » retrouve la carte, fenêtre fermée', async ({ page }) => {
+  list = [...shipped, sso]
+  await edge(page)
+  await page.goto(`${SITE}/`)
+  await ready(page)
+  const card = page.locator('#projets .card', { hasText: home.projets.items.find((p: any) => p.href === '/projets/identite-centralisee').h }).locator('.more')
+  await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForTimeout(500)
+  const at = await page.evaluate(() => scrollY)
+  await card.click()
+  await page.evaluate(() => { (window as any).__spa = true })
+  await page.locator('dialog[open] .slide:not([inert]) .link').click()
+  await page.waitForURL('**/projets/identite-centralisee')
+  await page.locator('.trail a', { hasText: 'Accueil' }).click()
+  await ready(page)
+  await expect(card).toBeFocused()
+  expect(Math.abs(await page.evaluate(() => scrollY) - at)).toBeLessThanOrEqual(2)
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  // Aucune page rechargée, défilement rendu.
+  expect(await page.evaluate(() => [(window as any).__spa, document.documentElement.style.overflow])).toEqual([true, ''])
+})
+
 test('le fil d’Ariane ramène aux réalisations de l’accueil', async ({ page }) => {
   await page.goto('/projets/epure')
   await page.locator('.trail a', { hasText: 'Réalisations' }).click()

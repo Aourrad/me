@@ -100,7 +100,7 @@ onMounted(() => {
           <ul class="tools mono" aria-label="Outils">
             <li v-for="t in s.detail.tools" :key="t">{{ t }}</li>
           </ul>
-          <a v-if="linked(s.href)" class="link mono" :href="s.href" data-cursor="Ouvrir" @click="dialog?.close()">Voir le projet →</a>
+          <NuxtLink v-if="linked(s.href)" class="link mono" :to="s.href" data-cursor="Ouvrir" @click="dialog?.close()">Voir le projet →</NuxtLink>
         </article>
       </div>
       <div v-if="sheets.length > 1" class="ctl mono">

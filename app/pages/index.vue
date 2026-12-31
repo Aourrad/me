@@ -102,6 +102,7 @@ const sections = [
   { id: 'ia', label: 'IA' },
   { id: 'stack', label: 'Stack' },
 ]
+const { place, restore } = useHomeOrigin([...sections.map(s => s.id), 'faq'])
 // Menu : sans la Stack (détail technique, D5) ; Services et Contact mènent à d'autres pages.
 const menu = sections.filter(l => l.id !== 'stack')
 const active = ref('hero')
@@ -209,9 +210,11 @@ onMounted(() => {
         const el = document.getElementById(l.id)
         return el ? Math.min(max, Math.max(0, el.getBoundingClientRect().top + scrollY)) : max
       })
+      place()
       onProgress(scrollY)
     }
     measure()
+    restore()
     // Footer ET contenu : la hauteur des sections bouge (responsive, polices).
     const ro = new ResizeObserver(measure)
     ro.observe(ftrEl)
@@ -221,7 +224,6 @@ onMounted(() => {
     onBeforeUnmount(() => { ro.disconnect(); window.removeEventListener('resize', measure) })
   }
 
-  // Le navigateur a rejoint l'ancre de l'URL avant la marge du pied de page et l'allongement des sections.
   // Le navigateur a rejoint l'ancre de l'URL avant la marge du pied de page et l'allongement des sections.
   if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
 

@@ -38,7 +38,9 @@ app/                          # srcDir par défaut, ~ pointe ici
   composables/
     useExperience.ts          # MOTEUR 3D pur (aucune dépendance Vue), retourne { dispose, setMouseScreen, setTheme, setShift }
     storyline.ts              # scroll → sections → formes (table STORY : quelle forme sur quelle section)
+    useHomeOrigin.ts          # « ← Accueil » : mémorise l'endroit quitté (onglet), y ramène, rend le focus
     scrollScenes.ts           # boucle rAF partagée des scènes au scroll (lectures groupées, dernière mise à jour hors écran)
+  components/ui/BackHome.vue  # lien commun de retour à l'accueil (à utiliser partout à la place d'un lien vers `/`)
   assets/css/main.css         # tokens CSS, curseur, transitions de page
 server/                       # (racine) API Nitro si besoin de BFF
 shared/                       # (racine) types partagés app/serveur

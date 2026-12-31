@@ -36,7 +36,7 @@ onMounted(() => trackEvent('service-consulte', { categorie: service.slug }))
     <template #trail>
       <nav class="trail mono" aria-label="Fil d’Ariane">
         <ol>
-          <li><NuxtLink to="/">Accueil</NuxtLink></li>
+          <li><BackHome>Accueil</BackHome></li>
           <li><NuxtLink to="/services">Services</NuxtLink></li>
           <li aria-current="page">{{ service.name }}</li>
         </ol>

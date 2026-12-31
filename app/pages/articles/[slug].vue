@@ -99,7 +99,7 @@ onMounted(() => article.category && trackEvent('article-consulte', { categorie: 
     <div class="reading-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
     <header class="bar">
-      <NuxtLink class="brand mono" to="/" data-cursor="Retour">← ÉPURE</NuxtLink>
+      <BackHome class="brand mono" data-cursor="Retour" />
       <span class="bar-kicker mono">{{ article.kicker }}</span>
       <ThemeToggle />
     </header>
@@ -107,7 +107,7 @@ onMounted(() => article.category && trackEvent('article-consulte', { categorie: 
     <main class="wrap">
       <nav class="trail mono" aria-label="Fil d’Ariane">
         <ol>
-          <li><NuxtLink to="/">Accueil</NuxtLink></li>
+          <li><BackHome>Accueil</BackHome></li>
           <li><NuxtLink to="/articles">Journal</NuxtLink></li>
           <li aria-current="page">{{ article.title }}</li>
         </ol>
@@ -148,7 +148,7 @@ onMounted(() => article.category && trackEvent('article-consulte', { categorie: 
       </section>
 
       <footer class="foot">
-        <NuxtLink class="back mono" to="/" data-cursor="Retour">← Retour à l’accueil</NuxtLink>
+        <BackHome class="back mono" data-cursor="Retour">← Retour à l’accueil</BackHome>
       </footer>
     </main>
   </div>

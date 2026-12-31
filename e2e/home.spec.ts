@@ -280,7 +280,7 @@ test('parcours : atteint au clavier depuis À propos, retour à la position quit
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/parcours$/)
   await expect(page.locator('h1')).toBeVisible()
-  await expect(page.getByRole('link', { name: '← ÉPURE' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: '← Accueil' })).toHaveAttribute('href', '/')
   await page.waitForTimeout(800)
   await page.goBack()
   await mounted(page)
