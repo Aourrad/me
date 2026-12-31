@@ -5,12 +5,14 @@ export type Legal = {
   hostName: string, hostAddress: string, hostPhone: string
 }
 export type ContactForm = {
+  /** Vérification exigée à l'envoi ; absente d'une API plus ancienne. */
+  protection?: 'turnstile' | null
   open: boolean, retentionMonths: number, legal: Legal | null, limits: Record<string, number>
   types: Choice[], stages: Choice[], budgets: Choice[]
 }
 
 /** À changer avec le texte de /confidentialite : la version vue est enregistrée avec la demande. */
-export const PRIVACY_NOTICE_VERSION = '2026-12-30'
+export const PRIVACY_NOTICE_VERSION = '2026-12-31'
 
 export const NEEDS: Choice[] = [
   { slug: 'yes', label: 'Oui' }, { slug: 'no', label: 'Non' }, { slug: 'unknown', label: 'Je ne sais pas encore' },
@@ -43,6 +45,7 @@ const isChoices = (x: unknown): x is Choice[] =>
 export function isContactForm(x: unknown): x is ContactForm {
   const f = x as Partial<ContactForm> | null
   return typeof f?.open === 'boolean' && typeof f.retentionMonths === 'number'
+    && (f.protection == null || f.protection === 'turnstile')
     && (f.legal === null || (typeof f.legal === 'object' && typeof f.legal.name === 'string'))
     && typeof f.limits === 'object' && f.limits !== null && Object.values(f.limits).every(n => typeof n === 'number')
     && isChoices(f.types) && f.types.length > 0 && isChoices(f.stages) && f.stages.length > 0 && isChoices(f.budgets)

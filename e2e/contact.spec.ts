@@ -7,7 +7,7 @@ const API = 'http://localhost:3217'
 const SITE = 'http://localhost:3218'
 const LEGAL = { name: 'Nom Éditeur', status: 'Micro-entreprise', siret: '000 000 000 00000', address: '1 rue Test', phone: '01 00 00 00 00', vat: null, hostName: 'Hébergeur Test', hostAddress: '2 rue Test', hostPhone: '02 00 00 00 00' }
 const FORM = {
-  open: true, retentionMonths: 12, legal: LEGAL as typeof LEGAL | null,
+  protection: null as string | null, open: true, retentionMonths: 12, legal: LEGAL as typeof LEGAL | null,
   limits: { name: 120, email: 254, phone: 30, company: 160, description: 5000, objectives: 2000, desired_features: 3000, existing_url: 500, desired_deadline: 120, availability: 200 },
   types: [{ slug: 'creation-site-internet', label: 'Site internet' }, { slug: 'application-web', label: 'Application web' }],
   stages: [{ slug: 'idee', label: 'Une idée' }, { slug: 'a-definir', label: 'Je ne sais pas encore' }],
@@ -18,6 +18,8 @@ let reply: { status: number, body: unknown, delay?: number }
 let received: Record<string, any>[] = []
 let api: Server
 let server: ChildProcess
+let unkeyed: ChildProcess // sans clé publique Turnstile
+const UNKEYED = 'http://localhost:3228'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
@@ -36,14 +38,17 @@ test.beforeAll(async () => {
     json(404, {})
   })
   await new Promise<void>(done => api.listen(3217, done))
-  server = spawn('node', ['.output/server/index.mjs'], {
-    env: { ...process.env, PORT: '3218', NUXT_API_INTERNAL_BASE: API, NUXT_PUBLIC_API_BASE: '', NUXT_PUBLIC_CMS_ENABLED: 'true' },
+  const start = (port: string, env = {}) => spawn('node', ['.output/server/index.mjs'], {
+    env: { ...process.env, PORT: port, NUXT_API_INTERNAL_BASE: API, NUXT_PUBLIC_API_BASE: '', NUXT_PUBLIC_CMS_ENABLED: 'true', ...env },
     stdio: 'ignore',
   })
-  await expect.poll(() => fetch(`${SITE}/robots.txt`).then(r => r.ok, () => false)).toBe(true)
+  server = start('3218', { NUXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' })
+  unkeyed = start('3228')
+  for (const url of [SITE, UNKEYED]) await expect.poll(() => fetch(`${url}/robots.txt`).then(r => r.ok, () => false)).toBe(true)
 })
 test.afterAll(async () => {
   server.kill()
+  unkeyed.kill()
   api.closeAllConnections()
   await new Promise(done => api.close(done))
 })
@@ -107,7 +112,7 @@ test('parcours complet : retour sans perte, récapitulatif modifiable, confirmat
     preferred_contact: 'email', website: '', privacy_notice_version: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     submission_id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
   })
-  expect(received[0]!.elapsed_ms).toBeGreaterThan(1000)
+  expect(received[0]).not.toHaveProperty('verification')
   expect(received[0]).not.toHaveProperty('phone')
   expect(page.url()).toBe(`${SITE}/contact`) // rien de saisi dans l'adresse
 })
@@ -212,6 +217,112 @@ test('refus du serveur : retour à l’étape du champ', async ({ page }) => {
   await expect(page.getByLabel('Votre e-mail')).toBeFocused()
 })
 
+test('champ piège rempli par une extension : refus expliqué, saisie gardée, nouvel essai accepté', async ({ page }) => {
+  await open(page)
+  await fillToRecap(page)
+  await page.locator('[name=contact_ref]').evaluate((el: HTMLInputElement) => { el.value = 'x'; el.dispatchEvent(new Event('input', { bubbles: true })) })
+  reply = { status: 422, body: { code: 'blocked', message: 'x' } }
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'protection contre les robots' })).toBeVisible()
+  await expect(page.locator('.form')).toContainText('Camille Test')
+  reply = { status: 201, body: { reference: 'P-ABCD2345' } }
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received.map(r => r.website)).toEqual(['x', ''])
+  expect(received[0]!.submission_id).toBe(received[1]!.submission_id)
+})
+
+/** Script Turnstile joué localement : aucun appel ne sort. Chaque rendu ou relance donne un nouveau jeton. */
+const FAKE_TURNSTILE = `(() => {
+  let n = 0, options
+  const pass = () => setTimeout(() => window.__hold || options.callback('jeton-' + ++n), 50)
+  window.__widget = () => options
+  window.turnstile = {
+    render: (el, o) => { options = o; el.textContent = 'widget'; pass(); return 'w1' },
+    reset: () => { window.__resets = (window.__resets ?? 0) + 1; pass() },
+    remove: () => { options = undefined },
+  }
+})()`
+async function verified(page: Page, script: { ok: boolean } = { ok: true }) {
+  form = { ...FORM, protection: 'turnstile' }
+  const asked: string[] = []
+  await page.route('https://challenges.cloudflare.com/**', (route) => {
+    asked.push(route.request().url())
+    return script.ok ? route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE }) : route.abort()
+  })
+  await open(page)
+  return asked
+}
+const check = (page: Page) => page.locator('.check [role=status]')
+
+test('vérification : script demandé à la relecture seulement, jeton envoyé, renouvelé après un refus', async ({ page }) => {
+  const asked = await verified(page)
+  await page.waitForTimeout(300)
+  expect(asked).toEqual([])
+  await fillToRecap(page)
+  await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  expect(asked).toEqual(['https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'])
+  expect(await page.evaluate(() => { const o = (window as any).__widget(); return [o.sitekey, o.action, o.theme] })).toEqual(['1x00000000000000000000AA', 'project-request', 'light'])
+
+  for (const [status, code, text] of [[422, 'verification', 'a expiré ou a échoué'], [503, 'verification-unavailable', 'est indisponible']] as const) {
+    reply = { status, body: { code } }
+    await page.waitForTimeout(450)
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+    await expect(page.getByRole('alert').filter({ hasText: text })).toContainText('Votre saisie est conservée')
+    await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  }
+  reply = { status: 201, body: { reference: 'P-ABCD2345' } }
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received.map(r => r.verification)).toEqual(['jeton-1', 'jeton-2', 'jeton-3'])
+  expect(new Set(received.map(r => r.submission_id)).size).toBe(1)
+})
+
+test('vérification expirée pendant la relecture : pas d’envoi sans jeton, puis envoi avec le nouveau', async ({ page }) => {
+  await verified(page)
+  await fillToRecap(page)
+  await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  await page.evaluate(() => (window as any).__widget()['expired-callback']())
+  await expect(check(page)).toHaveText('Vérification anti-robots en cours…')
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'n’est pas terminée' })).toBeVisible()
+  expect(received).toHaveLength(0)
+  await page.evaluate(() => (window as any).__widget().callback('jeton-neuf'))
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received[0]!.verification).toBe('jeton-neuf')
+})
+
+test('script de vérification bloqué : saisie gardée, e-mail proposé, relance au clavier', async ({ page }) => {
+  const script = { ok: false }
+  await verified(page, script)
+  await fillToRecap(page)
+  await expect(check(page)).toHaveText('La vérification anti-robots n’a pas pu se faire.')
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', /^mailto:/)
+  expect(received).toHaveLength(0)
+  script.ok = true
+  await page.getByRole('button', { name: 'Relancer la vérification' }).press('Enter')
+  await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+})
+
+test('sans vérification exigée, aucun script tiers ; exigée sans clé publique, l’e-mail remplace le formulaire', async ({ page, request }) => {
+  const asked: string[] = []
+  await page.route('https://challenges.cloudflare.com/**', (route) => { asked.push(route.request().url()); return route.abort() })
+  await open(page)
+  await fillToRecap(page)
+  await expect(page.locator('.check')).toHaveCount(0)
+  expect(asked).toEqual([])
+  expect(await (await request.get(`${SITE}/confidentialite`)).text()).not.toContain('Turnstile')
+
+  form = { ...FORM, protection: 'turnstile' }
+  expect(await (await request.get(`${SITE}/confidentialite`)).text()).toContain('Turnstile')
+  await page.goto(`${UNKEYED}/contact`)
+  await expect(page.locator('.by-mail a')).toBeVisible()
+  await expect(page.locator('form')).toHaveCount(0)
+})
+
 test('budget demandé seulement si des tranches existent', async ({ page }) => {
   for (const budgets of [[], [{ slug: 'a-definir', label: 'À définir ensemble' }]]) {
     form = { ...FORM, budgets }
@@ -285,7 +396,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     page.on('pageerror', e => errors.push(e.message))
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 360, height: 640 })
-    await open(page)
+    await verified(page)
     const check = async (label: string) => {
       const found = await page.evaluate(() => {
         const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!

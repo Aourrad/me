@@ -26,14 +26,15 @@ const website = ref('') // champ piège ; `name` neutre, sinon un gestionnaire d
 const ready = ref(false)
 const root = ref<HTMLElement | null>(null)
 const api = resolveApiBase()
+const siteKey = props.form.protection ? useRuntimeConfig().public.turnstileSiteKey : ''
+const token = ref('')
+const check = ref<{ restart: () => void } | null>(null)
 let submissionId = ''
 let lastSent = ''
-let openedAt = 0
 let shownAt = 0
 let started = false
 
 onMounted(() => {
-  openedAt = performance.now()
   ready.value = true
   trackEvent('formulaire-ouvert')
 })
@@ -75,9 +76,20 @@ async function next() {
 const newId = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
   (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0]! & (15 >> (+c / 4)))).toString(16))
 
+const FAILURES: Record<string, string> = {
+  'blocked': 'L’envoi a été bloqué par la protection contre les robots, parfois à cause d’un remplissage automatique. Votre saisie est conservée : réessayez, ou écrivez-moi.',
+  'verification': 'La vérification anti-robots a expiré ou a échoué : votre demande n’est pas partie. Votre saisie est conservée : attendez la nouvelle vérification et réessayez, ou écrivez-moi.',
+  'verification-unavailable': 'La vérification anti-robots est indisponible : votre demande n’est pas partie. Votre saisie est conservée : réessayez dans un instant, ou écrivez-moi.',
+}
+
 async function send() {
-  sending.value = true
   failure.value = ''
+  if (siteKey && !token.value) {
+    await nextTick() // même message deux fois : il doit être annoncé deux fois
+    failure.value = 'La vérification anti-robots n’est pas terminée. Votre saisie est conservée : attendez un instant, relancez-la, ou écrivez-moi.'
+    return
+  }
+  sending.value = true
   const content = toPayload(draft)
   // Même contenu : même identifiant, donc pas de doublon. Contenu corrigé après un échec : nouvelle demande,
   // sinon l'API répondrait avec l'ancienne, peut-être enregistrée malgré l'échec affiché.
@@ -92,7 +104,7 @@ async function send() {
       signal: AbortSignal.timeout(15000),
       body: {
         ...content, submission_id: submissionId, website: website.value,
-        elapsed_ms: Math.round(performance.now() - openedAt), privacy_notice_version: PRIVACY_NOTICE_VERSION,
+        verification: token.value || undefined, privacy_notice_version: PRIVACY_NOTICE_VERSION,
       },
     })
     if (typeof res?.reference !== 'string') throw new Error('réponse illisible')
@@ -103,7 +115,8 @@ async function send() {
     root.value?.querySelector<HTMLElement>('[data-title]')?.focus()
   }
   catch (err) {
-    const { statusCode, data } = err as { statusCode?: number, data?: { errors?: unknown } }
+    const { statusCode, data } = err as { statusCode?: number, data?: { errors?: unknown, code?: string } }
+    check.value?.restart()
     const found = statusCode === 422 ? serverErrors(data?.errors) : {}
     const at = stepOf(found)
     if (at >= 0) {
@@ -111,10 +124,12 @@ async function send() {
       await showErrors(found)
       return
     }
-    trackEvent('formulaire-erreur', { type: statusCode === 429 ? 'limite' : 'envoi' })
+    const known = FAILURES[data?.code ?? '']
+    if (data?.code === 'blocked') website.value = ''
+    trackEvent('formulaire-erreur', { type: statusCode === 429 ? 'limite' : known ? 'robots' : 'envoi' })
     failure.value = statusCode === 429
       ? 'Trop de demandes ont été envoyées récemment. Votre saisie est conservée : réessayez plus tard, ou écrivez-moi.'
-      : 'L’envoi n’a pas abouti. Votre saisie est conservée : réessayez, ou écrivez-moi.'
+      : known ?? 'L’envoi n’a pas abouti. Votre saisie est conservée : réessayez, ou écrivez-moi.'
   }
   finally {
     sending.value = false
@@ -199,6 +214,7 @@ const recap = computed(() => {
             {{ form.retentionMonths }} mois sans activité, sauf si le projet se fait.
             <NuxtLink to="/confidentialite" target="_blank">Vos données et vos droits (nouvel onglet)</NuxtLink>
           </p>
+          <TurnstileCheck v-if="siteKey" ref="check" v-model="token" :site-key="siteKey" />
         </div>
 
         <div class="trap" aria-hidden="true">
