@@ -22,6 +22,7 @@ function fail() {
 }
 function render() {
   clearTimeout(timer)
+  if (!turnstile()) return fail() // script remplacé par un bloqueur de contenu
   if (!box.value || widget) return
   widget = turnstile()!.render(box.value, {
     'sitekey': props.siteKey, 'action': 'project-request', 'language': 'fr', 'size': 'flexible',

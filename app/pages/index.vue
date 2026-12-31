@@ -20,7 +20,7 @@ const lists = Promise.all([
   useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
   // « Journal » au pied de page : seulement avec un article réel. Panne : pas de lien.
   useAsyncData('home-journal-link', async () => api !== null && fetchArticleList(api, 1500).then(l => l.length > 0, () => false),
-    { getCachedData: (k, nuxtApp) => nuxtApp.payload.data[k] }),
+    { getCachedData: cachedUnlessEmpty }),
 ])
 
 const pageTitle = profile.seoTitle
