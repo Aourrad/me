@@ -131,13 +131,15 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
 .title {
   font-family: "Space Grotesk", sans-serif; font-weight: 600; letter-spacing: -.03em;
   line-height: 1.04; font-size: clamp(34px, 5.5vw, 64px); max-width: 16ch;
-  position: relative; width: fit-content;
+  position: relative;
 }
 /* Voile plus léger que celui du chapô : -1 le place sous tous les textes de .sec. */
 .sec:not(.inv) :is(.title, .tagline)::before {
   --veil: color-mix(in srgb, var(--bg) 62%, transparent);
   content: ""; position: absolute; inset: 0; z-index: -1; background: var(--veil); box-shadow: 0 0 30px 14px var(--veil);
 }
+.sec.anim .title::before { transition: opacity var(--dur-slow) var(--ease-out); }
+.sec.anim:not(.entered) .title::before { opacity: 0; } /* pas de voile sans texte */
 /* Masque de reveal : chaque ligne coupe ce qui déborde ; le petit padding/marge
    négatif évite de rogner les jambages (g, y…) avec la line-height serrée. */
 .title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }

@@ -3,12 +3,12 @@ import { readdirSync, statSync } from 'node:fs'
 
 // Le moteur est le seul fichier de cette taille.
 const DIR = '.output/public/_nuxt'
-const ENGINE = readdirSync(DIR).find(f => f.endsWith('.js') && statSync(`${DIR}/${f}`).size > 400_000)!
+const engine = () => readdirSync(DIR).find(f => f.endsWith('.js') && statSync(`${DIR}/${f}`).size > 400_000)!
 
 interface Seen { on: number[], off: number[] }
 const seen = (page: Page) => page.evaluate(() => (window as any).__motif as Seen)
 const mark = (page: Page, name: string) => page.evaluate(n => performance.getEntriesByName(n)[0]?.startTime ?? 0, name)
-const engineDelay = (page: Page, ms: number) => page.route(`**/${ENGINE}`, async (route) => {
+const engineDelay = (page: Page, ms: number) => page.route(`**/${engine()}`, async (route) => {
   await new Promise(r => setTimeout(r, ms))
   await route.continue().catch(() => {}) // page quittée entre-temps
 })
@@ -41,6 +41,8 @@ test('moteur lent : motif sous le contenu, retiré à la première image, pas re
   expect(await mark(page, 'scene-frame')).toBeGreaterThan(await mark(page, 'scene-context'))
 
   await page.locator('.hero-actions > .cta').click()
+  // Seuil ramené à zéro : au retour, le moteur en cache pourrait sinon le devancer.
+  await page.evaluate(() => { const native = window.setTimeout; window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => native(f, ms === 150 ? 0 : ms, ...a)) as typeof setTimeout })
   await page.getByRole('link', { name: '← Accueil' }).click()
   await expect(page.locator('canvas.gl')).toBeAttached()
   await expect.poll(() => page.evaluate(() => performance.getEntriesByName('scene-frame').length), { timeout: 15_000 }).toBe(2)
@@ -71,12 +73,14 @@ test('plus de 3 s : le motif part, la scène arrive ensuite sans lui', async ({ 
 })
 
 test('moteur introuvable : motif retiré, page utilisable', async ({ page }) => {
-  await page.route(`**/${ENGINE}`, async (route) => {
+  await page.route(`**/${engine()}`, async (route) => {
     await new Promise(r => setTimeout(r, 800))
     await route.abort()
   })
   await page.goto('/')
   await expect.poll(async () => (await seen(page)).off.length).toBe(1)
+  const { on, off } = await seen(page)
+  expect(off[0]! - on[0]!).toBeLessThan(2000) // retiré par l'échec, pas par la limite de 3 s
   await page.locator('.hero-actions > .cta').click()
   await expect(page).toHaveURL(/\/contact$/)
 })
