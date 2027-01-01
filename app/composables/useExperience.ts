@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { AMPLITUDE, DAMPING, ROTATION, TIERS, damp, followProgress, initialQuality, nextQuality } from '../utils/motion'
-import { constellations, morphSegment } from './morph'
+import { constellations, morphSegment, starField } from './morph'
 
 /**
  * Moteur de l'expérience WebGL.
@@ -24,9 +24,10 @@ export interface ExperienceHandle {
 export function createExperience(
   canvas: HTMLCanvasElement,
   getProgress: () => number,
-  opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void } = {},
+  opts: { reducedMotion?: boolean; theme?: 'dark' | 'light'; onFps?: (fps: number) => void; /** Première image rendue. */ onReady?: () => void } = {},
 ): ExperienceHandle {
   const reduce = opts.reducedMotion ?? false
+  let onReady = opts.onReady
   // Réseau neuronal (liens + pulses + halo) : visible seulement quand la page
   // le demande par setLinks (section IA, ordinateur). false le retire partout.
   const NEURAL = true
@@ -152,14 +153,7 @@ export function createExperience(
   /* ---- Champ d'étoiles lointain ---- */
   const STAR = matchMedia('(pointer:coarse)').matches ? 300 : 600
   const starGeo = new THREE.BufferGeometry()
-  const starArr = new Float32Array(STAR * 3)
-  for (let i = 0; i < STAR; i++) {
-    const r = 60 + Math.random() * 90, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1)
-    starArr[i * 3] = r * Math.sin(ph) * Math.cos(th)
-    starArr[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th)
-    starArr[i * 3 + 2] = r * Math.cos(ph) - 40
-  }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3))
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starField(STAR), 3))
   const starMat = new THREE.PointsMaterial({
     color: 0x2a4a7a, size: 0.35, transparent: true, opacity: 0.5,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
@@ -596,13 +590,14 @@ export function createExperience(
       drawn = state
     }
     renderFrame()
+    onReady?.(); onReady = undefined
     facc += dt; frames++
     if (facc >= 0.5) {
       const f = Math.round(frames / facc)
       opts.onFps?.(f)
       const was = quality
       quality = nextQuality(quality, f)
-      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality() }
+      if (quality.tier !== was.tier || quality.lite !== was.lite) { applyResolution(); applyQuality(); renderFrame() } // redimensionner vide le canvas
       frames = 0; facc = 0
     }
   }

@@ -32,7 +32,7 @@ app/                          # srcDir par défaut, ~ pointe ici
   app.vue                     # racine + <NuxtPage>
   pages/index.vue             # LA page : assemble Lenis + canvas + sections + cartes
   components/experience/
-    ExperienceCanvas.vue      # monte le moteur WebGL (client-only), relaie la souris
+    ExperienceCanvas.vue      # monte le moteur WebGL (client-only), relaie la souris ; motif si la première image tarde (150 ms à 3 s)
     CustomCursor.vue          # curseur point+anneau+coordonnées, hover via elementFromPoint
     SectionBlock.vue          # bloc de section réutilisable (reveal SplitType) → mappable CMS
   composables/

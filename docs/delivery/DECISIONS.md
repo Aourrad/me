@@ -7,3 +7,5 @@
 | 014 | Vitesse de saisie abandonnée comme critère | elle rejetait le remplissage automatique | oui |
 | 015 | Brouillon du formulaire gardé en mémoire, pas dans le stockage du navigateur | aucune donnée personnelle laissée sur l'appareil | oui |
 | 015 | Secours du retour : la section, puis le haut ; pas de position en pixels | elle devient fausse dès que la page change | oui |
+| 016 | Motif en CSS, une fois par chargement de l'onglet | ne dépend pas du moteur qu'il attend | oui |
+| 016 | Atténuation par un voile derrière le texte, moteur inchangé | technique déjà utilisée pour le chapô, aucun coût par image | oui |
