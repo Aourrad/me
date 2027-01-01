@@ -1,4 +1,4 @@
-import type { Fetcher } from '~~/shared/cmsList'
+import { list, text, type Fetcher } from '~~/shared/cmsList'
 import { fetchCaseStudies } from '~~/shared/caseStudies'
 import { fetchServices } from '~~/shared/services'
 
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     fetchCaseStudies(api, $fetch as Fetcher),
     api === null
       ? []
-      : $fetch<{ slug: string }[]>(`${api}/api/v1/articles`, { signal: AbortSignal.timeout(3000), retry: 0 }).then(l => Array.isArray(l) ? l : null, () => null),
+      : $fetch<{ slug: string }[]>(`${api}/api/v1/articles`, { signal: AbortSignal.timeout(3000), retry: 0 }).then(l => list(l, a => text(a?.slug), 0) ? l : null, () => null),
   ])
   // Une liste incomplète ferait oublier des pages publiées ; en 503, un moteur garde l'ancienne et revient.
   if (!services.sure || !studies.sure || !articles) {
