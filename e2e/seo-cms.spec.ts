@@ -55,6 +55,19 @@ test('l’adresse saisie sert partout ; un contenu rejeté par les pages l’est
   home = content
 })
 
+test('articles illisibles : plan du site en 503, jamais d’adresse inventée ; liste vide acceptée', async ({ request }) => {
+  const articles = LISTS['/api/v1/articles']
+  try {
+    for (const [list, status] of [[[{}], 503], [[null], 503], [[{ slug: '' }], 503], [{}, 503], [[], 200]] as const) {
+      LISTS['/api/v1/articles'] = list
+      const res = await request.get('http://localhost:3213/sitemap.xml')
+      expect(res.status(), JSON.stringify(list)).toBe(status)
+      expect(await res.text()).not.toContain('/articles')
+    }
+  }
+  finally { LISTS['/api/v1/articles'] = articles }
+})
+
 test('la home n’est demandée qu’une fois par page', async ({ request }) => {
   for (const path of ['/', '/parcours', '/contact', '/coulisses', '/services', '/services/application-web', '/projets/epure']) {
     calls = []
