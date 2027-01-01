@@ -48,12 +48,18 @@ export function useHomeOrigin(ids: string[]) {
   }
 
   function focus() {
-    if (!held || document.activeElement !== document.body) return
-    trigger()?.focus({ preventScroll: true })
+    if (!held) return
     const section = document.getElementById(held.section)
-    if (document.activeElement !== document.body || !section) return
-    section.tabIndex = -1
-    section.focus({ preventScroll: true })
+    const before = document.activeElement
+    if (before !== document.body && before !== section) return
+    trigger()?.focus({ preventScroll: true })
+    if (document.activeElement !== before) return
+    if (section && before !== section) {
+      section.tabIndex = -1
+      section.focus({ preventScroll: true })
+    }
+    // Lien encore masqué : la scène épinglée n'a pas fini de choisir sa fiche. Jusqu'à `release`.
+    if (trigger()) requestAnimationFrame(focus)
   }
 
   /** À appeler au montage, une fois la page mesurée. */
