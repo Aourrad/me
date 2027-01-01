@@ -17,8 +17,8 @@ Une branche par lot, `specify → clarify → plan → tasks → analyze → imp
 tâches) des lots 008 à 013 est rédigé au démarrage de chacun, sur l'état du code à ce moment-là.
 
 ## Architecture de l'information
-Menu : Accueil, À propos, Services, Réalisations, Méthode, IA, Contact. Stack : section et rail, hors menu.
-Parcours et Journal : navigation secondaire.
+Menu : Accueil, À propos, Réalisations, Méthode, IA, Stack, Contact (pied de page).
+Services, Parcours et Journal : navigation secondaire.
 
 Routes : `/`, `/services`, `/services/[slug]`, `/intelligence-artificielle`, `/projets/[slug]`, `/parcours`,
 `/articles`, `/contact`, `/mentions-legales`, `/confidentialite`.

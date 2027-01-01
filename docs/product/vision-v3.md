@@ -30,7 +30,7 @@ contacter.
 | D2 | Hub `/services` + 8 pages, publiées quand le texte est substantiel | Offre incomplète au début |
 | D3 | Pièces jointes hors V1, après mise en place d'un antivirus | Cahier des charges envoyé par e-mail entre-temps |
 | D4 | Scène IA : 6 univers ; l'exemple RAG passe sur la page IA | La home perd une démonstration technique |
-| D5 | Stack hors menu, section conservée | Moins visible pour les recruteurs |
+| D5 | Stack hors menu, section conservée (remplacée le 2027-01-01 : Stack au menu, Services en est retiré) | Moins visible pour les recruteurs |
 | D6 | Versions de contenu : commande + restauration dans Filament | Prévisualisation en terminal |
 
 ## Préalables hors code
