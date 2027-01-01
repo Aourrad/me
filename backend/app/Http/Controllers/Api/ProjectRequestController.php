@@ -8,7 +8,9 @@ use App\Jobs\SendProjectRequestMails;
 use App\Models\ProjectRequest;
 use App\Models\ProjectRequestOption;
 use App\Support\Turnstile;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 
 /** Contrat : specs/011-project-request-management/contracts/project-requests-api.md, complété par specs/014-contact-resilience. */
 class ProjectRequestController extends Controller
@@ -32,17 +34,27 @@ class ProjectRequestController extends Controller
 
     public function store(StoreProjectRequest $request): JsonResponse
     {
+        // Deux envois de la même demande partagent un jeton à usage unique : le second attend le résultat du premier.
+        try {
+            return Cache::lock('project-request:'.$request->validated('submission_id'), 30)->block(10, fn () => $this->record($request));
+        } catch (LockTimeoutException) {
+            abort(503, 'Cette demande est encore en cours d’enregistrement.');
+        }
+    }
+
+    private function record(StoreProjectRequest $request): JsonResponse
+    {
+        // Déjà enregistrée (réponse perdue, double envoi) : ni le jeton, à usage unique, ni la fermeture du formulaire n'y changent rien.
+        $known = fn () => ProjectRequest::firstWhere('submission_id', $request->validated('submission_id'));
+        if ($record = $known()) {
+            return response()->json(['reference' => $record->reference]);
+        }
+
         abort_unless($this->isOpen(), 503, 'Le formulaire est fermé.');
 
         // Une extension du navigateur peut remplir le champ piège : le refus se dit, jamais de fausse référence.
         if ($request->filled('website')) {
             return $this->refuse(422, 'blocked', 'La demande n’a pas été enregistrée : la protection contre les robots l’a bloquée.');
-        }
-
-        // Déjà enregistrée (réponse perdue, double envoi) : le jeton, à usage unique, ne servirait plus.
-        $known = fn () => ProjectRequest::firstWhere('submission_id', $request->validated('submission_id'));
-        if ($record = $known()) {
-            return response()->json(['reference' => $record->reference]);
         }
 
         if (Turnstile::enabled() && ! ($verified = Turnstile::verify((string) $request->validated('verification')))) {
