@@ -33,7 +33,7 @@
     "need": "Mes clients sont sur leur téléphone.",
     "lead": "Une application à installer, ou un site pensé pour le téléphone : je vous aide à choisir avant de développer.",
     "body": "Une application mobile n’est pas toujours la bonne réponse. Un site bien conçu pour le téléphone s’ouvre sans installation et se met à jour sans passer par un magasin d’applications. Il peut aussi s’ajouter à l’écran d’accueil.\n\nUne application installée se justifie quand l’usage est fréquent, quand elle doit fonctionner sans réseau, ou quand elle s’appuie sur des fonctions du téléphone comme les notifications ou l’appareil photo.\n\nJe commence par un prototype que vous tenez en main. On y voit en quelques minutes ce qu’une description ne montre pas : un bouton trop bas, une étape de trop, un mot mal choisi.",
-    "offers": ["Une étude pour choisir entre site mobile et application installée", "Un prototype à essayer sur votre téléphone", "La conception des écrans", "Le développement pour les deux grandes familles de téléphones", "L’aide à la publication dans les magasins d’applications"],
+    "offers": ["Une étude pour choisir entre site mobile et application installée", "Un prototype à essayer sur votre téléphone", "La conception des écrans", "Le développement pour iPhone et Android", "L’aide à la publication dans les magasins d’applications"],
     "examples": ["Un outil pour des équipes en déplacement", "Un espace client consulté chaque semaine", "Une application de réservation", "Un site existant à rendre installable"],
     "steps": [
       { "b": "Vérifier", "p": "Nous regardons si une application est nécessaire, et pour quel usage." },
@@ -44,7 +44,7 @@
     "costs": [
       { "k": "Comptes de publication", "p": "Les magasins d’applications demandent un compte payant, ouvert à votre nom." },
       { "k": "Serveur", "p": "Une application qui échange des données a besoin d’un service hébergé." },
-      { "k": "Maintenance", "p": "Les systèmes des téléphones évoluent chaque année : l’application doit suivre." }
+      { "k": "Maintenance", "p": "Les systèmes des téléphones évoluent régulièrement : l’application doit suivre." }
     ],
     "protection": [],
     "faq": [
@@ -57,8 +57,8 @@
     "name": "Identité visuelle",
     "title": "Donner une identité à votre projet",
     "need": "Je n’ai ni logo ni charte.",
-    "lead": "Un nom, un signe, des couleurs et des règles simples, pour être reconnu partout où vous apparaissez.",
-    "body": "Une identité visuelle n’est pas seulement un logo. C’est un ensemble de choix qui se répondent : des couleurs, des caractères, une façon de composer une page. Quand ces choix sont clairs, chaque nouveau document se prépare plus vite et vous ressemble.\n\nJe travaille en six temps : votre activité, votre public, plusieurs directions, des propositions, des ajustements, puis la livraison. Vous choisissez une direction avant que je détaille, pour ne pas passer du temps sur une piste qui ne vous convient pas.\n\nVous recevez des fichiers utilisables et des règles courtes. Une personne qui ne connaît pas le graphisme doit pouvoir s’en servir sans abîmer l’ensemble.",
+    "lead": "Un signe, des couleurs et des règles simples, pour être reconnu partout où vous apparaissez.",
+    "body": "Une identité visuelle n’est pas seulement un logo. C’est un ensemble de choix qui se répondent : des couleurs, des caractères, une façon de composer une page. Quand ces choix sont clairs, chaque nouveau document se prépare plus vite et vous ressemble.\n\nNous partons de votre activité et de votre public. Je présente ensuite plusieurs directions. Vous choisissez une direction avant que je détaille, pour ne pas passer du temps sur une piste qui ne vous convient pas.\n\nVous recevez des fichiers utilisables et des règles courtes. Une personne qui ne connaît pas le graphisme doit pouvoir s’en servir sans abîmer l’ensemble.",
     "offers": ["Une recherche de directions, avec des planches d’ambiance", "Un logo et ses variantes", "Une palette de couleurs lisible et contrastée", "Le choix des caractères", "Une charte courte, avec des exemples d’emploi"],
     "examples": ["Le lancement d’une activité", "Une association qui veut des supports cohérents", "Les visuels d’un site ou de réseaux sociaux", "Un modèle de présentation"],
     "steps": [
@@ -76,6 +76,6 @@
     "faq": [
       { "q": "J’ai déjà un logo. Faut-il le changer ?", "a": "Pas forcément. On peut garder le signe et construire autour les couleurs, les caractères et les règles qui manquent." }
     ],
-    "description": "Logo, couleurs, caractères et charte courte : une identité visuelle construite en six temps, avec des fichiers faciles à utiliser."
+    "description": "Logo, couleurs, caractères et charte courte : une identité visuelle construite avec vous, étape par étape, avec des fichiers faciles à utiliser."
   }
 ]

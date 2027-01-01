@@ -19,3 +19,8 @@
 - Huit familles d'outils, chacune avec une phrase « En clair » ; elles tiennent à l'écran quand la section est épinglée.
 - La page Hébergement explique onze mesures de protection et dit qui les paie.
 - Au clavier, la carte choisie reste mise en évidence même si la page défile sous la souris.
+
+## 018 — Offre et référencement
+- Le titre, la description et le premier écran s'adressent aux particuliers, aux indépendants et aux projets personnels.
+- Boutique, application mobile et identité visuelle : textes relus, toujours en brouillon.
+- Cinq articles prêts à relire, chargés à la demande et jamais publiés automatiquement.

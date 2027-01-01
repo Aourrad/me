@@ -228,8 +228,8 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   const html = plain(await (await request.get('/')).text())
   for (const text of [
     'Donnons vie à votre projet numérique.',
-    'Une idée, un besoin ou un projet à faire évoluer ?',
-    'Développement web · Applications · DevOps · IA',
+    'Vous êtes un particulier, un indépendant, ou vous portez un projet personnel ?',
+    'Un site pour être visible · Une application pour gagner du temps · Un hébergement à votre nom',
     'Comprendre votre besoin avant de choisir la technologie.',
     'Des problèmes concrets, et ce que j’ai fait.',
     'De votre besoin à la mise en service.',
@@ -237,8 +237,8 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
     'Les outils, et ce qu’ils apportent à votre projet.',
     'Une idée en tête ?',
     'Chaque projet commence par une conversation.',
-    '<title>Amirouche Ourrad — Développement full stack, DevOps et architecture logicielle</title>',
-    'content="Portails métiers, authentification centralisée et déploiement automatisé.',
+    '<title>Sites et applications sur mesure — Amirouche Ourrad</title>',
+    'content="Particulier, indépendant ou porteur d’un projet personnel :',
     '"addressRegion":"Île-de-France"',
     'https://www.linkedin.com/in/amirouche-ourrad/',
   ]) expect(html, text).toContain(text)

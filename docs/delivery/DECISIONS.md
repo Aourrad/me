@@ -12,3 +12,5 @@
 | 017 | Mesures de protection structurées, avec une mention parmi quatre | dire qui paie quoi, et pouvoir le contrôler | oui |
 | 017 | Base existante : colonne vide, remplie par l'import après simulation | ne rien publier sans relecture | oui |
 | 017 | Stack épinglée à partir de 1300 px de large | en dessous, les huit cartes ne tiennent pas à l'écran | oui |
+| 018 | Accroche et métier conservés ; introduction, repère et référencement changés | l'accroche est validée, le métier sert aux recruteurs | oui |
+| 018 | Articles chargés par une commande, sans migration | aucun contenu n'apparaît sans demande | oui |

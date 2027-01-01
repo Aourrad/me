@@ -10,9 +10,9 @@ détail technique vient en second niveau.
 |---|---|
 | Hero, H1 | « Amirouche Ourrad. » |
 | Hero, accroche | « Donnons vie à votre projet numérique. » |
-| Hero, phrase | « Une idée, un besoin ou un projet à faire évoluer ? Je vous accompagne de la première réflexion à la mise en ligne. » |
+| Hero, phrase | « Vous êtes un particulier, un indépendant, ou vous portez un projet personnel ? Je vous accompagne de l'idée à la mise en ligne, avec des mots simples. » |
 | Hero, actions | « Parlons de votre projet », « Découvrir mes services », « L'essentiel en 30 secondes » |
-| Hero, repère | « Développement web · Applications · DevOps · IA » |
+| Hero, repère | « Un site pour être visible · Une application pour gagner du temps · Un hébergement à votre nom » |
 | À propos | « Comprendre votre besoin avant de choisir la technologie. » suivi du texte fourni (onze ans de management) |
 | Réalisations | « Des problèmes concrets, et ce que j'ai fait. » |
 | Méthode | « De votre besoin à la mise en service. » |

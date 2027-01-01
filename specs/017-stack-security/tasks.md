@@ -15,6 +15,6 @@
 - [X] T008 [US3] `backend/database/migrations/` (nouvelle colonne ; l’ancienne migration des prestations ignore `protection`), `Service.php`, `ServiceResource.php`, `ImportContent.php`
 
 ## Phase 4: Clôture
-- [ ] T009 READMEs, `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue
+- [X] T009 READMEs, `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue
 
 **Dépendances** : T004 → T005 → T006 ; T005 → T007, T008. Phase 1 indépendante. MVP : phases 1 et 2.
