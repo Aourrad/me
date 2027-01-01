@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
+use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -51,5 +52,33 @@ class ArticleUploadTest extends TestCase
             ->call('create')
             ->assertHasErrors('data.title')
             ->assertHasNoErrors("data.$field");
+    }
+
+    public static function formats(): array
+    {
+        return ['jpeg' => ['jpeg'], 'png' => ['png'], 'webp' => ['webp'], 'avif' => ['avif']];
+    }
+
+    /** Les vignettes sont en WebP : GD doit lire chaque format accepté et écrire celui-là. */
+    #[DataProvider('formats')]
+    public function test_cover_is_saved_with_its_conversions(string $format): void
+    {
+        Storage::fake('public');
+        config(['admin.email' => 'admin@test.local']);
+        $this->actingAs(User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => 'x']));
+        ob_start();
+        ("image$format")(imagecreatetruecolor(40, 40));
+        $file = UploadedFile::fake()->createWithContent("x.$format", ob_get_clean());
+
+        Livewire::test(CreateArticle::class)
+            ->set('data.title', 'Essai')
+            ->set('data.slug', 'essai')
+            ->set('data.cover', [$file])
+            ->call('create')
+            ->assertHasNoErrors();
+
+        $cover = Article::sole()->getFirstMedia('cover');
+        $this->assertTrue($cover->hasGeneratedConversion('thumb'));
+        $this->assertTrue($cover->hasGeneratedConversion('hero'));
     }
 }

@@ -7,9 +7,9 @@ FROM php:8.4-fpm-alpine AS base
 
 RUN apk add --no-cache \
         libpq-dev libzip-dev icu-dev oniguruma-dev \
-        freetype-dev libjpeg-turbo-dev libpng-dev \
+        freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev libavif-dev \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-avif \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_pgsql pgsql gd zip intl bcmath opcache pcntl exif \
     && apk del .build-deps
