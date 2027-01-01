@@ -31,11 +31,11 @@ const mounted = ref(false)
 onMounted(() => { mounted.value = true })
 
 const titleEl = ref<HTMLElement | null>(null)
-const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
+const { anim, entered, shown } = useTitleReveal(titleEl, props.revealAt)
 </script>
 
 <template>
-  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin: pin && mounted, anim, entered }]">
+  <section :id="id" class="sec" :class="[`al-${align}`, { inv: invert, pin: pin && mounted, anim, entered, shown }]">
     <div class="sec-inner" :data-cursor-color="invert ? cursorColor : undefined">
       <div v-if="kicker" class="kicker mono">{{ kicker }}</div>
       <component :is="heading" ref="titleEl" class="title">{{ title }}</component>
@@ -139,7 +139,7 @@ const { anim, entered } = useTitleReveal(titleEl, props.revealAt)
   content: ""; position: absolute; inset: 0; z-index: -1; background: var(--veil); box-shadow: 0 0 30px 14px var(--veil);
 }
 .sec.anim .title::before { transition: opacity var(--dur-slow) var(--ease-out); }
-.sec.anim:not(.entered) .title::before { opacity: 0; } /* pas de voile sans texte */
+.sec.anim:not(.shown) .title::before { opacity: 0; } /* pas de voile sans texte */
 /* Masque de reveal : chaque ligne coupe ce qui déborde ; le petit padding/marge
    négatif évite de rogner les jambages (g, y…) avec la line-height serrée. */
 .title :deep(.line) { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
