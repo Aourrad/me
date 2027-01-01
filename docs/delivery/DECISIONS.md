@@ -9,3 +9,6 @@
 | 015 | Secours du retour : la section, puis le haut ; pas de position en pixels | elle devient fausse dès que la page change | oui |
 | 016 | Motif en CSS, une fois par chargement de l'onglet | ne dépend pas du moteur qu'il attend | oui |
 | 016 | Atténuation par un voile derrière le texte, moteur inchangé | technique déjà utilisée pour le chapô, aucun coût par image | oui |
+| 017 | Mesures de protection structurées, avec une mention parmi quatre | dire qui paie quoi, et pouvoir le contrôler | oui |
+| 017 | Base existante : colonne vide, remplie par l'import après simulation | ne rien publier sans relecture | oui |
+| 017 | Stack épinglée à partir de 1300 px de large | en dessous, les huit cartes ne tiennent pas à l'écran | oui |

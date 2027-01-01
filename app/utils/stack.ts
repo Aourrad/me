@@ -8,6 +8,8 @@ const TOOLS: (StackTool & { match: RegExp })[] = [
   { id: 'container', match: /docker|kubernetes|rancher/i, icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9' },
   { id: 'ci', match: /gitlab|github|ci\/cd|jenkins/i, icon: 'M20 8a8 8 0 0 0-14-2L4 8M4 3v5h5M4 16a8 8 0 0 0 14 2l2-2M20 21v-5h-5' },
   { id: 'infra', match: /ansible|terraform/i, icon: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h2M7 17h2' },
+  { id: 'edge', match: /cloudflare|dns|waf/i, icon: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5zM12 12v3' },
+  { id: 'system', match: /^rust$/i, icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4' },
 ]
 const OTHER: StackTool = { id: 'other', icon: 'M5 5h14v14H5z' }
 

@@ -113,8 +113,9 @@ const onCards = (page: Page) => page.locator('#stack .trust-i.on')
 test('Stack : descriptions sans survol ; survol, clic et clavier n’allument qu’une carte', async ({ page }) => {
   await open(page)
   await page.locator('#stack').scrollIntoViewIfNeeded()
-  await expect(page.locator('#stack .trust-d')).toHaveCount(6)
-  await expect(card(page, 'KEYCLOAK').locator('.trust-p')).toContainText('Une seule connexion pour toutes les applications.')
+  await expect(page.locator('#stack .trust-d')).toHaveCount(8)
+  await expect(page.locator('#stack .trust-p')).toHaveCount(8)
+  await expect(card(page, 'KEYCLOAK').locator('.trust-p')).toContainText('réserver certains accès à un réseau privé')
   await expect(card(page, 'KEYCLOAK').locator('.trust-d')).toBeVisible()
   const only = async (name: string) => {
     await expect(onCards(page)).toHaveCount(1)
@@ -128,7 +129,7 @@ test('Stack : descriptions sans survol ; survol, clic et clavier n’allument qu
   await only('KEYCLOAK')
   await card(page, 'VUE / NUXT').hover()
   await page.keyboard.press('Tab') // le clavier l'emporte sur le pointeur immobile
-  await only('DOCKER')
+  await only('CLOUDFLARE')
 })
 
 test('Stack : au tactile, seule la carte touchée est choisie', async ({ browser }) => {

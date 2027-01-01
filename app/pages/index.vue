@@ -16,7 +16,7 @@ import { EASING, LENIS, jumpDuration } from '~/utils/motion'
 // Lancées avant d'attendre l'accueil : en panne, les délais ne s'additionnent pas.
 const api = resolveArticleApi()
 const lists = Promise.all([
-  useServices('home-services', r => r.items.map(({ slug, name, need }) => ({ slug, name, text: need })), true),
+  useServices('home-services', r => r.items.map(({ slug, name, need, protection }) => ({ slug, name, text: need, protected: !!protection?.length })), true),
   useCaseStudies('home-studies', r => r.items.map(({ slug, name, title }) => ({ slug, name, text: title })), true),
   // « Journal » au pied de page : seulement avec un article réel. Panne : pas de lien.
   useAsyncData('home-journal-link', async () => api !== null && fetchArticleList(api, 1500).then(l => l.length > 0, () => false),
@@ -495,6 +495,10 @@ provide('jumpToY', (y: number) => {
       <div class="hold">
         <SectionBlock id="stack" align="c" invert :reveal-at="4.9" cursor-color="#6C4BFF" kicker="§05 · STACK" :title="c.stack.title">
           <StackList :items="c.stack.items" />
+          <NuxtLink
+            v-if="services?.some(s => s.slug === 'infrastructure-hebergement' && s.protected)" class="link-2 mono stack-link" data-cursor="Voir"
+            to="/services/infrastructure-hebergement#protection"
+          >Protéger votre site et vos données →</NuxtLink>
         </SectionBlock>
       </div>
 
@@ -673,19 +677,21 @@ provide('jumpToY', (y: number) => {
    centrerait sinon le CTA via ses marges auto). */
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--f4) var(--f5); margin-top: var(--f6); }
 .hero-mark { margin-top: var(--f5); font-size: 12px; letter-spacing: .08em; line-height: 1.8; color: var(--muted); width: fit-content; background: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 0 16px 8px color-mix(in srgb, var(--bg) 78%, transparent); }
-.about-link { margin-top: var(--f5); }
+.about-link, .stack-link { margin-top: var(--f5); }
+/* Posé sur le panneau, pas sur la scène : ni voile, ni gris de page. */
+.stack-link { display: inline-block; background: none; box-shadow: none; }
 .parrow.lg { width: 14px; height: 14px; } .parrow.lg path { stroke: #060810; }
 
 /* Section IA : épinglée (SectionBlock `pin`), titre et espacements indexés sur la hauteur. */
 #ia :deep(.kicker) { margin-bottom: clamp(8px, 1.6vh, 21px); }
-#ia :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 28ch; }
+#ia :deep(.title), #stack :deep(.title) { font-size: clamp(26px, min(4.6vw, 6.4vh), 56px); max-width: 28ch; }
 #ia :deep(.lead) { margin-top: clamp(8px, 1.4vh, 21px); }
 /* Écran bas : l’intro cède sa place à la scène. */
 @media (min-width: 861px) and (max-height: 860px) { #ia :deep(.lead) { display: none; } }
 /* Dernière section : hauteur supplémentaire + contenu sticky → la Stack reste
    affichée pendant ~60vh de scroll avant que le footer ne se dévoile. */
 /* Épinglée seulement si les cartes tiennent dans l'écran ; ailleurs, défilement ordinaire. */
-@media (min-width: 1024px) and (min-height: 900px) {
+@media (min-width: 1300px) and (min-height: 900px) {
   .hold { padding-bottom: 60vh; padding-bottom: 60svh; }
   .hold > .sec { position: sticky; top: 0; }
 }

@@ -188,37 +188,47 @@
     ]
   },
   "stack": {
-    "title": "Les outils que j’utilise.",
+    "title": "Les outils, et ce qu’ils apportent à votre projet.",
     "items": [
       {
-        "k": "VUE / NUXT",
-        "d": "Interfaces de portails clients et rendu serveur de ce portfolio.",
-        "plain": "Les écrans que vous voyez et sur lesquels vous cliquez."
+        "k": "VUE / NUXT / REACT",
+        "d": "Portails clients et rendu serveur de ce portfolio en Vue et Nuxt.",
+        "plain": "Construire les écrans et les interactions de votre application."
       },
       {
         "k": "LARAVEL / NODE.JS",
         "d": "Applications métiers et API.",
-        "plain": "La partie invisible qui enregistre et renvoie les informations."
+        "plain": "Relier vos écrans aux données et aux services dont vous avez besoin."
       },
       {
-        "k": "KEYCLOAK",
-        "d": "Authentification commune à plusieurs services.",
-        "plain": "Une seule connexion pour toutes les applications."
+        "k": "RUST",
+        "d": "Un langage rapide et strict, à réserver aux besoins que les outils habituels couvrent mal.",
+        "plain": "Développer des outils ou des composants pour les traitements exigeants."
+      },
+      {
+        "k": "GITHUB / GITLAB CI/CD",
+        "d": "Vérifications et déploiements automatisés.",
+        "plain": "Suivre les versions du code et automatiser les vérifications avant publication."
       },
       {
         "k": "DOCKER / KUBERNETES",
         "d": "Conteneurisation et déploiement avec Rancher.",
-        "plain": "Chaque application voyage avec tout ce qu’il lui faut, et tourne pareil partout."
-      },
-      {
-        "k": "GITLAB CI/CD",
-        "d": "Vérifications et déploiements automatisés.",
-        "plain": "Chaque modification est vérifiée avant d’être mise en ligne."
+        "plain": "Déployer une application dans un environnement reproductible et adapté à sa charge."
       },
       {
         "k": "ANSIBLE / TERRAFORM",
         "d": "Configuration et provisionnement des environnements.",
-        "plain": "Les serveurs sont configurés à partir d’une recette écrite."
+        "plain": "Décrire la configuration pour pouvoir reconstruire l’infrastructure."
+      },
+      {
+        "k": "KEYCLOAK / VPN",
+        "d": "Deux rôles distincts : Keycloak vérifie qui se connecte, le VPN ouvre un passage privé vers un réseau.",
+        "plain": "Gérer les connexions et réserver certains accès à un réseau privé."
+      },
+      {
+        "k": "CLOUDFLARE / DNS / WAF",
+        "d": "Le DNS dirige le domaine vers le site. Le WAF est un pare-feu pour le web. Cloudflare propose les deux.",
+        "plain": "Relier le domaine au site et filtrer une partie du trafic indésirable."
       }
     ]
   },

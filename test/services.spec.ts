@@ -25,6 +25,14 @@ describe('prestations', () => {
     for (const bad of [null, {}, [null], '<html>']) expect(isServiceList(bad)).toBe(false)
   })
 
+  it('mesures de protection : absentes ou nulles acceptées, mention inconnue refusée', () => {
+    const m = { k: 'x', p: 'y', scope: 'inclus' }
+    for (const ok of [undefined, null, [], [m]]) expect(isServiceList([{ ...first, protection: ok }])).toBe(true)
+    for (const bad of [{}, [null], [{ ...m, p: '' }], [{ ...m, scope: 'gratuit' }], [{ ...m, scope: 'toString' }]])
+      expect(isServiceList([{ ...first, protection: bad }]), JSON.stringify(bad)).toBe(false)
+    expect(embedded.map(s => s.protection.length)).toEqual([0, 0, 0, 11, 0])
+  })
+
   it('API valide : sa liste fait foi, même vide', async () => {
     const fetch = vi.fn().mockResolvedValue([])
     expect(await fetchServices('http://api', fetch)).toEqual({ items: [], sure: true })

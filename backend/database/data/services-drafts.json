@@ -20,6 +20,7 @@
       { "k": "Maintenance", "p": "Une boutique doit rester à jour : elle traite des commandes et des données de clients." },
       { "k": "Obligations légales", "p": "Conditions de vente, rétractation, facturation : à faire valider par un professionnel du droit." }
     ],
+    "protection": [],
     "faq": [
       { "q": "Puis-je commencer avec quelques produits ?", "a": "Oui. C’est même une bonne façon de vérifier la préparation et la livraison avant d’élargir le catalogue." }
     ],
@@ -45,6 +46,7 @@
       { "k": "Serveur", "p": "Une application qui échange des données a besoin d’un service hébergé." },
       { "k": "Maintenance", "p": "Les systèmes des téléphones évoluent chaque année : l’application doit suivre." }
     ],
+    "protection": [],
     "faq": [
       { "q": "Mon application sera-t-elle acceptée par les magasins ?", "a": "La décision leur appartient. Je prépare le dossier selon leurs règles et je traite leurs demandes de correction." }
     ],
@@ -70,6 +72,7 @@
       { "k": "Dépôt de marque", "p": "La vérification et le dépôt d’un nom se font auprès de l’organisme compétent, à votre charge." },
       { "k": "Impression", "p": "Cartes, affiches ou enseignes sont à commander chez un imprimeur." }
     ],
+    "protection": [],
     "faq": [
       { "q": "J’ai déjà un logo. Faut-il le changer ?", "a": "Pas forcément. On peut garder le signe et construire autour les couleurs, les caractères et les règles qui manquent." }
     ],

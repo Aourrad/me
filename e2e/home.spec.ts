@@ -234,7 +234,7 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
     'Des problèmes concrets, et ce que j’ai fait.',
     'De votre besoin à la mise en service.',
     'Et si l’intelligence artificielle vous faisait gagner du temps ?',
-    'Les outils que j’utilise.',
+    'Les outils, et ce qu’ils apportent à votre projet.',
     'Une idée en tête ?',
     'Chaque projet commence par une conversation.',
     '<title>Amirouche Ourrad — Développement full stack, DevOps et architecture logicielle</title>',

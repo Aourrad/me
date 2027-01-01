@@ -9,7 +9,7 @@ const focused = ref<number | null>(null)
 const selected = ref<number | null>(null)
 // Le survol, puis le focus, puis le choix : en sortir restaure le niveau suivant.
 const current = computed(() => hovered.value ?? focused.value ?? selected.value)
-// Le clavier reprend la main sur un pointeur resté posé sur une autre carte.
+// Le clavier reprend la main sur un pointeur immobile ; `mousemove` et non `mouseenter`, que le défilement déclenche.
 const onFocus = (i: number) => { focused.value = i; hovered.value = null }
 </script>
 
@@ -17,7 +17,7 @@ const onFocus = (i: number) => { focused.value = i; hovered.value = null }
   <ul class="trust">
     <li
       v-for="(t, i) in items" :key="t.k" class="trust-i" :class="{ on: current === i }"
-      data-enter :style="{ '--i': i + 1 }" @mouseenter="hovered = i" @mouseleave="hovered = null"
+      data-enter :style="{ '--i': i + 1 }" @mousemove="hovered = i" @mouseleave="hovered = null"
     >
       <button type="button" class="trust-b" :aria-pressed="selected === i" @focus="onFocus(i)" @blur="focused = null" @click="selected = i">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="tools[i]!.icon" /></svg>
@@ -31,7 +31,7 @@ const onFocus = (i: number) => { focused.value = i; hovered.value = null }
 
 <style scoped>
 .trust {
-  list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: var(--f4); margin-top: var(--f5); text-align: left; width: 100%;
   --trust-ink: var(--panel-ink, var(--ink)); --trust-muted: var(--panel-trust, var(--muted));
   --trust-accent: var(--panel-accent, var(--prime-ink));

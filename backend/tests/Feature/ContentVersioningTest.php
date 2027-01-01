@@ -6,6 +6,7 @@ use App\Filament\Pages\HomeContent;
 use App\Models\Article;
 use App\Models\ContentRevision;
 use App\Models\Page;
+use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\HomeContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -101,6 +102,35 @@ class ContentVersioningTest extends TestCase
         $this->artisan('content:import', ['--replace' => ['ia'], '--apply' => true])->assertSuccessful();
         $this->assertEquals([...$old, 'ia' => $this->source['ia']], $page->refresh()->sections);
         $this->assertEquals($old, ContentRevision::sole()->sections);
+    }
+
+    public function test_import_shows_then_fills_only_untouched_protection(): void
+    {
+        $page = $this->home($this->source);
+        $hosting = Service::firstWhere('slug', 'infrastructure-hebergement');
+        $shipped = $hosting->protection;
+        $hosting->update(['protection' => null]); // site en service avant ce champ
+
+        $this->artisan('content:import')->expectsOutputToContain('services[infrastructure-hebergement].protection')->assertSuccessful();
+        $this->assertNull($hosting->refresh()->protection);
+
+        $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
+        $this->assertEquals($shipped, $hosting->refresh()->protection);
+        $this->assertSame([1, 0], [$page->refresh()->content_version, ContentRevision::count()]);
+
+        $hosting->update(['protection' => []]);
+        $this->artisan('content:import', ['--apply' => true])->assertSuccessful();
+        $this->assertSame([], $hosting->refresh()->protection);
+    }
+
+    public function test_protection_column_stays_empty_on_a_running_site(): void
+    {
+        $this->home($this->source);
+        $migration = require database_path('migrations/2026_12_31_000001_add_protection_to_services.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame(0, Service::whereNotNull('protection')->count());
     }
 
     public function test_import_never_gives_a_detail_to_another_project(): void

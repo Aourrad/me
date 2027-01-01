@@ -17,7 +17,7 @@ détail technique vient en second niveau.
 | Réalisations | « Des problèmes concrets, et ce que j'ai fait. » |
 | Méthode | « De votre besoin à la mise en service. » |
 | IA | « Et si l'intelligence artificielle vous faisait gagner du temps ? » |
-| Stack | « Les outils que j'utilise. » |
+| Stack | « Les outils, et ce qu'ils apportent à votre projet. » |
 | Footer | « Une idée en tête ? » puis : « Chaque projet commence par une conversation. Expliquez-moi ce que vous aimeriez réaliser. » |
 
 Longueurs imposées par le contrat : titre 120, introduction 400, carte 80 (titre) et 300 (texte). Les scènes

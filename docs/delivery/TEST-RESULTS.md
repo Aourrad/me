@@ -8,6 +8,7 @@ Poste de développement sans GPU, partagé avec d'autres projets : les tests de 
 | 014 | ok | 180/180 | 209 | 193/200 ; les 7 échecs (défilement) passent isolément |
 | 015 | ok | 182/182 | non concerné | 208/224 ; les 8 échecs et les 8 tests non lancés passent ensuite (16/16) |
 | 016 | ok | 182/182 | non concerné | 231/232 ; `motion:130`, chronométré, passe isolément et échoue aussi sur `main` sous charge |
+| 017 | ok | 183/183 | 210/212 puis les deux classes corrigées passent ; suite complète à rejouer | 228/233 ; les 5 échecs (défilement, machine chargée) passent isolément |
 
 014, mesure locale : accueil avec API bloquée 1,53 s (3,06 s relevées par l'audit), un appel par ressource.
 Non vérifié en 014 : service Turnstile réel, e-mail réel.

@@ -6,6 +6,7 @@ use App\Filament\Resources\ServiceResource\Pages;
 use App\Models\Service;
 use Filament\Forms;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -45,6 +46,11 @@ class ServiceResource extends Resource
                 self::texts('examples', 'Exemples'),
                 self::pairs('steps', 'Déroulé', 'b', 'Étape', 'p', 'Texte')->minItems(1),
                 self::pairs('costs', 'Coûts à prévoir', 'k', 'Poste', 'p', 'Texte')->minItems(1),
+                self::pairs('protection', 'Mesures de protection', 'k', 'Mesure', 'p', 'Explication',
+                    Select::make('scope')->label('Mention')->options(Service::SCOPES)->required()->native(false))->maxItems(12)
+                    // Jamais remplies : reste nul, `content:import` peut encore les proposer.
+                    ->mutateDehydratedStateUsing(fn (?array $state, ?Service $record) => $state || $record?->protection !== null ? array_values($state ?? []) : null)
+                    ->helperText('Facultatif. Affiché sous « Protéger votre site et vos données ».'),
                 self::pairs('faq', 'Questions', 'q', 'Question', 'a', 'Réponse'),
             ]),
             Forms\Components\Section::make('Moteurs de recherche')->schema([
@@ -59,13 +65,14 @@ class ServiceResource extends Resource
             ->simple(TextInput::make('text')->required()->maxLength(160));
     }
 
-    private static function pairs(string $name, string $label, string $head, string $headLabel, string $text, string $textLabel): Repeater
+    private static function pairs(string $name, string $label, string $head, string $headLabel, string $text, string $textLabel, Select ...$more): Repeater
     {
         return Repeater::make($name)->label($label)->maxItems(8)->defaultItems(0)->collapsible()
             ->itemLabel(fn (array $state) => $state[$head] ?? null)
             ->schema([
                 TextInput::make($head)->label($headLabel)->required()->maxLength(140),
                 Textarea::make($text)->label($textLabel)->required()->maxLength(500)->rows(2),
+                ...$more,
             ]);
     }
 
