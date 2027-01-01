@@ -12,7 +12,7 @@ const year = new Date().getFullYear()
 
 // `revealed` passe à true quand le footer commence à se dévoiler (piloté par la
 // page selon le scroll) → déclenche l'animation d'entrée du wordmark UNE fois.
-// `nav` : sections de la page (mêmes ids que le menu), fournies par la page.
+// `nav` : sections de la page, fournies par la page.
 const props = defineProps<{
   revealed?: boolean
   nav: { id: string, label: string }[]

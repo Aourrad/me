@@ -56,14 +56,29 @@ test('coulisses : colophon, provenance et code source, liés depuis le pied de p
   await expect(page.locator('h1')).toHaveText('Sous le capot')
 })
 
-test('menu : Contact mène au formulaire, Services aux prestations, Stack absente mais gardée au rail et au clavier', async ({ page }) => {
-  await page.goto('/')
-  await mounted(page)
-  await expect(page.locator('.nav a')).toHaveText(['Accueil', 'À propos', 'Services', 'Réalisations', 'Méthode', 'IA', 'Contact'])
-  await expect(page.locator('.rail a')).toHaveCount(6)
-  await page.locator('.nav a', { hasText: 'Contact' }).click()
-  await expect(page).toHaveURL(/\/contact$/)
-})
+for (const [label, width, menu] of [['ordinateur', 1280, '.nav'], ['mobile', 390, '.nav-sheet']] as const) {
+  test(`menu (${label}) : Stack mène à sa section, Contact au pied de page`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await mounted(page)
+    await expect(page.locator('.rail a')).toHaveCount(6)
+    const links = page.locator(`${menu} a`)
+    await expect(links).toHaveText(['Accueil', 'À propos', 'Réalisations', 'Méthode', 'IA', 'Stack', 'Contact'])
+    const go = async (name: string) => {
+      if (label === 'mobile') await page.locator('.nav-toggle').click()
+      await links.filter({ hasText: name }).click()
+    }
+    await go('Stack')
+    await expect.poll(() => page.locator('#stack').evaluate(el => Math.abs(el.getBoundingClientRect().top)), { timeout: 10000 }).toBeLessThan(3)
+    await go('Contact')
+    // Réellement visible : le contenu peut recouvrir le pied de page.
+    await expect.poll(() => page.locator('.ftr-mail').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return !!document.elementFromPoint(r.left + 5, r.top + r.height / 2)?.closest('.ftr-mail')
+    }), { timeout: 10000 }).toBe(true)
+    await expect(page).toHaveURL(/:\d+\/(#contact)?$/)
+  })
+}
 
 for (const width of [761, 860, 1024]) {
   test(`menu à ${width} px : une ligne, sans toucher la bascule de thème`, async ({ page }) => {

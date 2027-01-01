@@ -103,8 +103,8 @@ const sections = [
   { id: 'stack', label: 'Stack' },
 ]
 const { place, restore } = useHomeOrigin([...sections.map(s => s.id), 'faq'])
-// Menu : sans la Stack (détail technique, D5) ; Services et Contact mènent à d'autres pages.
-const menu = sections.filter(l => l.id !== 'stack')
+// Le contact est le pied de page : dans le menu, mais hors scroll-spy et clavier.
+const menu = [...sections, { id: 'contact', label: 'Contact' }]
 const active = ref('hero')
 // Menu mobile plein écran (A6)
 const menuOpen = ref(false)
@@ -392,14 +392,11 @@ provide('jumpToY', (y: number) => {
     <div class="scroll-bar" aria-hidden="true"><span :style="{ transform: `scaleX(${progress})` }" /></div>
 
     <nav class="nav mono" :class="{ gone: navHidden }" :inert="navHidden">
-      <template v-for="l in menu" :key="l.id">
-        <a
-          :href="`#${l.id}`" :class="{ active: active === l.id }"
-          data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
-        >{{ l.label }}</a>
-        <NuxtLink v-if="l.id === 'about'" to="/services" data-cursor="Voir">Services</NuxtLink>
-      </template>
-      <NuxtLink to="/contact" data-cursor="Écrire">Contact</NuxtLink>
+      <a
+        v-for="l in menu" :key="l.id"
+        :href="`#${l.id}`" :class="{ active: active === l.id }"
+        data-cursor="Aller" @click="scrollToSection($event, `#${l.id}`)"
+      >{{ l.label }}</a>
     </nav>
 
     <!-- Bascule de thème clair / sombre (switch carré, zéro border-radius) -->
@@ -425,14 +422,10 @@ provide('jumpToY', (y: number) => {
       :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen"
     ><span /><span /></button>
     <nav ref="sheetEl" class="nav-sheet mono" :class="{ open: menuOpen }" :inert="!menuOpen" aria-label="Navigation mobile">
-      <template v-for="l in menu" :key="`m-${l.id}`">
-        <a :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)">{{ l.label }}</a>
-        <NuxtLink v-if="l.id === 'about'" to="/services" @click="menuOpen = false">Services</NuxtLink>
-      </template>
-      <NuxtLink to="/contact" @click="menuOpen = false">Contact</NuxtLink>
+      <a v-for="l in menu" :key="`m-${l.id}`" :href="`#${l.id}`" :class="{ active: active === l.id }" @click="navClick($event, l.id)">{{ l.label }}</a>
     </nav>
 
-    <!-- Rail latéral : toutes les sections, Stack comprise (aria-hidden), points carrés
+    <!-- Rail latéral : toutes les sections (aria-hidden), points carrés
          synchronisés au scroll-spy, clic = scroll fluide. Masqué en mobile. -->
     <aside class="rail" :class="{ gone: navHidden }" :inert="navHidden" aria-hidden="true">
       <a
@@ -515,7 +508,7 @@ provide('jumpToY', (y: number) => {
     </div>
 
     <SiteFooter
-      :revealed="footerRevealed" :nav="menu"
+      :revealed="footerRevealed" :nav="sections"
       :ask="c.footer" :source="home.source" :journal="journal"
     />
   </div>
