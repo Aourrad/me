@@ -13,6 +13,9 @@ class Article extends Model implements HasMedia
 {
     use InteractsWithMedia;
 
+    /** Sans SVG : il peut porter du script, servi depuis l'origine de l'admin. */
+    public const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
     /** Catégories du Journal (docs/product/editorial-strategy.md) ; la clé part aussi à la mesure. */
     public const CATEGORIES = [
         'site-internet' => 'Site internet',
@@ -74,7 +77,7 @@ class Article extends Model implements HasMedia
     {
         $this->addMediaCollection('cover')
             ->singleFile()
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+            ->acceptsMimeTypes(self::IMAGE_TYPES);
     }
 
     /** Conversions générées à l'upload (sync : QUEUE_CONNECTION=sync). */
