@@ -9,11 +9,11 @@
 - [X] T004 [P] [US2] `backend/database/data/services-drafts.json` : corrections de relecture, toujours en brouillon
 
 ## Phase 3: US3 articles (FR-004 à FR-006)
-- [ ] T005 [US3] `backend/tests/Feature/ArticleTest.php` : cinq brouillons, champs de publication présents sauf la date, prestation publiée, invisibles, relance sans perte
+- [X] T005 [US3] `backend/tests/Feature/ArticleTest.php` : cinq brouillons, champs de publication présents sauf la date, prestation publiée, invisibles, relance sans perte
 - [X] T006 [P] [US3] `backend/database/data/articles-drafts.json` : `excerpt` 300 et `seo_description` 160 caractères au plus, `status` `draft`, `published_at` vide
 - [X] T007 [US3] `backend/database/seeders/ArticleDraftSeeder.php`
 
 ## Phase 4: Clôture
-- [ ] T008 `backend/README.md` (articles, accueil, brouillons déjà en base), `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue
+- [X] T008 `backend/README.md` (articles, accueil, brouillons déjà en base), `docs/delivery/`, toutes les suites, quatre tailles et deux thèmes, converge, revue
 
 **Dépendances** : T005 → T006 → T007. Les trois phases sont indépendantes. MVP : phase 1.

@@ -8,8 +8,8 @@ Poste de développement sans GPU, partagé avec d'autres projets : les tests de 
 | 014 | ok | 180/180 | 209 | 193/200 ; les 7 échecs (défilement) passent isolément |
 | 015 | ok | 182/182 | non concerné | 208/224 ; les 8 échecs et les 8 tests non lancés passent ensuite (16/16) |
 | 016 | ok | 182/182 | non concerné | 231/232 ; `motion:130`, chronométré, passe isolément et échoue aussi sur `main` sous charge |
-| 017 | ok | 183/183 | 210/212 puis les deux classes corrigées passent ; suite complète à rejouer | 228/233 ; les 5 échecs (défilement, machine chargée) passent isolément |
-| 018 | ok | 184/184 | **non exécuté** : Docker indisponible depuis le redémarrage du poste | 232/233 ; `motion:130` passe ensuite 3/3 au calme |
+| 017 | ok | 183/183 | 212/212 | 228/233 ; les 5 échecs (défilement, machine chargée) passent isolément |
+| 018 | ok | 184/184 | 213/213 | 232/233 ; `motion:130` passe ensuite 3/3 au calme |
 
 014, mesure locale : accueil avec API bloquée 1,53 s (3,06 s relevées par l'audit), un appel par ressource.
 Non vérifié en 014 : service Turnstile réel, e-mail réel.
@@ -39,6 +39,3 @@ Accueil, 390×844, sombre, cache froid, médiane de 3 passes entrelacées, poste
 | lent | 2324 | 2176 | 0 → 0 | 630,6 → 640,4 |
 
 `motion:130` rejoué en alternance sous la même charge : 2 réussites sur 6 sur `main`, 2 sur 6 sur 018.
-
-## Reste à exécuter
-Suite Laravel complète sur 018 : elle couvre aussi les corrections de 017 et le nouveau test des articles.
