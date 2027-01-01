@@ -98,11 +98,11 @@ body { overflow-x: hidden; }
    Transition de page — rideau vertical (View Transitions / Nuxt)
    ============================================================ */
 .page-enter-active, .page-leave-active {
-  transition: opacity var(--dur-normal) var(--ease-out),
-              transform var(--dur-normal) var(--ease-out);
+  /* Sortie puis entrée : 320 ms en tout, comme la View Transition. */
+  transition: opacity .16s var(--ease-out), transform .16s var(--ease-out);
 }
-.page-enter-from { opacity: 0; transform: translateY(16px); }
-.page-leave-to { opacity: 0; transform: translateY(-12px); }
+.page-enter-from { opacity: 0; transform: translateY(6px); }
+.page-leave-to { opacity: 0; }
 
 /* ============================================================
    Curseur custom (déplacé depuis le prototype)
@@ -177,6 +177,11 @@ body { overflow-x: hidden; }
   animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Changement de page : fondu croisé de 320 ms, l'arrivée monte de 6 px. */
+.page-vt::view-transition-old(root), .page-vt::view-transition-new(root) { animation: page-out .32s ease both; mix-blend-mode: plus-lighter; }
+.page-vt::view-transition-new(root) { animation-name: page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* Lien « Passer cette scène » des sections épinglées (Méthode, IA). */
 .skip-scene { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }

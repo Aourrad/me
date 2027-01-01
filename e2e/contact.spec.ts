@@ -86,6 +86,60 @@ async function fillToRecap(page: Page) {
   await go(page, 'Relire ma demande', 'Relire et envoyer')
 }
 
+test('saisie gardée d’une page à l’autre, en mémoire ; actualiser demande confirmation', async ({ page }) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => { asked.push(d.type()); void d.accept() })
+  await open(page)
+  await fillToRecap(page)
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await page.locator('.hero-actions > .cta').click()
+  await expect(heading(page)).toHaveText('Relire et envoyer')
+  await expect(page.locator('.form')).toContainText('Suivre les commandes de mon atelier.')
+  expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }, location.href]))).not.toContain('atelier')
+  await page.reload()
+  expect(asked).toEqual(['beforeunload'])
+  await expect(page.locator('fieldset.all')).toBeEnabled()
+  await expect(page.getByLabel('Décrivez votre projet')).toHaveValue('')
+})
+
+test('saisie commencée : quitter l’onglet depuis l’accueil demande aussi confirmation', async ({ page }) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => { asked.push(d.type()); void d.accept() })
+  await open(page)
+  await page.getByLabel('Décrivez votre projet').fill('Suivre les commandes de mon atelier.')
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await expect(page.locator('#hero')).toBeVisible()
+  await page.reload()
+  expect(asked).toEqual(['beforeunload'])
+})
+
+test('après l’envoi : plus rien n’est gardé et aucune confirmation n’est demandée', async ({ page }) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => { asked.push(d.type()); void d.accept() })
+  await open(page)
+  await fillToRecap(page)
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await page.locator('.hero-actions > .cta').click()
+  await expect(page.getByLabel('Décrivez votre projet')).toHaveValue('')
+  await page.reload()
+  expect(asked).toEqual([])
+})
+
+test('page quittée pendant l’envoi : la demande enregistrée n’est pas proposée à nouveau', async ({ page }) => {
+  reply = { ...reply, delay: 1200 }
+  await open(page)
+  await fillToRecap(page)
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await expect(page.locator('#hero')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => (window as any).__events.map((e: unknown[]) => e[0]))).toContain('formulaire-envoye')
+  await page.locator('.hero-actions > .cta').click()
+  await expect(page.getByLabel('Décrivez votre projet')).toHaveValue('')
+  expect(received).toHaveLength(1)
+})
+
 test('parcours complet : retour sans perte, récapitulatif modifiable, confirmation après enregistrement', async ({ page }) => {
   await open(page)
   await fillToRecap(page)
@@ -328,6 +382,24 @@ test('réponse perdue puis vérification impossible : la même demande repart sa
   await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
   expect(received[4]!.verification).toBeUndefined()
   expect(received[4]!.submission_id).toBe(received[0]!.submission_id)
+})
+
+test('réponse perdue, page quittée puis vérification impossible : la même demande repart sans jeton', async ({ page }) => {
+  await verified(page)
+  await fillToRecap(page)
+  await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  await page.evaluate(() => { (window as any).__hold = true })
+  reply = { status: 502, body: {} }
+  await page.waitForTimeout(450)
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'L’envoi n’a pas abouti' })).toBeVisible()
+  await page.getByRole('link', { name: '← Accueil' }).click()
+  await page.locator('.hero-actions > .cta').click()
+  await expect(heading(page)).toHaveText('Relire et envoyer')
+  reply = { status: 200, body: { reference: 'P-ABCD2345' } }
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received.map(r => r.verification)).toEqual(['jeton-1', undefined])
+  expect(received[0]!.submission_id).toBe(received[1]!.submission_id)
 })
 
 test('script de vérification bloqué : saisie gardée, e-mail proposé, relance au clavier', async ({ page }) => {

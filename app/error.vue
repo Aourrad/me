@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
+import { homeReturn } from '~/utils/homeOrigin'
 
 /**
  * Page d'erreur globale (404 / 500…), fidèle à la DA.
@@ -18,7 +19,7 @@ const sub = computed(() =>
 
 useHead({ title: `${props.error?.statusCode ?? 500} — ÉPURE`, meta: [{ name: 'robots', content: 'noindex' }] })
 
-const goHome = () => clearError({ redirect: '/' })
+const goHome = () => { homeReturn.asked = true; return clearError({ redirect: '/' }) }
 </script>
 
 <template>

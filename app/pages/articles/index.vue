@@ -33,7 +33,7 @@ useSeoMeta({
   <div class="journal-page">
     <div class="top-fade" aria-hidden="true" />
     <header class="bar">
-      <NuxtLink class="brand mono" to="/" data-cursor="Retour">← ÉPURE</NuxtLink>
+      <BackHome class="brand mono" data-cursor="Retour" />
       <span class="bar-kicker mono">JOURNAL</span>
       <ThemeToggle />
     </header>
