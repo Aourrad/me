@@ -46,3 +46,14 @@ export function constellations(count: number, rnd = Math.random): Float32Array {
   }
   return out
 }
+
+/** Étoiles lointaines. La coquille englobe la caméra (z de 20 à 34) : trop proche, une étoile devient un carré visible, on l'omet. */
+export function starField(count: number, rnd = Math.random): Float32Array {
+  const out: number[] = []
+  for (let i = 0; i < count; i++) {
+    const r = 60 + rnd() * 90, th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1)
+    const z = r * Math.cos(ph) - 40
+    if (z < -20) out.push(r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), z)
+  }
+  return new Float32Array(out)
+}
