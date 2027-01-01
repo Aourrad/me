@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { constellations, morphSegment, smoothstep01 } from '../app/composables/morph'
+import { constellations, morphSegment, smoothstep01, starField } from '../app/composables/morph'
 
 describe('smoothstep01', () => {
   it('borne les entrées hors [0,1]', () => {
@@ -58,5 +58,14 @@ describe('constellations (section Projets)', () => {
   it('forme des amas distincts', () => {
     const centres = new Set(Array.from({ length: 2400 }, (_, i) => at(i).map(v => Math.round(v / 8)).join()))
     expect(centres.size).toBeGreaterThanOrEqual(6)
+  })
+})
+
+describe('starField (étoiles lointaines)', () => {
+  it('garde chaque étoile loin de la caméra, dont le point le plus avancé est à z = 20', () => {
+    const pts = starField(20000)
+    expect(pts.length).toBeGreaterThan(20000)
+    expect(pts.length % 3).toBe(0)
+    for (let i = 2; i < pts.length; i += 3) expect(pts[i]!).toBeLessThan(-20)
   })
 })

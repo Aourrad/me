@@ -10,7 +10,7 @@ export function useTitleReveal(titleEl: Ref<HTMLElement | null>, revealAt: numbe
   const anim = ref(false)
   // Les contenus `[data-enter]` entrent une fois : seul le titre ressort.
   const entered = ref(false)
-  let shown = false
+  const shown = ref(false) // titre visible en ce moment
   // Espace « sections » fourni par la page (une seule source, pas d'écouteur par bloc).
   const sectionS = inject<Ref<number>>('sectionS', ref(Number.MAX_SAFE_INTEGER))
 
@@ -25,7 +25,7 @@ export function useTitleReveal(titleEl: Ref<HTMLElement | null>, revealAt: numbe
       split?.revert()
       split = new SplitType(el, { types: 'lines,words' })
     }
-    const paint = () => split?.words?.forEach(w => (w.style.opacity = shown ? '1' : '0'))
+    const paint = () => split?.words?.forEach(w => (w.style.opacity = shown.value ? '1' : '0'))
 
     // Titre déjà à l'écran (rendu SSR) : le masquer le ferait clignoter → son
     // premier reveal est une translation seule.
@@ -55,9 +55,9 @@ export function useTitleReveal(titleEl: Ref<HTMLElement | null>, revealAt: numbe
 
     const update = () => {
       if (sectionS.value >= revealAt) entered.value = true
-      const want = !above && sectionS.value >= revealAt - (shown ? 0.05 : 0)
-      if (want === shown) return
-      shown = want
+      const want = !above && sectionS.value >= revealAt - (shown.value ? 0.05 : 0)
+      if (want === shown.value) return
+      shown.value = want
       animate(!want, want ? 1 : above ? -1 : 1)
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -78,5 +78,5 @@ export function useTitleReveal(titleEl: Ref<HTMLElement | null>, revealAt: numbe
     onBeforeUnmount(() => { io.disconnect(); ro.disconnect(); stop(); split?.revert() })
   })
 
-  return { anim, entered }
+  return { anim, entered, shown }
 }

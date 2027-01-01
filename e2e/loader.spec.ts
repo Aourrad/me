@@ -106,6 +106,34 @@ test('mouvement réduit : jamais de motif', async ({ page }) => {
   expect((await seen(page)).on).toEqual([])
 })
 
+test('mouvement réduit activé pendant l’attente : motif retiré sans attendre', async ({ page }) => {
+  // Limite de 3 s étirée : ce n'est pas elle qui retire le motif.
+  await page.addInitScript(() => {
+    const native = window.setTimeout
+    window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => native(f, ms === 3000 ? 20_000 : ms, ...a)) as typeof setTimeout
+  })
+  await engineDelay(page, 10_000)
+  await page.goto('/')
+  await expect(page.locator('.motif i').first()).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // la page est remontée (app.vue)
+  await expect(page.locator('.motif')).toHaveCount(0)
+})
+
+test('voile du titre : présent avec le titre, retiré quand il ressort, de retour avec lui', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.content')).toHaveAttribute('style', /--footer-h/)
+  const state = () => page.locator('#about .title').evaluate(el => [
+    getComputedStyle(el.querySelector('.word')!).opacity, getComputedStyle(el, '::before').opacity])
+  const go = (id: string) => page.locator(`#${id}`).evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await expect.poll(state).toEqual(['0', '0'])
+  for (let i = 0; i < 2; i++) {
+    await go('about')
+    await expect.poll(state).toEqual(['1', '1'])
+    await go('hero')
+    await expect.poll(state).toEqual(['0', '0'])
+  }
+})
+
 test('départ avant l’arrivée du moteur : ni scène ni erreur', async ({ page }) => {
   await engineDelay(page, 2500)
   await page.goto('/')
