@@ -3,8 +3,9 @@ set -e
 
 cd /var/www/html
 
-# .env (dev : copié depuis .env.example s'il manque)
-if [ ! -f .env ] && [ -f .env.example ]; then
+# .env (dev : copié depuis .env.example s'il manque). En prod, seul l'environnement fait foi :
+# une variable oubliée ne doit pas prendre une valeur d'exemple.
+if [ "$APP_ENV" != "production" ] && [ ! -f .env ] && [ -f .env.example ]; then
     cp .env.example .env
 fi
 

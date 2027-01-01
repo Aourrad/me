@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $password = config('admin.password');
 
-        // « password » est aussi refusé : l'entrypoint copie .env.example dans .env.
+        // « password » est aussi refusé : c'est la valeur publique du dépôt.
         if (app()->environment('production') && in_array(trim((string) $password), ['', 'password'], true)) {
             throw new RuntimeException('ADMIN_PASSWORD doit être défini en production (ni vide, ni « password »).');
         }

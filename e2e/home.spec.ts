@@ -248,7 +248,7 @@ test('identité : textes, métadonnées et actions du hero dans le HTML serveur'
   // Seule étude publiée : les cartes en brouillon ne sont pas des liens.
   expect([...html.matchAll(/href="\/projets\/([^"]*)/g)].map(m => m[1])).toEqual(['epure'])
   const hero = html.match(/<section[^>]*id="hero"[\s\S]*?<\/section>/)![0]
-  expect(hero).toMatch(/class="hero-actions"[^>]*>\s*(<!--[^>]*-->)?\s*<a href="\/contact" class="cta"[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
+  expect(hero).toMatch(/class="hero-actions"[^>]*>\s*(<!--[^>]*-->)?\s*<a (?=[^>]*href="\/contact")(?=[^>]*class="cta")[^>]*>\s*(<!--[^>]*-->)?\s*Parlons de votre projet/)
 })
 
 /* ---- 003 : parcours (T016) ---- */

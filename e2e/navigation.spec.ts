@@ -47,7 +47,8 @@ for (const [name, link] of [
     await returns(page, at)
     await expect(page.locator(link)).toBeFocused()
     expect(await page.evaluate(() => (window as any).__top)).toBeGreaterThanOrEqual(at - 2)
-    expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+    // vue-router y garde aussi ses positions : seule la trace du site doit disparaître.
+    expect(await page.evaluate(() => Object.keys(sessionStorage).filter(k => k !== 'vue-router:scroll'))).toEqual([])
   })
 }
 

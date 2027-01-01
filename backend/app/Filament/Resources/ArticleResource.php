@@ -109,7 +109,7 @@ class ArticleResource extends Resource
                     SpatieMediaLibraryFileUpload::make('cover')
                         ->label('Image de couverture')
                         ->collection('cover')
-                        ->image()
+                        ->acceptedFileTypes(Article::IMAGE_TYPES)
                         ->imageEditor()
                         ->columnSpanFull()
                         ->helperText('Optionnel — sans image, un placeholder aurora (teinte) est utilisé.'),
@@ -198,7 +198,7 @@ class ArticleResource extends Resource
                     ->columns(2)
                     ->schema([
                         Forms\Components\FileUpload::make('src')
-                            ->image()
+                            ->acceptedFileTypes(Article::IMAGE_TYPES)
                             ->disk('public')
                             ->directory('articles')
                             ->imageEditor()
@@ -220,7 +220,7 @@ class ArticleResource extends Resource
                             ->columns(2)
                             ->schema([
                                 Forms\Components\FileUpload::make('src')
-                                    ->image()->disk('public')->directory('articles')->columnSpanFull(),
+                                    ->acceptedFileTypes(Article::IMAGE_TYPES)->disk('public')->directory('articles')->columnSpanFull(),
                                 Forms\Components\Select::make('tone')->options(self::tones())->default('prime'),
                                 Forms\Components\TextInput::make('label')->placeholder('ITER.01'),
                                 Forms\Components\TextInput::make('caption')->columnSpanFull(),
