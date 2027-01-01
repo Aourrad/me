@@ -1,0 +1,615 @@
+[
+  {
+    "slug": "transformer-une-idee-en-application",
+    "title": "Transformer une idée en application",
+    "category": "conseils",
+    "service": "application-web",
+    "excerpt": "Une idée suffit pour commencer. Voici comment la préciser, la réduire à l’essentiel et la faire essayer avant de tout construire.",
+    "seo_description": "De l’idée à la première version : décrire le problème, choisir l’essentiel, essayer un prototype, puis développer par étapes.",
+    "author": "Amirouche Ourrad",
+    "reading_time": 2,
+    "cover_tone": "prime",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Beaucoup de projets restent dans un carnet parce qu’ils semblent trop flous ou trop techniques. Une idée n’a pourtant pas besoin d’être complète pour avancer. Elle a besoin d’être racontée, puis réduite."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Partir du problème, pas de l’écran",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Avant de penser aux boutons, décrivez une situation précise : qui est gêné, à quel moment, et que fait cette personne aujourd’hui pour s’en sortir. « Je note les réservations sur un cahier et je les recopie le soir » dit plus de choses que « je veux une application de réservation »."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Cette phrase servira de repère. Si une fonction n’aide pas la personne décrite, elle peut attendre."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Vérifier ce qui existe déjà",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un outil du commerce répond parfois au besoin, au moins au début. L’essayer pendant quelques semaines apprend beaucoup, même s’il ne convient pas : vous saurez dire ce qui manque."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Développer sur mesure se justifie quand votre façon de travailler sort du cadre, quand plusieurs outils obligent à recopier, ou quand l’idée est elle-même le nouveau service."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Choisir une seule chose à réussir",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "La première version doit permettre d’accomplir une action utile du début à la fin. Pour la trier, classez vos envies en trois listes :"
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "sans cela, l’application ne sert à rien",
+            "utile, mais on peut faire autrement au début",
+            "à garder pour plus tard"
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "La première liste est souvent plus courte qu’on ne le croit. C’est elle qui donne une base de discussion et une estimation budgétaire réaliste."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Faire essayer avant de développer",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un prototype est une suite d’écrans que l’on parcourt sans que rien ne fonctionne vraiment derrière. Il coûte moins cher à changer qu’un logiciel terminé. Donnez-le à deux ou trois personnes concernées, demandez-leur d’accomplir une action, et regardez sans aider. Leurs hésitations valent mieux qu’un avis poli."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Construire par étapes",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Ensuite viennent le développement, les essais et la mise en ligne. Avancer par petites étapes permet de voir le résultat, de corriger la direction et d’arrêter une fonction qui ne tient pas ses promesses."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Prévoyez aussi l’après : hébergement, sauvegardes, corrections. Une application en service demande un peu d’attention régulière."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Ce qu’il faut avoir en main pour en parler",
+          "level": 2
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "la situation de départ, en quelques phrases",
+            "les personnes qui utiliseront l’application",
+            "l’action principale à réussir",
+            "vos contraintes : date, budget, outils déjà en place"
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "S’il manque un point, ce n’est pas grave : c’est le sujet du premier échange. Vous pouvez <a href=\"/contact\">présenter votre idée</a> telle qu’elle est aujourd’hui."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "site-ou-application-que-choisir",
+    "title": "Site ou application : que choisir ?",
+    "category": "web-mobile",
+    "service": "creation-site-internet",
+    "excerpt": "Site internet, application web ou application à installer : trois réponses différentes. Quelques questions simples aident à choisir.",
+    "seo_description": "Site internet, application web ou application mobile : les différences, les coûts dans la durée et les questions à se poser pour choisir.",
+    "author": "Amirouche Ourrad",
+    "reading_time": 2,
+    "cover_tone": "blue",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "« Il me faut une application » est une phrase que l’on dit souvent avant de savoir de quoi il s’agit. Derrière ce mot se cachent trois réponses, avec des efforts et des coûts bien différents."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Trois mots, trois usages",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un <strong>site internet</strong> présente : une activité, des horaires, un travail, des articles. On y arrive par une recherche ou un lien, on lit, on prend contact."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Une <strong>application web</strong> sert à faire quelque chose : réserver, suivre un dossier, remplir un formulaire long, retrouver ses documents. Elle s’ouvre dans le navigateur, souvent après une connexion."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Une <strong>application installée</strong> se télécharge depuis le magasin du téléphone. Elle peut mieux fonctionner sans réseau et accéder plus librement aux fonctions de l’appareil."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Les questions qui départagent",
+          "level": 2
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "Vos visiteurs viennent-ils une fois, ou plusieurs fois par semaine ?",
+            "Doivent-ils lire, ou accomplir une tâche ?",
+            "Ont-ils besoin de s’en servir sans connexion ?",
+            "Vous cherchent-ils dans un moteur de recherche ?"
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Si l’on vient surtout pour vous découvrir, un site suffit. Si l’on revient pour agir, une application web est une bonne piste. L’installation se justifie surtout par un usage fréquent, hors connexion ou lié à l’appareil."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Ce que l’on oublie de compter",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Une application installée doit être validée par les magasins, suivre l’évolution des téléphones et être mise à jour par ses utilisateurs. Un site ou une application web se met à jour pour tout le monde d’un seul coup."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Demander à quelqu’un d’installer une application est aussi un effort. Pour une visite occasionnelle, beaucoup y renonceront."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Entre les deux",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un site bien conçu pour le téléphone peut s’ajouter à l’écran d’accueil et s’ouvrir en plein écran. Selon l’appareil, il peut garder certaines pages hors connexion ou envoyer des notifications. C’est souvent une première étape raisonnable : on observe l’usage réel avant d’aller plus loin."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Commencer simplement",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Rien n’oblige à choisir pour toujours. Un site peut accueillir plus tard un espace client, et une application web peut devenir une application installée si l’usage le demande. L’important est de ne pas payer trop tôt pour une solution dont personne n’a encore besoin."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Vous hésitez ? Regardez <a href=\"/services\">ce que je propose</a>, ou décrivez-moi l’usage que vous imaginez."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "preparer-un-cahier-des-charges",
+    "title": "Préparer un cahier des charges sans être technicien",
+    "category": "conseils",
+    "service": "architecture-conseil",
+    "excerpt": "Un bon cahier des charges tient souvent en quelques pages. Il décrit votre besoin, pas la solution. Voici un plan à reprendre.",
+    "seo_description": "Un plan simple pour écrire un cahier des charges : contexte, public, priorités, contenus, contraintes et suite, sans vocabulaire technique.",
+    "author": "Amirouche Ourrad",
+    "reading_time": 2,
+    "cover_tone": "iris",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Le mot impressionne. Un cahier des charges n’est pourtant qu’un document qui aide deux personnes à parler de la même chose. Il n’a pas besoin d’être long, ni écrit dans un langage technique."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Décrire le besoin, laisser la solution ouverte",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "« Mes clients doivent pouvoir choisir un créneau sans m’appeler » est une bonne demande. « Il me faut un calendrier en haut à droite » impose déjà une réponse, peut-être pas la meilleure. Dites ce que vous voulez obtenir et pourquoi ; la manière se discute."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Un plan en six parties",
+          "level": 2
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "Votre activité et la situation actuelle",
+            "Les personnes concernées, et ce qu’elles doivent pouvoir faire",
+            "Les priorités : indispensable, utile, plus tard",
+            "Les contenus : textes, photos, documents, et qui les fournit",
+            "Les contraintes : date, budget, outils à conserver, obligations",
+            "La suite : qui mettra à jour, qui répondra aux questions"
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Une demi-page par partie suffit pour commencer."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Donner des exemples",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Deux ou trois sites que vous appréciez, avec une phrase sur ce qui vous plaît, évitent bien des malentendus. Un exemple de ce que vous ne voulez pas est tout aussi utile."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Joignez aussi un cas réel : une commande, une inscription, un dossier, en retirant les informations personnelles. Un cas suivi du début à la fin montre les exceptions que l’on oublie de mentionner."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Parler du budget",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Indiquer une fourchette n’oblige à rien. Cela permet de proposer une solution à votre taille, ou de dire franchement que la première version doit être plus petite. Séparez ce qui se paie une fois de ce qui revient chaque mois ou chaque année."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Dire comment on saura que c’est réussi",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Pour chaque élément indispensable, écrivez une phrase que l’on pourra vérifier : « une personne réserve depuis son téléphone et reçoit une confirmation ». Ces phrases serviront à contrôler le travail à la livraison."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Accepter les zones floues",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Écrivez « je ne sais pas encore » là où c’est le cas. Une question ouverte et visible vaut mieux qu’une réponse inventée. Le document évoluera après les premiers échanges, et c’est normal."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Si la page reste blanche, commencez par le <a href=\"/contact\">formulaire de projet</a> : ses premières questions vous aideront à démarrer."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "choisir-son-hebergement",
+    "title": "Choisir son hébergement sans se perdre",
+    "category": "hebergement",
+    "service": "infrastructure-hebergement",
+    "excerpt": "Où ranger son site, à quel nom, et avec quelles garanties ? Les points à vérifier avant de s’engager, expliqués simplement.",
+    "seo_description": "Nom de domaine, serveur, sauvegardes, support et départ : les points à vérifier avant de choisir l’hébergement de votre site.",
+    "author": "Amirouche Ourrad",
+    "reading_time": 2,
+    "cover_tone": "amber",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un site a besoin de deux choses pour être visible : une adresse et un endroit où il est rangé. La première est le nom de domaine, le second l’hébergement. On les achète parfois au même endroit, mais ce sont deux services distincts."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Garder le nom de domaine à son nom",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "C’est le point le plus important. Le domaine doit être enregistré à votre nom, avec une adresse e-mail que vous consultez. Si une autre personne l’a acheté pour vous, demandez à en devenir titulaire. Sans cela, changer de prestataire peut devenir difficile."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Vérifiez aussi la date de renouvellement. Un domaine expiré peut être repris par quelqu’un d’autre."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Prendre une solution à sa taille",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un site qui présente une activité se contente souvent d’un hébergement partagé ou d’un petit serveur. Une application avec des comptes et des données demande davantage de contrôle. Une installation complexe, prévue pour de très gros usages, coûte plus cher et demande plus de travail : elle n’apporte rien à un petit site."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Les questions à poser",
+          "level": 2
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "Les sauvegardes sont-elles comprises, et combien de temps sont-elles gardées ?",
+            "Où sont-elles rangées ? Une copie sur le même serveur disparaît avec lui.",
+            "Quelqu’un a-t-il déjà essayé de les restaurer ?",
+            "Où les données sont-elles hébergées ?",
+            "Qui répond en cas de panne, et à quelles heures ?",
+            "Quel sera le prix après la première année ?"
+          ]
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Sécurité : le minimum attendu",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Le site doit s’ouvrir en HTTPS, avec un certificat renouvelé automatiquement. Les comptes d’administration méritent un mot de passe unique et une double authentification. Les logiciels doivent être mis à jour : demandez qui s’en charge, car ce n’est pas toujours l’hébergeur."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Aucune de ces mesures ne rend un site invulnérable. Ensemble, elles réduisent les risques et permettent de repartir après un incident."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Préparer son départ dès l’arrivée",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Un bon hébergement est aussi un hébergement que l’on peut quitter. Assurez-vous de pouvoir récupérer vos fichiers et votre base de données dans un format utilisable, et gardez vos accès dans un endroit sûr."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Pour voir comment je répartis ce qui est inclus, en option ou payé au fournisseur, consultez la page <a href=\"/services/infrastructure-hebergement\">Hébergement et maintenance</a>."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "que-prevoir-apres-la-mise-en-ligne",
+    "title": "Que prévoir après la mise en ligne ?",
+    "category": "hebergement",
+    "service": "infrastructure-hebergement",
+    "excerpt": "La mise en ligne n’est pas la fin du projet. Mises à jour, sauvegardes, contenus, budget : ce qu’il faut prévoir pour durer.",
+    "seo_description": "Mises à jour, sauvegardes, surveillance, contenus et budget annuel : ce qu’il faut organiser après la mise en ligne de votre site.",
+    "author": "Amirouche Ourrad",
+    "reading_time": 2,
+    "cover_tone": "prime",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Le site est en ligne, tout fonctionne. C’est le bon moment pour décider qui s’en occupera dans six mois. Un site laissé seul vieillit : les logiciels prennent du retard, les informations deviennent fausses, et l’on découvre la panne par un client."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Les premières semaines",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Vérifiez le parcours principal avec de vraies personnes : envoyer un message, passer une commande, trouver l’adresse. Notez les questions qui reviennent. Elles montrent souvent un texte à éclaircir plutôt qu’une fonction à ajouter."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Assurez-vous aussi que les messages du site arrivent bien, et pas dans les indésirables."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Ce qui revient régulièrement",
+          "level": 2
+        }
+      },
+      {
+        "type": "list",
+        "data": {
+          "items": [
+            "Mettre à jour les logiciels, en commençant par les failles urgentes",
+            "Contrôler que les sauvegardes se font, et en restaurer une de temps en temps",
+            "Surveiller que le site répond et que le certificat HTTPS est valide",
+            "Renouveler le nom de domaine",
+            "Retirer les accès des personnes qui ne participent plus"
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Ces tâches sont courtes, mais elles doivent avoir un responsable. « Quelqu’un s’en occupe » veut souvent dire personne."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Garder les contenus vivants",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Horaires, tarifs, photos, équipe : relisez vos pages à date fixe. Mieux vaut peu de pages exactes que beaucoup de pages oubliées. Si vous mettez à jour vous-même, demandez une courte prise en main et gardez la marche à suivre par écrit."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Séparer les coûts",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Distinguez quatre lignes : la création, payée une fois ; l’hébergement et le domaine, qui reviennent ; la maintenance, qui dépend de ce que vous confiez ; les évolutions, décidées au cas par cas. Cette séparation évite les surprises et permet de comparer des propositions."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Savoir quoi faire en cas de problème",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Notez sur une page qui prévenir, où sont les accès, où sont les sauvegardes et qui décide. Rangez-la ailleurs que sur le site lui-même."
+        }
+      },
+      {
+        "type": "heading",
+        "data": {
+          "text": "Décider des évolutions avec des faits",
+          "level": 2
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Avant d’ajouter une fonction, regardez ce que les visiteurs utilisent et ce qu’ils demandent. Une amélioration de l’existant est souvent plus utile qu’une nouveauté."
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": {
+          "html": "Je détaille cette répartition sur la page <a href=\"/services/infrastructure-hebergement\">Hébergement et maintenance</a>. Vous pouvez aussi me confier un site créé par quelqu’un d’autre, après un état des lieux."
+        }
+      }
+    ]
+  }
+]

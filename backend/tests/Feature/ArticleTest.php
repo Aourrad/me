@@ -6,6 +6,7 @@ use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Models\Article;
 use App\Models\Service;
 use App\Models\User;
+use Database\Seeders\ArticleDraftSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -106,5 +107,31 @@ class ArticleTest extends TestCase
         $this->assertSame(0, Article::count());
 
         $this->create(['blocks' => ['a' => ['type' => 'prototype', 'data' => ['url' => '/contact']]]])->assertHasNoFormErrors();
+    }
+
+    public function test_prepared_drafts_are_complete_invisible_and_never_overwritten(): void
+    {
+        $this->seed(ArticleDraftSeeder::class);
+
+        $drafts = Article::all();
+        $this->assertCount(5, $drafts);
+        foreach ($drafts as $draft) {
+            $this->assertSame('draft', $draft->status);
+            $this->assertNull($draft->published_at);
+            $this->assertArrayHasKey($draft->category, Article::CATEGORIES);
+            $this->assertTrue(Service::where('slug', $draft->service)->where('is_published', true)->exists(), $draft->slug);
+            $this->assertNotEmpty($draft->excerpt);
+            $this->assertLessThanOrEqual(300, mb_strlen($draft->excerpt));
+            $this->assertLessThanOrEqual(160, mb_strlen($draft->seo_description));
+            $this->assertStringContainsString('<a href="/', collect($draft->blocks)->pluck('data.html')->implode(' '));
+        }
+        $this->getJson('/api/v1/articles')->assertOk()->assertExactJson([]);
+
+        // Le lien interne survit à l'assainissement une fois l'article publié.
+        $drafts[0]->update(['title' => 'Retouché', 'status' => 'published', 'published_at' => now()->subDay()]);
+        $this->assertStringContainsString('href="/contact"', collect($this->getJson("/api/v1/articles/{$drafts[0]->slug}")->assertOk()->json('blocks'))->pluck('html')->implode(' '));
+        $this->seed(ArticleDraftSeeder::class);
+        $this->assertSame(5, Article::count());
+        $this->assertSame('Retouché', $drafts[0]->fresh()->title);
     }
 }

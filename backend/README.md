@@ -164,6 +164,25 @@ La Stack garde ses cartes actuelles : `content:import --replace=stack` montre le
 prestations qui n'en ont jamais eu (`services.protection` à `null`) ; une liste vidée dans l'admin
 reste vide. Ne pas modifier une prestation dans l'admin pendant l'import.
 
+L'introduction du premier écran se met à jour de la même façon, retouches écrasées mais restaurables :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api php artisan content:import --replace=hero           # simulation
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api php artisan content:import --replace=hero --apply
+```
+
+### Charger les cinq articles à relire
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api php artisan db:seed --class=ArticleDraftSeeder --force
+```
+
+Ajoute à « Journal » cinq brouillons sans date, invisibles sur le site. Relancer la commande ne modifie aucun
+article présent, mais recrée un brouillon supprimé. `--force` est exigé par Laravel en production.
+
+Les prestations en brouillon (boutique, application mobile, identité visuelle) ne sont créées qu'à l'installation :
+sur une base existante, reprendre à la main les corrections de `database/data/services-drafts.json`.
+
 Un compte créé par `make admin` doit figurer dans `ADMIN_EMAILS`.
 
 Tout passe par l'**edge** (:80). Points de vigilance prod :
