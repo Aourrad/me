@@ -2,13 +2,13 @@
 
 | Lot | Branche | Phase | Tâches |
 |---|---|---|---|
-| 014 | `014-contact-resilience` | terminé | toutes |
-| 015 | `015-navigation-memory` | terminé | toutes |
-| 016 | `016-scene-startup` | terminé | toutes |
-| 017 | `017-stack-security` | terminé | toutes |
+| 014 | `014-contact-resilience` | fusionné (PR 14) | toutes |
+| 015 | `015-navigation-memory` | fusionné (PR 15) | toutes |
+| 016 | `016-scene-startup` | fusionné (PR 16) | toutes |
+| 017 | `017-stack-security` | fusionné (PR 17) | toutes |
 | 018 | `018-offer-seo` | terminé | toutes |
 
 **Derniers tests** : voir [TEST-RESULTS.md](TEST-RESULTS.md).
-**Dernier commit** : sommet de `018-offer-seo`. Rien n'a été poussé, fusionné ni déployé.
+**Dernier commit** : sommet de `018-offer-seo`. Les lots 014 à 017 sont dans `main` ; rien n'est déployé.
 
-**Prochaine action** : traiter les points de [BLOCKERS.md](BLOCKERS.md), puis ouvrir les demandes de fusion dans l'ordre de [PULL-REQUESTS.md](PULL-REQUESTS.md).
+**Prochaine action** : fusionner le lot 018, puis traiter les points de [BLOCKERS.md](BLOCKERS.md) avant la mise en ligne.
