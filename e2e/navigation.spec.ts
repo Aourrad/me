@@ -66,6 +66,20 @@ test('retour depuis l’IA : la même étape de la scène épinglée', async ({ 
   await expect(page.locator(`#${id} a`, { hasText: 'En parler' })).toBeFocused()
 })
 
+test('retour depuis l’IA : une fiche affichée en retard reçoit quand même le focus', async ({ page }) => {
+  await open(page)
+  await page.locator('#ia').evaluate(el => scrollTo({ top: el.getBoundingClientRect().top + scrollY + innerHeight, behavior: 'instant' }))
+  await page.waitForTimeout(600)
+  const id = await page.locator('.orc-card.on').getAttribute('id')
+  await page.locator('.orc-card.on a', { hasText: 'En parler' }).click()
+  await page.waitForURL('**/contact?type=*')
+  const late = await page.addStyleTag({ content: '.orc-card { visibility: hidden !important }' })
+  await back(page).click()
+  await expect(page.locator('#ia')).toBeFocused()
+  await late.evaluate(el => (el as HTMLElement).remove())
+  await expect(page.locator(`#${id} a`, { hasText: 'En parler' })).toBeFocused()
+})
+
 test('sections épinglées, FAQ et pied de page : même position au retour', async ({ page }) => {
   await open(page)
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)

@@ -35,7 +35,8 @@ class Turnstile
 
         return match (true) {
             $missing !== [] => 'Vérification anti-robots incomplète : '.implode(', ', $missing).'.',
-            app()->isProduction() && self::isTestSecret() => 'Vérification anti-robots : TURNSTILE_SECRET_KEY est une clé de test.',
+            app()->isProduction() && self::isTestKey('site_key') => 'Vérification anti-robots : TURNSTILE_SITE_KEY est une clé de test.',
+            app()->isProduction() && self::isTestKey('secret') => 'Vérification anti-robots : TURNSTILE_SECRET_KEY est une clé de test.',
             default => null,
         };
     }
@@ -69,7 +70,7 @@ class Turnstile
         Cache::forget(self::PROBLEM);
 
         // Les clés de test répondent « example.com » sans action ; elles sont refusées en production.
-        return self::isTestSecret()
+        return self::isTestKey('secret')
             || (in_array($result['hostname'] ?? null, config('contact.turnstile.hostnames'), true) && ($result['action'] ?? null) === self::ACTION);
     }
 
@@ -81,8 +82,8 @@ class Turnstile
         return null;
     }
 
-    private static function isTestSecret(): bool
+    private static function isTestKey(string $name): bool
     {
-        return preg_match('/^[123]x0{10,}/', (string) config('contact.turnstile.secret')) === 1;
+        return preg_match('/^[123]x0{10,}/', (string) config("contact.turnstile.$name")) === 1;
     }
 }
