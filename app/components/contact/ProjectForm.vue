@@ -31,6 +31,7 @@ const token = ref('')
 const check = ref<{ restart: () => void } | null>(null)
 let submissionId = ''
 let lastSent = ''
+let unsure = false // dernier envoi sans réponse claire : la demande est peut-être enregistrée
 let shownAt = 0
 let started = false
 
@@ -84,16 +85,18 @@ const FAILURES: Record<string, string> = {
 
 async function send() {
   failure.value = ''
-  if (siteKey && !token.value) {
+  const content = toPayload(draft)
+  const again = JSON.stringify(content) === lastSent
+  // L'API retrouve une demande déjà enregistrée sans nouveau jeton ; sinon elle refuse, et le dit.
+  if (siteKey && !token.value && !(again && unsure)) {
     await nextTick() // même message deux fois : il doit être annoncé deux fois
     failure.value = 'La vérification anti-robots n’est pas terminée. Votre saisie est conservée : attendez un instant, relancez-la, ou écrivez-moi.'
     return
   }
   sending.value = true
-  const content = toPayload(draft)
   // Même contenu : même identifiant, donc pas de doublon. Contenu corrigé après un échec : nouvelle demande,
   // sinon l'API répondrait avec l'ancienne, peut-être enregistrée malgré l'échec affiché.
-  if (JSON.stringify(content) !== lastSent) {
+  if (!again) {
     lastSent = JSON.stringify(content)
     submissionId = newId()
   }
@@ -117,6 +120,8 @@ async function send() {
   catch (err) {
     const { statusCode, data } = err as { statusCode?: number, data?: { errors?: unknown, code?: string } }
     check.value?.restart()
+    const known = FAILURES[data?.code ?? '']
+    if (statusCode !== 429) unsure = statusCode !== 422 && !known // 429 : rien de nouveau sur l'envoi précédent
     const found = statusCode === 422 ? serverErrors(data?.errors) : {}
     const at = stepOf(found)
     if (at >= 0) {
@@ -124,7 +129,6 @@ async function send() {
       await showErrors(found)
       return
     }
-    const known = FAILURES[data?.code ?? '']
     if (data?.code === 'blocked') website.value = ''
     trackEvent('formulaire-erreur', { type: statusCode === 429 ? 'limite' : known ? 'robots' : 'envoi' })
     failure.value = statusCode === 429

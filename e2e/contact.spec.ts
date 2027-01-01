@@ -292,6 +292,44 @@ test('vérification expirée pendant la relecture : pas d’envoi sans jeton, pu
   expect(received[0]!.verification).toBe('jeton-neuf')
 })
 
+test('réponse perdue puis vérification impossible : la même demande repart sans jeton, pas une demande modifiée ou refusée', async ({ page }) => {
+  await verified(page)
+  await fillToRecap(page)
+  await expect(check(page)).toHaveText('Vérification anti-robots réussie.')
+  await page.evaluate(() => { (window as any).__hold = true })
+  const send = async (text: string) => {
+    await page.waitForTimeout(450)
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+    await expect(page.getByRole('alert').filter({ hasText: text })).toBeVisible()
+  }
+  reply = { status: 502, body: {} }
+  await send('L’envoi n’a pas abouti')
+  reply = { status: 429, body: {} }
+  await send('Trop de demandes')
+  reply = { status: 422, body: { code: 'verification' } }
+  await send('a expiré ou a échoué')
+  expect(received.map(r => r.verification)).toEqual(['jeton-1', undefined, undefined])
+  expect(new Set(received.map(r => r.submission_id)).size).toBe(1)
+  await send('n’est pas terminée')
+  expect(received).toHaveLength(3)
+
+  await page.evaluate(() => (window as any).__widget().callback('jeton-neuf'))
+  reply = { status: 502, body: {} }
+  await send('L’envoi n’a pas abouti')
+  await page.getByRole('button', { name: 'Modifier : Vos coordonnées' }).click()
+  await page.getByLabel('Votre e-mail').fill('corrige@test.local')
+  await go(page, 'Relire ma demande', 'Relire et envoyer')
+  await send('n’est pas terminée')
+  expect(received).toHaveLength(4)
+  await page.getByRole('button', { name: 'Modifier : Vos coordonnées' }).click()
+  await page.getByLabel('Votre e-mail').fill('camille@test.local')
+  await go(page, 'Relire ma demande', 'Relire et envoyer')
+  reply = { status: 200, body: { reference: 'P-ABCD2345' } }
+  await go(page, 'Envoyer ma demande', 'Votre demande est enregistrée')
+  expect(received[4]!.verification).toBeUndefined()
+  expect(received[4]!.submission_id).toBe(received[0]!.submission_id)
+})
+
 test('script de vérification bloqué : saisie gardée, e-mail proposé, relance au clavier', async ({ page }) => {
   const script = { ok: false }
   await verified(page, script)

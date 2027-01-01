@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Filament\Resources\ProjectRequestResource\Pages\ListProjectRequests;
 use App\Models\ProjectRequest;
 use App\Models\User;
+use App\Support\Turnstile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -134,14 +137,64 @@ class TurnstileTest extends TestCase
         $id = (string) Str::uuid();
         // L'autre envoi, qui a consommé le jeton, enregistre pendant la vérification.
         Http::fake(function () use ($id) {
-            (new ProjectRequest)->forceFill([
-                'submission_id' => $id, 'reference' => 'P-ABCD2345', 'name' => 'C', 'email' => 'c@test.local', 'customer_type' => 'individual', 'project_types' => ['x'],
-                'project_stage' => 'x', 'description' => 'x', 'preferred_contact' => 'email', 'privacy_notice_version' => '2026-12-31',
-            ])->save();
+            $this->storeElsewhere($id);
 
             return Http::response(['success' => false, 'error-codes' => ['timeout-or-duplicate']]);
         });
         $this->send(['submission_id' => $id])->assertOk()->assertExactJson(['reference' => 'P-ABCD2345']);
+        $this->assertDatabaseCount('project_requests', 1);
+    }
+
+    /** Ce que l'autre envoi de la même demande enregistre. */
+    private function storeElsewhere(string $id): void
+    {
+        (new ProjectRequest)->forceFill([
+            'submission_id' => $id, 'reference' => 'P-ABCD2345', 'name' => 'C', 'email' => 'c@test.local', 'customer_type' => 'individual', 'project_types' => ['x'],
+            'project_stage' => 'x', 'description' => 'x', 'preferred_contact' => 'email', 'privacy_notice_version' => '2026-12-31',
+        ])->save();
+    }
+
+    public function test_a_second_send_waits_for_the_first_instead_of_being_refused(): void
+    {
+        $this->siteverify(['success' => false, 'error-codes' => ['timeout-or-duplicate']]);
+        $id = (string) Str::uuid();
+        $first = Cache::lock("project-request:$id", 30);
+        $first->get();
+        Sleep::fake(syncWithCarbon: true);
+        // Le premier envoi a consommé le jeton et n'enregistre qu'après l'arrivée du second.
+        Sleep::whenFakingSleep(function () use ($id, $first) {
+            if (ProjectRequest::count() === 0) {
+                $this->storeElsewhere($id);
+                $first->release();
+            }
+        });
+        $this->send(['submission_id' => $id])->assertOk()->assertExactJson(['reference' => 'P-ABCD2345']);
+        Http::assertNothingSent();
+    }
+
+    public function test_a_second_send_that_waits_too_long_never_claims_an_outcome(): void
+    {
+        $this->siteverify(self::OK);
+        $id = (string) Str::uuid();
+        Cache::lock("project-request:$id", 30)->get();
+        Sleep::fake(syncWithCarbon: true);
+        $response = $this->send(['submission_id' => $id])->assertServiceUnavailable();
+
+        $this->assertArrayNotHasKey('code', $response->json());
+        $this->assertArrayNotHasKey('reference', $response->json());
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('project_requests', 0);
+    }
+
+    public function test_a_stored_request_is_found_again_when_the_form_is_closed_or_the_trap_is_filled(): void
+    {
+        $this->siteverify(self::OK);
+        $id = (string) Str::uuid();
+        $first = $this->send(['submission_id' => $id])->assertCreated()->json();
+        $this->send(['submission_id' => $id, 'website' => 'x'])->assertOk()->assertExactJson($first);
+        config(['contact.turnstile.secret' => null]);
+        $this->send(['submission_id' => $id])->assertOk()->assertExactJson($first);
+        $this->send()->assertServiceUnavailable();
         $this->assertDatabaseCount('project_requests', 1);
     }
 
@@ -163,14 +216,22 @@ class TurnstileTest extends TestCase
 
     public function test_test_keys_work_locally_and_close_production(): void
     {
-        config(['contact.turnstile.secret' => '1x0000000000000000000000000000000AA']);
+        $real = config('contact.turnstile');
+        $tests = ['site_key' => '1x00000000000000000000AA', 'secret' => '1x0000000000000000000000000000000AA'];
+        config(['contact.turnstile' => [...$real, ...$tests]]);
         $this->siteverify(['success' => true, 'hostname' => 'example.com']);
         $this->send()->assertCreated();
 
         config(['contact.legal' => ['name' => 'N']]);
         $this->app['env'] = 'production';
-        $this->getJson('/api/v1/project-requests/form')->assertJson(['open' => false]);
-        $this->send()->assertServiceUnavailable();
+        foreach (['site_key' => 'TURNSTILE_SITE_KEY', 'secret' => 'TURNSTILE_SECRET_KEY'] as $key => $name) {
+            config(['contact.turnstile' => [...$real, $key => $tests[$key]]]);
+            $this->getJson('/api/v1/project-requests/form')->assertJson(['open' => false]);
+            $this->send()->assertServiceUnavailable();
+            $this->assertStringContainsString($name, Turnstile::problem());
+        }
+        config(['contact.turnstile' => $real]);
+        $this->getJson('/api/v1/project-requests/form')->assertJson(['open' => true]);
     }
 
     public function test_disabled_by_default(): void
