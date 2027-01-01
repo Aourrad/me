@@ -29,7 +29,7 @@ class ProjectRequestApiTest extends TestCase
     private function payload(array $over = []): array
     {
         return [...[
-            'submission_id' => (string) Str::uuid(), 'elapsed_ms' => 60000, 'website' => '', 'privacy_notice_version' => '2026-12-30',
+            'submission_id' => (string) Str::uuid(), 'website' => '', 'privacy_notice_version' => '2026-12-30',
             'project_types' => ['application-web', 'identite-visuelle'], 'project_stage' => 'idee',
             'description' => 'Une application pour suivre mes commandes.', 'customer_type' => 'individual',
             'name' => 'Camille Test', 'email' => 'camille@test.local', 'preferred_contact' => 'email',
@@ -102,12 +102,21 @@ class ProjectRequestApiTest extends TestCase
             ->assertJsonPath('errors.phone.0', 'Indiquez un numéro pour être rappelé.');
     }
 
-    public function test_a_trapped_submission_looks_accepted_but_is_not_stored(): void
+    public function test_a_trapped_submission_is_refused_openly_and_can_be_sent_again(): void
     {
-        foreach ([['website' => 'http://spam'], ['elapsed_ms' => 200]] as $trap) {
-            $this->assertMatchesRegularExpression('/^P-[A-Z2-9]{8}$/', $this->send($trap)->assertCreated()->json('reference'));
-        }
+        $id = (string) Str::uuid();
+        $response = $this->send(['submission_id' => $id, 'website' => 'http://spam'])->assertUnprocessable()->assertJsonPath('code', 'blocked');
+        $this->assertArrayNotHasKey('reference', $response->json());
         $this->assertDatabaseCount('project_requests', 0);
+
+        $reference = $this->send(['submission_id' => $id])->assertCreated()->json('reference');
+        $this->assertSame($reference, ProjectRequest::sole()->reference);
+    }
+
+    public function test_a_fast_submission_is_stored(): void
+    {
+        $reference = $this->send(['elapsed_ms' => 200])->assertCreated()->json('reference'); // champ d'un front plus ancien
+        $this->assertSame($reference, ProjectRequest::sole()->reference);
     }
 
     public function test_the_rate_is_limited_by_visitor_address(): void
@@ -189,7 +198,7 @@ class ProjectRequestApiTest extends TestCase
         ProjectRequestOption::where('slug', 'e-commerce')->update(['is_active' => false]);
         $json = $this->getJson('/api/v1/project-requests/form')->assertOk()->json();
 
-        $this->assertSame(['open', 'retentionMonths', 'legal', 'limits', 'types', 'stages', 'budgets'], array_keys($json));
+        $this->assertSame(['open', 'protection', 'retentionMonths', 'legal', 'limits', 'types', 'stages', 'budgets'], array_keys($json));
         $this->assertTrue($json['open']);
         $this->assertSame([], $json['budgets']);
         $this->assertSame(['slug' => 'creation-site-internet', 'label' => 'Site internet'], $json['types'][0]);

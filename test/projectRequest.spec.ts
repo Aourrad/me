@@ -13,10 +13,11 @@ describe('contrat de l’API', () => {
   it('accepte la réponse attendue, avec ou sans budget ni identité légale', () => {
     expect(isContactForm(form)).toBe(true)
     expect(isContactForm({ ...form, budgets: choice, legal: { name: 'N' } })).toBe(true)
+    for (const protection of [null, 'turnstile']) expect(isContactForm({ ...form, protection })).toBe(true)
   })
   it('rejette une réponse incomplète ou d’un autre type', () => {
     for (const x of [null, '<html>', [], {}, { ...form, open: 'oui' }, { ...form, types: [] }, { ...form, stages: [{ slug: 1 }] },
-      { ...form, limits: { name: '5' } }, { ...form, legal: undefined }]) expect(isContactForm(x), JSON.stringify(x)).toBe(false)
+      { ...form, limits: { name: '5' } }, { ...form, legal: undefined }, { ...form, protection: 'inconnue' }]) expect(isContactForm(x), JSON.stringify(x)).toBe(false)
   })
 })
 

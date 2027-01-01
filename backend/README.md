@@ -188,10 +188,16 @@ formulaire reste **fermé** (lien e-mail à la place) tant qu'une variable `LEGA
 | `MAIL_HOST`, `MAIL_PORT` (465), `MAIL_USERNAME`, `MAIL_PASSWORD` | serveur SMTP ; sans `MAIL_HOST` ou `MAIL_FROM_ADDRESS`, aucun e-mail ne part |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | expéditeur, sur un domaine que le SMTP autorise |
 | `CONTACT_NOTIFY_TO` | destinataire des notifications, `ADMIN_EMAIL` par défaut |
+| `TURNSTILE_ENABLED` | `true` : vérification anti-robots Cloudflare exigée à l'envoi ; `false` par défaut |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | clés du widget (mode « Managed ») ; le secret ne va qu'à l'API |
+| `TURNSTILE_HOSTNAMES` | domaines acceptés, séparés par des virgules ; vide : hôte d'`APP_URL` |
 | `CONTACT_RETENTION_MONTHS` | purge après ce nombre de mois sans activité, 12 par défaut |
 
 - **IP du visiteur** : ne mettre dans `EDGE_TRUSTED_PROXY` que le terminateur. Contrôle : les journaux du service
   `edge` doivent montrer les adresses des visiteurs, pas celle du terminateur.
+- **Vérification anti-robots** : exigée mais incomplète, ou avec une clé de test en production, elle ferme le formulaire ;
+  la cause s'affiche en haut de la liste des demandes. Les pannes du service y apparaissent aussi pendant un jour. Pour
+  l'arrêter, retirer `TURNSTILE_ENABLED`.
 - **Purge** : le service `scheduler` la lance chaque jour. Les demandes « Acceptée », « En cours » et « Terminée » sont
   gardées, même archivées ensuite.
 - **E-mails** : le service `worker` les envoie, avec 4 essais sur un peu plus d'une heure. L'échec se voit dans la liste. Accusés de réception : 3 par jour et par

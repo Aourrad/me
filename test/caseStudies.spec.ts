@@ -28,12 +28,12 @@ describe('études de cas', () => {
       expect(isCaseStudyList([{ ...first, ...bad }]), JSON.stringify(bad)).toBe(false)
   })
 
-  it('API valide : sa liste fait foi ; panne ou réponse illisible : copie embarquée, qui ne fait pas foi', async () => {
+  it('API valide : sa liste fait foi ; panne ou réponse illisible : aucune étude', async () => {
     const ok = vi.fn().mockResolvedValue([])
     expect(await fetchCaseStudies('http://api', ok)).toEqual({ items: [], sure: true })
     expect(ok).toHaveBeenCalledWith('http://api/api/v1/case-studies', { signal: expect.any(AbortSignal), retry: 0 })
     for (const fetch of [vi.fn().mockRejectedValue(new Error('x')), vi.fn().mockResolvedValue([{ slug: 'x' }])])
-      expect(await fetchCaseStudies('', fetch)).toEqual({ items: embedded, sure: false })
+      expect(await fetchCaseStudies('', fetch)).toEqual({ items: [], sure: false })
     expect(await fetchCaseStudies(null, ok)).toEqual({ items: embedded, sure: true })
   })
 })

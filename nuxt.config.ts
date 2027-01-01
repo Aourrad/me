@@ -30,6 +30,8 @@ export default defineNuxtConfig({
       cmsEnabled: false,
       // Identifiant Umami (NUXT_PUBLIC_UMAMI_ID). Vide : aucun script de mesure.
       umamiId: '',
+      // Clé publique Turnstile (NUXT_PUBLIC_TURNSTILE_SITE_KEY). Le secret reste côté Laravel.
+      turnstileSiteKey: '',
     },
   },
 

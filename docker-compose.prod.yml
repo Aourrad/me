@@ -38,6 +38,11 @@ services:
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-ÉPURE}
       CONTACT_NOTIFY_TO: ${CONTACT_NOTIFY_TO:-}
       CONTACT_RETENTION_MONTHS: ${CONTACT_RETENTION_MONTHS:-12}
+      # Vérification anti-robots : exigée si TURNSTILE_ENABLED=true ; incomplète, elle ferme le formulaire.
+      TURNSTILE_ENABLED: ${TURNSTILE_ENABLED:-false}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}   # vide : hôte d'APP_URL
       LEGAL_NAME: ${LEGAL_NAME:-}
       LEGAL_STATUS: ${LEGAL_STATUS:-}
       LEGAL_SIRET: ${LEGAL_SIRET:-}
@@ -90,6 +95,7 @@ services:
       NUXT_PUBLIC_API_BASE: ""              # même origine (edge) côté client
       NUXT_PUBLIC_CMS_ENABLED: "true"
       NUXT_API_INTERNAL_BASE: http://api-nginx
+      NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       NUXT_PUBLIC_UMAMI_ID: ${UMAMI_WEBSITE_ID:-}   # vide : aucun script de mesure
     volumes: !reset []  # image immuable (.output)
     ports: !reset []

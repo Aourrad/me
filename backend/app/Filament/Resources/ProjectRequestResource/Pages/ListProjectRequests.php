@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ProjectRequestResource\Pages;
 use App\Enums\ProjectRequestStatus;
 use App\Filament\Resources\ProjectRequestResource;
 use App\Support\ProjectRequestCsv;
+use App\Support\Turnstile;
 use Filament\Actions\Action;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
@@ -16,6 +17,11 @@ class ListProjectRequests extends ListRecords
 
     /** Sans l'attribut #[Url] du parent : un nom ou un e-mail cherché finirait dans l'adresse, donc dans les journaux. */
     public $tableSearch = '';
+
+    public function getSubheading(): ?string
+    {
+        return Turnstile::problem();
+    }
 
     public function getTabs(): array
     {

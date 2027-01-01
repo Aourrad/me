@@ -79,14 +79,14 @@ un slug d'article inconnu ou une autre ancre restent des liens ; un fichier serv
 **Services** : `/services` et `/services/[slug]` lisent `GET /api/v1/services` (page Filament « Services » : textes, ordre,
 publication en un clic). Garde et repli : `shared/services.ts`, copie embarquée `shared/services.json` identique à
 `backend/database/data/services.json`. La migration crée cinq fiches publiées et trois brouillons.
-La copie embarquée s'affiche quand l'API est en panne : pour retirer durablement une de ces cinq prestations, la dépublier et
-l'enlever aussi des deux copies. Spec : `specs/009-digital-services/`.
+La copie embarquée ne sert que sans CMS. CMS en panne : aucune fiche, `/services`, les fiches et `/sitemap.xml` répondent 503, pour
+qu'une fiche dépubliée ne réapparaisse jamais (`specs/014-contact-resilience/`). Spec : `specs/009-digital-services/`.
 
 **Études de cas** : `/projets/[slug]` lit `GET /api/v1/case-studies` (page Filament « Études de cas » ; publier demande de confirmer
 le droit de montrer le projet). Garde et repli : `shared/caseStudies.ts`, copie embarquée `shared/case-studies.json` (ÉPURE), identique à
 `backend/database/data/case-studies.json`. Une carte de l'accueil y mène si son lien est `/projets/<adresse>` et l'étude publiée ;
 `php artisan content:import --apply` pose ce lien sur les cartes d'un contenu existant.
-Pour retirer durablement ÉPURE, la dépublier et l'enlever aussi des deux copies. Le dépôt est public : compléter les brouillons dans
+En panne, même règle que les services. Le dépôt est public : compléter les brouillons dans
 l'admin, jamais dans `case-studies-drafts.json`. Spec : `specs/012-project-case-studies/`.
 
 **Journal** : `/articles` lit `GET /api/v1/articles` (page Filament « Journal »). Publier exige date, résumé, catégorie et prestation ;
@@ -99,7 +99,8 @@ Spec : `specs/013-journal-seo-acquisition/`.
 
 **Contact** : `/contact`, `/mentions-legales` et `/confidentialite` lisent `GET /api/v1/project-requests/form`
 (`shared/projectRequest.ts`, `specs/011-project-request-management/`). Sans API, ou sans identité légale en production,
-un lien e-mail remplace le formulaire. Variables : `backend/README.md`, « Demandes de projets ».
+un lien e-mail remplace le formulaire. Vérification anti-robots Turnstile facultative (`specs/014-contact-resilience/`).
+Variables : `backend/README.md`, « Demandes de projets ».
 
 **Pages à blocs** (`GET /api/v1/pages/{slug}`, `BlockRenderer`) : chemin
 générique de l'API, sans consommateur côté front à ce jour ; il ne sert pas la home. Exemple semé : slug `exemple`.

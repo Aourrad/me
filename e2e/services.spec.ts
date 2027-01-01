@@ -15,13 +15,15 @@ const FORM = {
   legal: null, types: [{ slug: 'application-web', label: 'Application web' }, { slug: 'e-commerce', label: 'Boutique en ligne' }],
 }
 let list: unknown = shipped
+let studies: unknown = []
 let api: Server
 let server: ChildProcess
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
   api = createServer((req, res) => {
-    const body = req.url === '/api/v1/services' ? list : req.url === '/api/v1/project-requests/form' ? FORM : undefined
+    const body = req.url === '/api/v1/services' ? list : req.url === '/api/v1/project-requests/form' ? FORM
+      : req.url === '/api/v1/case-studies' ? studies : req.url === '/api/v1/articles' ? [] : undefined
     res.writeHead(body === undefined ? 500 : 200, { 'content-type': 'application/json' })
     res.end(JSON.stringify(body ?? {}))
   })
@@ -108,12 +110,29 @@ test('un texte hostile saisi dans l’admin reste du texte', async ({ page }) =>
   }
 })
 
-test('panne ou réponse illisible : copie embarquée, 503 pour une fiche qu’elle ne connaît pas', async ({ request }) => {
+test('fiche dépubliée puis panne : elle ne réapparaît nulle part, et tout revient avec le CMS', async ({ request }) => {
+  const gone = '/services/application-web'
+  list = shipped.filter(s => s.slug !== 'application-web')
+  expect((await request.get(`${SITE}${gone}`, html)).status()).toBe(404)
   for (list of [undefined, [{ slug: 'x' }]]) {
-    expect(dom(await (await request.get(`${SITE}/services/application-web`)).text())).toContain(shipped[1]!.lead)
-    expect(await (await request.get(`${SITE}/sitemap.xml`)).text()).toContain('/services/application-web</loc>')
-    expect((await request.get(`${SITE}/services/e-commerce`, html)).status()).toBe(503)
+    for (const path of [gone, '/services/creation-site-internet', '/services', '/sitemap.xml']) {
+      const res = await request.get(`${SITE}${path}`, html)
+      expect(res.status(), path).toBe(503)
+      expect(await res.text(), path).not.toContain(shipped[1]!.lead)
+    }
+    const home = await request.get(`${SITE}/`)
+    expect(home.status()).toBe(200)
+    expect(await home.text()).not.toContain(gone)
+    const services = await (await request.get(`${SITE}/services`, html)).text()
+    expect(services).toContain('momentanément indisponible')
+    expect(services).toContain('href="/contact"')
   }
+  list = shipped
+  studies = undefined // une seule liste manquante suffit à rendre le plan incomplet
+  expect((await request.get(`${SITE}/sitemap.xml`)).status()).toBe(503)
+  studies = []
+  expect(await (await request.get(`${SITE}/sitemap.xml`)).text()).toContain(`${gone}</loc>`)
+  expect(dom(await (await request.get(`${SITE}${gone}`)).text())).toContain(shipped[1]!.lead)
 })
 
 test('aucune prestation publiée : la page oriente vers le formulaire, l’accueil n’affiche pas d’aperçu', async ({ request }) => {

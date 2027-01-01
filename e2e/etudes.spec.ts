@@ -23,7 +23,7 @@ let server: ChildProcess
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
   api = createServer((req, res) => {
-    const body = ({ '/api/v1/case-studies': list, '/api/v1/home': home, '/api/v1/services': services, '/api/v1/project-requests/form': FORM } as Record<string, unknown>)[req.url!]
+    const body = ({ '/api/v1/case-studies': list, '/api/v1/home': home, '/api/v1/services': services, '/api/v1/articles': [], '/api/v1/project-requests/form': FORM } as Record<string, unknown>)[req.url!]
     res.writeHead(body === undefined ? 500 : 200, { 'content-type': 'application/json' })
     res.end(JSON.stringify(body ?? {}))
   })
@@ -132,11 +132,16 @@ test('un texte hostile saisi dans l’admin reste du texte', async ({ page }) =>
   }
 })
 
-test('panne ou réponse illisible : étude embarquée, 503 pour une étude qu’elle ne connaît pas', async ({ request }) => {
+test('étude dépubliée puis panne : 503 et aucun lien, jamais la copie embarquée', async ({ request }) => {
+  list = []
+  expect((await request.get(`${SITE}/projets/epure`, html)).status()).toBe(404)
   for (list of [undefined, [{ slug: 'x' }]]) {
-    expect(dom(await (await request.get(`${SITE}/projets/epure`)).text())).toContain(shipped[0]!.lead)
-    expect(await (await request.get(`${SITE}/sitemap.xml`)).text()).toContain('/projets/epure</loc>')
-    expect((await request.get(`${SITE}/projets/${sso.slug}`, html)).status()).toBe(503)
+    for (const path of ['/projets/epure', `/projets/${sso.slug}`, '/sitemap.xml']) {
+      const res = await request.get(`${SITE}${path}`, html)
+      expect(res.status(), path).toBe(503)
+      expect(await res.text(), path).not.toContain(shipped[0]!.lead)
+    }
+    expect(await (await request.get(`${SITE}/`)).text()).not.toContain('/projets/epure')
   }
 })
 

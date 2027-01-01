@@ -33,6 +33,11 @@ useSeoMeta({ description: 'Données demandées, utilisation, conservation et dro
     <h2>Adresse IP, cookies et mesure d’audience</h2>
     <p>Votre adresse IP sert à limiter le nombre d’envois et figure dans les journaux techniques du serveur ; elle n’est pas enregistrée avec votre demande. Le seul cookie du site retient votre choix de thème clair ou sombre. Si la fréquentation est mesurée, c’est sans cookie, sur ce serveur, et jamais avec ce que vous écrivez.</p>
 
+    <template v-if="form?.protection">
+      <h2>Vérification contre les robots</h2>
+      <p>Avant l’envoi du formulaire, le service Turnstile de Cloudflare vérifie que vous n’êtes pas un robot. Votre navigateur ne le contacte qu’à l’étape de relecture. Cloudflare reçoit alors votre adresse IP et des informations techniques sur votre navigateur, jamais ce que vous avez écrit. Vous pouvez éviter cette vérification en m’écrivant par e-mail.</p>
+    </template>
+
     <h2>Vos droits</h2>
     <p>Vous pouvez demander à voir, corriger, récupérer ou effacer vos données, ou en limiter l’usage, en écrivant à l’adresse ci-dessus. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>
 
