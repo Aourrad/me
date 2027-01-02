@@ -20,7 +20,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # mots de passe de dev : base, admin et adminer restent sur ce poste
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-epure} -d ${DB_DATABASE:-epure}"]
       interval: 5s
@@ -93,7 +93,7 @@ services:
       - ./backend/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./backend:/var/www/html:ro
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
 
   web:
     build:
@@ -119,7 +119,7 @@ services:
     depends_on:
       - db
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
 volumes:
   pgdata:
