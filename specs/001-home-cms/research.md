@@ -43,4 +43,5 @@
 - **Rationale** : Composer bloque tout Laravel 11.9+. Filament 3, 4 et 5 exigent tous `openspout ^4.23`, entièrement visé par GHSA-84qc-g7hh-cwgg (déni de service à la lecture de fichiers ODS/XLSX) et sans correctif en 4.x. Le correctif (5.16.1+) exige PHP 8.4.
 - **Limite** : Filament 3.3.62 ne déclare pas openspout 5 compatible, et ses exports XLSX échouent avec cette version (PR filamentphp/filament 21525). Le projet n'a ni export ni import : ne pas ajouter d'`ExportAction` tant que l'alias est là.
 - **À retirer** : dès qu'une version 3.x de Filament accepte openspout 5, supprimer la ligne `openspout/openspout` de `backend/composer.json` et relancer `composer update`. L'alias fige 5.16.2 : d'ici là, tout nouvel avis openspout demande une mise à jour manuelle.
+- **Clos le 2027-01-02** : openspout 4.33.3 corrige les avis en 4.x ; alias supprimé, Filament reprend sa version déclarée.
 - **Alternatives** : Filament 4 ou 5, rejetés (même blocage) ; ignorer l'avis, rejeté par l'utilisateur ; attendre la PR 21525, rejeté (backend et CI bloqués).
