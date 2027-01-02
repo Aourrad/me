@@ -245,8 +245,3 @@ Ce dossier est un **squelette Laravel 12 “slim”** + le code métier. Les ven
 sont installés par Composer **au build/au premier démarrage** du conteneur
 (`entrypoint.sh`). Hors Docker : `composer install && php artisan key:generate &&
 php artisan migrate --seed`. Le `composer.lock` est versionné.
-
-`openspout/openspout` est aliasé (`5.16.2 as 4.33.0`) : openspout 4, exigé par
-Filament 3, est visé par un avis de sécurité sans correctif. Tant que l'alias est
-là, ne pas ajouter d'export XLSX Filament (il échouerait). À retirer dès que
-Filament accepte openspout 5 (voir `specs/001-home-cms/research.md`, R9).

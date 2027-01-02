@@ -7,7 +7,7 @@ use App\Models\ProjectRequestEvent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 
-/** Export pour tableur français (BOM, point-virgule). Pas d'export Filament : voir backend/README.md, openspout. */
+/** Export pour tableur français (BOM, point-virgule). */
 class ProjectRequestCsv
 {
     /** @param resource $out */
